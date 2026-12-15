@@ -8,7 +8,8 @@ export function displayText(text, look) {
   let t = String(text);
   if (look.captions.strip_punctuation) t = t.replace(/[.,;:!?…"“”()[\]]+/g, (m) => (/[?!]/.test(m) && !look.captions.strip_questions ? m.replace(/[^?!]/g, "") : ""));
   t = t.replace(/^[-–—]+|[-–—]+$/g, "");
-  if (look.type.case === "lower") t = t.toLowerCase();
+  // Lowercase looks keep acronyms as said (NASA, AI, TVs); everything else, "i" included, goes down.
+  if (look.type.case === "lower") t = /^[A-Z][A-Z0-9&]{1,5}s?$/.test(t) && t !== "I" ? t : t.toLowerCase();
   else if (look.type.case === "upper") t = t.toUpperCase();
   return t.trim();
 }

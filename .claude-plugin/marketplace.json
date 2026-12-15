@@ -3,6 +3,7 @@
   "owner": {
     "name": "Reel Studio"
   },
+  "description": "Reel Studio: turn a raw talking-head clip into a finished, captioned vertical reel on your own computer.",
   "plugins": [
     {
       "name": "reel-studio",

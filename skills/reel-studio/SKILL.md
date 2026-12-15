@@ -37,6 +37,7 @@ project's `logs/` folder; never paste logs, stack traces or paths of internal fi
 | `cuts [--judgement '<json>']` | Cut list for Tight / Natural / Keep everything, with your judgement added | 1 s |
 | `cut --mode tight\|natural\|keep` | Makes the edited working copy | 25 s |
 | `looks` / `look <id>` | List looks / choose one for this reel | instant |
+| `look-previews` | Every look on a frame of their own clip, side by side: `previews/looks.jpg` | ~5 s |
 | `plan` | Checks `plan.json` (which you write) and writes `plan.md`; `--draft` writes a rules-based starting plan | instant |
 | `preview` | Lays the reel out and saves 3 stills + a contact sheet | 10 s |
 | `qa` | Measures every caption and title on screen; moves anything touching the face or the app buttons, up to 3 times | 25 s |
@@ -78,8 +79,10 @@ in the description. Recommend Tight instead when Natural is still over 75 s. Run
 ("Trimming…").
 
 ### 4. Pick a look
-Run `looks`. If there is only one, say "I'll use <name>: <mood>." and go on. Otherwise ask with one
-option per look (name, mood in the description); recommend the one whose `best_for` fits what they
+Run `looks`. If there is only one, say "I'll use <name>: <mood>." and go on. Otherwise run
+`look-previews` and show `previews/looks.jpg` (read it so it appears inline): each look on a frame
+of their own clip, with their words. Then ask with one option per look (name, mood in the
+description; up to four, the rest under Other); recommend the one whose `best_for` fits what they
 talked about. Run `look <id>`.
 
 ### 5. Plan — the person approves

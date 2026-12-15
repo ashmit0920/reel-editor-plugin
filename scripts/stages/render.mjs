@@ -87,7 +87,8 @@ export function buildSrt(reel, edlWords, fixes = {}) {
   return reel.captions
     .map((g, i) => {
       const text = g.words.map((w) => byId.get(w.id) ?? w.text).filter((t) => String(t).trim()).join(" ").replace(/\s+([,.!?;:])/g, "$1");
-      return `${i + 1}\n${srtTime(g.start)} --> ${srtTime(g.end)}\n${text}\n`;
+      // Subtitles follow the speech, including captions that stepped aside for a title.
+      return `${i + 1}\n${srtTime(g.speech_start ?? g.start)} --> ${srtTime(g.end)}\n${text}\n`;
     })
     .join("\n");
 }

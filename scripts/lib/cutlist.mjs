@@ -78,7 +78,12 @@ export function speechThreshold(words, energy) {
   }
   levels.sort((a, b) => a - b);
   const med = levels.length ? levels[Math.floor(levels.length / 2)] : -30;
-  return Math.max(-50, Math.min(-28, med - 14));
+  const base = Math.max(-50, Math.min(-28, med - 14));
+  // Over a steady floor (room tone, a fan, quiet music) the voice must rise clear of it, but the
+  // threshold stays well under the words themselves.
+  const all = Float32Array.from(energy.db).sort();
+  const floor = all.length ? all[Math.floor(all.length * 0.1)] : -120;
+  return Math.min(med - 6, Math.max(base, floor + 8));
 }
 
 /** Voiced stretches with no transcribed word in them: usually "um", "uh" or a breath. */

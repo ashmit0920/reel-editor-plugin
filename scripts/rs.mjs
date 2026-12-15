@@ -25,6 +25,7 @@ const COMMANDS = {
   },
   cut: async (o) => (await import("./stages/cuts.mjs")).applyCut(projectDir(o), o.values.mode || "natural"),
   looks: async () => (await import("./lib/look.mjs")).listLooks(),
+  "look-previews": async (o) => (await import("./stages/look-previews.mjs")).lookPreviews(projectDir(o)),
   look: async (o) => (await import("./stages/plan.mjs")).chooseLook(projectDir(o), need(o.positionals[0] || o.values.look, "a look name")),
   words: async (o) => (await import("./stages/plan.mjs")).wordsView(projectDir(o)),
   tweak: async (o) => (await import("./stages/plan.mjs")).tweakLook(projectDir(o), need(o.positionals[0], "a change to make")),

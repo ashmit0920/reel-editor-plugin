@@ -4,7 +4,19 @@ A Claude plugin that turns a raw talking-head clip into a finished, captioned 10
 buttons instead of prompts. Built on the open-source [HyperFrames](https://github.com/heygen-com/hyperframes)
 engine (Apache-2.0); everything is made on the person's own computer.
 
-**Status: Milestone 1 (spike) — review before Milestone 2.** See [docs/spike-report.md](docs/spike-report.md).
+**Status: Milestone 2 (core pipeline) — in review.** See [docs/milestone-2-report.md](docs/milestone-2-report.md)
+and, for the engine spike, [docs/spike-report.md](docs/spike-report.md).
+
+## Install
+
+In Claude Code (2.1.275 or later):
+
+```
+/plugin install reel-studio --marketplace ashmit0920/reel-editor-plugin
+```
+
+Then say "set up Reel Studio"; the install step checks FFmpeg, installs the engine and the speech
+model, and makes the `~/Reel Studio` folders.
 
 ## How it works
 

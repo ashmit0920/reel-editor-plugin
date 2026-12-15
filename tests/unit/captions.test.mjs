@@ -66,9 +66,34 @@ describe("captions", () => {
     assert.ok(!srt.includes(` ${words[3].text} `) || words.filter((w) => w.text === words[3].text).length > 1, "hidden word still in subtitles");
   });
 
+  it("keeps captions that stepped aside for the opening line in the subtitles, at speech time", () => {
+    const w = [
+      { id: "w0", text: "Hi,", start: 0.2, end: 0.5 },
+      { id: "w1", text: "I'm", start: 0.55, end: 0.7 },
+      { id: "w2", text: "Lindsay.", start: 0.75, end: 1.2 },
+      { id: "w3", text: "Today", start: 2.0, end: 2.4 },
+      { id: "w4", text: "spacesuits.", start: 2.5, end: 3.4 },
+    ];
+    const reel = {
+      captions: [
+        { id: "cap-0", start: 0.14, end: 1.45, hidden: true, yields_to: "ttl-hook", words: w.slice(0, 3) },
+        { id: "cap-1", start: 2.75, speech_start: 1.94, end: 3.65, yields_to: "ttl-hook", words: w.slice(3) },
+      ],
+    };
+    const blocks = buildSrt(reel, w).trim().split("\n\n");
+    assert.equal(blocks.length, 2, "both captions are in the subtitles");
+    assert.match(blocks[0], /00:00:00,140 --> 00:00:01,450\nHi, I'm Lindsay\./);
+    assert.match(blocks[1], /00:00:01,940 --> 00:00:03,650/, "subtitles follow the speech, not the screen");
+  });
+
   it("applies the look's case and strips punctuation but keeps ? and !", async () => {
     assert.equal(displayText("Works.", look), "works");
     assert.equal(displayText("Who knows?", look), "who knows?");
     assert.equal(displayText("“Open,”", look), "open");
+    assert.equal(displayText("NASA.", look), "NASA", "acronyms stay as said");
+    assert.equal(displayText("TVs", look), "TVs");
+    assert.equal(displayText("I", look), "i", "Linen's lowercase includes i");
+    assert.equal(displayText("OK,", look), "OK");
+    assert.equal(displayText("Hello", look), "hello");
   });
 });

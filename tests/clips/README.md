@@ -1,29 +1,38 @@
 # Test clips
 
-Clips are downloaded by `fetch.sh` and never committed (`.gitignore` keeps them out).
-`tests/run.sh` runs every clip here through the whole studio, unattended; `tests/e2e/run.mjs`
-reports pass/fail per clip against the acceptance criteria.
+Twelve clips, each chosen to break something different. `fetch.sh` downloads them and
+`derive.mjs` makes the edge cases no openly licensed footage provides; nothing here is committed
+(`.gitignore` keeps the footage out). `tests/run.sh` runs every clip through the whole studio,
+unattended; `tests/e2e/run.mjs` reports pass or fail per clip against the acceptance criteria.
 
-## In the set
+All footage is used only as test input. Reels made from it are not distributed. NASA material is
+used under NASA's media guidelines (not copyrighted in the US; no endorsement implied; NASA
+insignia not used as a mark). Commons material keeps its CC licence; the derived clips below are
+adaptations made for testing, credited here.
 
-| File | What it tests | Source and licence |
-|---|---|---|
-| `wikipedians-speak-gautam-john.webm` | Landscape 1280x720 25 fps VP9 interview to vertical; face-centred crop; fillers ("uh", "you know"), a retake, a false start; burned-in title at the start and logo outro at the end | "WikipediansSpeak-Gautam John" by Subhashish Panigrahi, Wikimedia Commons, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Used unmodified as test input; reels made from it are adaptations under the same licence and are not distributed. |
+## The set
 
-## Wanted for Milestone 2 (target: 8 of 12 pass)
+| # | File | What it tests (PRD list) | Source | Licence |
+|---|---|---|---|---|
+| 1 | `phone-portrait-rotated.mov` | Portrait phone clip: HEVC in a .mov, stored landscape with a rotation flag (iPhone default); Portuguese speech | Derived from "Dr Dráuzio ressalta a importância das vacinas para nossas crianças e jovens", Governo do Brasil, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dr_Dr%C3%A1uzio_ressalta_a_import%C3%A2ncia_das_vacinas_para_nossas_crian%C3%A7as_e_jovens_-_Governo_do_Brasil.webm): scaled to 1080x1920, turned and flagged, HEVC | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| 2 | `phone-vfr.mp4` | Variable frame rate (Android): frames dropped in an uneven pattern, original times kept | Derived from NASA "#AskNASA – What Is Artemis?" (NHQ_2019_0923), first 75 s | NASA media guidelines |
+| 3 | `dim-room.mp4` | Dim room, low-contrast face: underexposed, flat, grainy | Derived from NASA "#AskNASA – How Are We Going To The Moon?" (NHQ_2019_1007, EP105), first 100 s | NASA media guidelines |
+| 4 | `nasa-asknasa-astronaut.mp4` | Bright white set behind the speaker (caption legibility); music under the voice; social cards burned in; cuts between close and wide shots; 3 min 53 s | NASA "#AskNASA – How Can I Be An Astronaut?" (NHQ_2020_0302) | NASA media guidelines |
+| 5 | `framed-low.mp4` | Speaker framed low: portrait, head in the lower third, empty space above | Derived from #7 below: scaled, cropped to portrait, padded above | NASA media guidelines |
+| 6 | `nasa-iss-floating-qa.mp4` | Speaker who moves: an astronaut floating and drifting across the frame; space-station noise | NASA "Expedition 66 Inflight with Virginia Western Community College" (iss066m260411809), 2:00–5:00 | NASA media guidelines |
+| 7 | `fast-talker.mp4` | Fast talker: two astronauts answering questions, sped up 1.3x with the pitch kept (about 200 words a minute) | Derived from NASA "NASA Astronauts Wilmore and Williams News Conference" (2024-09-13), 10:00–11:32 | NASA media guidelines |
+| 8 | `wikipedians-speak-gautam-john.webm` | Strong non-US accent (Indian English); landscape interview on a white wall; fillers, a retake, a false start; burned-in title and logo outro | "WikipediansSpeak-Gautam John" by Subhashish Panigrahi, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:WikipediansSpeak-Gautam_John.webm) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| 9 | `nasa-asknasa-sun.mp4` | Long clip (5 min 35 s) with music under the voice and long stretches of animation with no face at all | NASA "#AskNASA – Is the Sun a ball of fire?" (NHQ_2020_0106) | NASA media guidelines |
+| 10 | `nasa-christmas-crew.mp4` | Several people in frame (four to six crew), taking turns | NASA "Expedition 61 Christmas Message" (jsc2019m001205) | NASA media guidelines |
+| 11 | `short-clip.mp4` | Short clip: 18 s | Derived from #12, 0:30–0:48 | NASA media guidelines |
+| 12 | `nasa-megan-back-to-school.mp4` | One astronaut to camera with constant fan noise; opens on a different shot | NASA "Back to School Message from Megan McArthur" (jsc2022m000201) | NASA media guidelines |
 
-The PRD's exit test is 12 clips. Still to source (openly licensed, or recorded for us with a
-release), each chosen to break something different:
+NASA videos come from the NASA Image and Video Library (images.nasa.gov), "large" renditions.
+Sources for derived clips are kept in `sources/` and are not run directly.
 
-1. Portrait phone clip, 1080x1920, HEVC, rotation metadata (iPhone default).
-2. Variable frame rate phone clip (Android).
-3. Dim room, low contrast face.
-4. Bright background behind the speaker (caption legibility over white).
-5. Speaker framed low in the frame, head near the bottom third.
-6. Speaker who moves across the frame or leans in and out.
-7. Fast talker (over 180 words a minute).
-8. Strong non-US accent.
-9. Background music under the speech.
-10. Two people in frame.
-11. Short clip (15–20 s).
-12. Long clip (3–5 min).
+## Notes
+
+- Wikimedia limits how often it serves files to busy networks; if `fetch.sh` reports a Commons
+  file as not fetched, run it again later. Everything already fetched is kept.
+- Strong accents beyond #8, a dim room shot for real, and a real phone portrait in English are
+  still wanted; recorded clips with a written release would replace the derived ones.

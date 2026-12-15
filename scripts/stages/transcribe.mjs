@@ -3,6 +3,7 @@
 import { hf } from "../lib/hf.mjs";
 import { decodePcm, energyEnvelope } from "../lib/media.mjs";
 import { Project } from "../lib/project.mjs";
+import { speechThreshold } from "../lib/cutlist.mjs";
 import { ensureDir, loadConfig, log, readJson, round, UserError, writeJson } from "../lib/util.mjs";
 
 const NON_WORD = /^[\s♪�.,!?;:"'()\-–—…]*$/;
@@ -24,6 +25,26 @@ export function cleanWords(raw, duration) {
     last = start;
   }
   return words.map((w, i) => ({ id: `w${i}`, ...w }));
+}
+
+/**
+ * Pull each word's end back to where its sound stops. The engine runs a sentence's last word on
+ * through the pause after it, which would hide that pause from the cut list and hold captions
+ * too long. A short tail is kept so soft endings ("-s", "-f") are not clipped.
+ */
+export function tightenEnds(words, energy, { minDur = 0.12, tail = 0.06, minTrim = 0.08 } = {}) {
+  if (!energy?.db?.length || !words.length) return words;
+  const hop = energy.hop_ms / 1000;
+  const thr = speechThreshold(words, energy);
+  return words.map((w) => {
+    const floor = w.start + minDur;
+    let t = w.end;
+    // Voiced means 30 ms in a row above the threshold, so a noise spike doesn't count.
+    const voiced = (k) => [k, k - 1, k - 2].every((j) => (energy.db[j] ?? -120) > thr);
+    while (t - hop >= floor && !voiced(Math.floor((t - hop) / hop))) t -= hop;
+    const end = round(Math.max(floor, Math.min(w.end, t + tail)), 3);
+    return w.end - end >= minTrim ? { ...w, end, heard_end: w.end } : w;
+  });
 }
 
 /** Drop words that start inside a long silent tail (an engine inventing "Thank you."). */
@@ -80,6 +101,7 @@ export async function transcribe(projectDir) {
   const duration = meta.proxy.duration;
   let words = cleanWords(Array.isArray(raw) ? raw : raw.words || [], duration);
   words = dropTailHallucinations(words, energy);
+  words = tightenEnds(words, energy);
   if (words.length < 3) {
     throw new UserError("I couldn't hear enough speech in this clip to caption it.", { code: "no_speech" });
   }

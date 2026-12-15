@@ -26,9 +26,9 @@ const RANGES = {
 };
 
 /** @font-face rules for the look's bundled fonts, served from the reel's own assets. */
-export function fontFaces(look) {
+export function fontFaces(look, base = "assets/look") {
   return (look.fonts || [])
-    .flatMap((f) => Object.entries(f.files).map(([subset, file]) => `@font-face { font-family: '${f.face}'; font-style: ${f.style}; font-weight: ${f.weight}; font-display: block; src: url('assets/look/${file}') format('woff2'); unicode-range: ${RANGES[subset] || RANGES.latin}; }`))
+    .flatMap((f) => Object.entries(f.files).map(([subset, file]) => `@font-face { font-family: '${f.face}'; font-style: ${f.style}; font-weight: ${f.weight}; font-display: block; src: url('${base}/${file}') format('woff2'); unicode-range: ${RANGES[subset] || RANGES.latin}; }`))
     .join("\n");
 }
 
@@ -150,7 +150,7 @@ function sized(estimate, measured, text, backed = false) {
   };
 }
 
-function cssVars(look, capSize) {
+export function cssVars(look, capSize) {
   const t = look.type;
   return `--rs-text:${look.palette.text};--rs-ink:${look.palette.ink};--rs-highlight:${look.palette.highlight};--rs-accent:${look.palette.accent};--rs-shadow:${look.palette.shadow};--rs-bar:${look.palette.caption_bar || "transparent"};--rs-backing:${look.palette.backing || "rgba(0, 0, 0, 0.6)"};--rs-display:'${familyFor(look, "display")}';--rs-body:'${familyFor(look, "body")}';--rs-cap-size:${capSize}px;--rs-title-size:${t.title_size}px;--rs-tracking:${t.tracking || "0"};`;
 }
@@ -281,13 +281,36 @@ export async function compose(projectDir) {
 
   // Then titles, as near their preferred slot as the face and captions allow; smaller if needed.
   const titleScales = [1, 0.85, 0.72];
-  const addTitle = (rec, prefs, sizeAt) => {
+  const addTitle = (rec, prefs, sizeAt, { captionsYield = false } = {}) => {
     const zones = zonesFor(rec.start, rec.end);
     const fix = fixes.elements[rec.id] || {};
     // Only bare text can be given a backing; cards and pills already have one.
     const backed = rec.kind === "section" && !!fix.backing;
     const est = backed ? (sc) => { const e = sizeAt(sc); return { ...e, width: Math.min(zoneW, e.width + 56 * sc), height: e.height + 36 * sc }; } : sizeAt;
-    const spot = place({ prefs, start: rec.start, end: rec.end, size: sized(est, measured[rec.id], rec.text, backed), scales: titleScales, zones, safe, occupied, override: fix });
+    const args = { prefs, start: rec.start, end: rec.end, size: sized(est, measured[rec.id], rec.text, backed), scales: titleScales, zones, safe, override: fix };
+    let spot = place({ ...args, occupied });
+    if (!spot.clear && captionsYield) {
+      // No clear spot while the captions are there (a close-up leaves one strip free): the
+      // opening line takes it, and the captions under it step aside while it is up. They are
+      // still heard, and still in the subtitles file.
+      const during = (o) => o.id.startsWith("cap-") && o.start < rec.end && rec.start < o.end;
+      const alt = place({ ...args, occupied: occupied.filter((o) => !during(o)) });
+      if (alt.clear) {
+        spot = alt;
+        const room = { x: alt.box.x - 12, y: alt.box.y - 12, w: alt.box.w + 24, h: alt.box.h + 24 };
+        for (const o of occupied.filter((x) => during(x) && intersects(x.box, room))) {
+          const g = captionRecords.find((c) => c.id === o.id);
+          if (g.end - rec.end >= 0.5) {
+            g.speech_start = g.start;
+            g.start = o.start = round(rec.end, 3);
+          } else {
+            g.hidden = true;
+            occupied.splice(occupied.indexOf(o), 1);
+          }
+          g.yields_to = rec.id;
+        }
+      }
+    }
     titles.push({ ...rec, zone: spot.zone.name, box: spot.box, clear: spot.clear, scale: spot.scale, backed });
     occupied.push({ start: rec.start, end: rec.end, box: spot.box, id: rec.id });
   };
@@ -300,7 +323,7 @@ export async function compose(projectDir) {
       const inner = zoneW - 92 * sc;
       const lines = Math.max(1, Math.ceil(textWidth(text, font, dispW) / inner));
       return { width: Math.min(zoneW, textWidth(text, font, dispW) / lines + 92 * sc), height: lines * font * 1.08 + 66 * sc };
-    });
+    }, { captionsYield: true });
   }
   for (const [i, s] of (plan.titles || []).entries()) {
     const w = kept.get(s.at);
@@ -327,7 +350,8 @@ export async function compose(projectDir) {
     const name = ttl.kind === "hook" ? sx.hook : ttl.kind === "end" ? sx.end : sx.title;
     if (name) cues.push({ sound: name, t: ttl.start, why: ttl.id });
   }
-  if (sx.emphasis) for (const g of captionRecords) for (const w of g.words) if (w.em) cues.push({ sound: sx.emphasis, t: w.start, why: w.id });
+  const shown = captionRecords.filter((g) => !g.hidden);
+  if (sx.emphasis) for (const g of shown) for (const w of g.words) if (w.em && w.start >= g.start) cues.push({ sound: sx.emphasis, t: w.start, why: w.id });
   if (sx.cut) {
     let last = -Infinity;
     for (const c of map.cutPoints()) if (c - last >= 1.2) cues.push({ sound: sx.cut, t: Math.max(0, c - 0.05), why: "cut" }), (last = c);
@@ -400,13 +424,13 @@ ${camera.join("\n")}
   // ---- captions.html -----------------------------------------------------------------------
   const ease = look.motion.ease_in;
   const lookCss = readCss(project);
-  const capHtml = captionRecords.map((g) => {
+  const capHtml = shown.map((g) => {
     const spans = g.words.map((w) => `<span id="${w.el}" class="rs-w${w.em ? " rs-em" : ""}">${esc(w.text)}</span>`).join(" ");
     const s = `top:${n(g.box.y)}px;height:${n(g.box.h)}px;--rs-cap-size:${g.size}px;`;
     return `    <div id="${g.id}" class="clip rs-cap${g.backed ? " rs-backed" : ""}" data-start="${n(g.start)}" data-duration="${n(g.end - g.start)}" data-track-index="0" style="${s}">\n      <div id="${g.id}-line" class="rs-cap-line">${spans}</div>\n    </div>`;
   });
   const entrance = ENTRANCES[cap.entrance] || ENTRANCES["rise-words"];
-  const capJs = captionRecords.flatMap((g) => [
+  const capJs = shown.flatMap((g) => [
     ...entrance(g, look.motion, ease),
     `tl.fromTo("#${g.id}-line", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power2.in", immediateRender: false }, ${n(g.end - 0.12)});`,
   ]);
@@ -477,7 +501,7 @@ ${titleJs.map((l) => `    ${l}`).join("\n")}
     camera: pieces,
     faces,
     titles,
-    captions: captionRecords.map(({ id, start, end, size, lines, scale, zone, box, clear, backed, words: ws }) => ({ id, start, end, size, lines, scale, zone, box, clear, backed, text: ws.map((w) => w.text).join(" "), words: ws.map((w) => ({ id: w.id, text: w.text, start: w.start, end: w.end, em: w.em })) })),
+    captions: captionRecords.map(({ id, start, end, size, lines, scale, zone, box, clear, backed, hidden, speech_start, yields_to, words: ws }) => ({ id, start, end, size, lines, scale, zone, box, clear, backed, ...(hidden ? { hidden } : {}), ...(speech_start !== undefined ? { speech_start } : {}), ...(yields_to ? { yields_to } : {}), text: ws.map((w) => w.text).join(" "), words: ws.map((w) => ({ id: w.id, text: w.text, start: w.start, end: w.end, em: w.em })) })),
     cues,
     look: look.meta.id,
     max_words: cap.words_per_group.max,
@@ -502,7 +526,8 @@ ${titleJs.map((l) => `    ${l}`).join("\n")}
     emphasised: [...emphasis].length,
     titles: titles.map((x) => ({ id: x.id, zone: x.zone, clear: x.clear })),
     backed: [...titles, ...captionRecords].filter((x) => x.backed).map((x) => x.id),
-    not_clear: [...titles, ...captionRecords].filter((x) => !x.clear).map((x) => x.id),
+    not_clear: [...titles, ...shown].filter((x) => !x.clear).map((x) => x.id),
+    yielded: captionRecords.filter((x) => x.yields_to).map((x) => x.id),
     sounds: cues.length,
     lint: lint.data ? { ok: lint.data.ok, errors: errors.length } : null,
   };

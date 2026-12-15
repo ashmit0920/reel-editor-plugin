@@ -2,5 +2,6 @@ node_modules/
 tests/clips/*
 !tests/clips/README.md
 !tests/clips/fetch.sh
+!tests/clips/derive.mjs
 *.part
 .DS_Store

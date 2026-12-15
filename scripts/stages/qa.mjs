@@ -133,7 +133,7 @@ async function round1(project, look, only, ctx = {}) {
   const map = new TimeMap(readJson(project.file("edl.json")).segments);
   const elements = [
     ...reel.titles.map((t) => ({ ...t, type: "title" })),
-    ...reel.captions.map((c) => ({ ...c, type: "caption" })),
+    ...reel.captions.filter((c) => !c.hidden).map((c) => ({ ...c, type: "caption" })),
   ].filter((e) => !only || only.has(e.id));
   const times = [...new Set(elements.map((e) => settledAt(e, look)))].sort((a, b) => a - b);
   const outDir = project.file("qa", "frames");
@@ -195,7 +195,7 @@ export function nextFix(result, prev = {}) {
 
 /** Elements whose placement changed between two layout records. */
 function moved(before, after) {
-  const index = (reel) => new Map([...reel.titles, ...reel.captions].map((e) => [e.id, e]));
+  const index = (reel) => new Map([...reel.titles, ...reel.captions.filter((c) => !c.hidden)].map((e) => [e.id, e]));
   const a = index(before);
   const out = new Set();
   for (const [id, e] of index(after)) {
@@ -228,7 +228,7 @@ export async function qa(projectDir, { fix = true } = {}) {
   let { reel, results } = await round1(project, look, null, ctx);
   remember(results);
   const all = new Map(results.map((r) => [r.id, r]));
-  const elementsOf = (r) => new Map([...r.titles, ...r.captions].map((e) => [e.id, e]));
+  const elementsOf = (r) => new Map([...r.titles, ...r.captions.filter((c) => !c.hidden)].map((e) => [e.id, e]));
   textOverlaps(all.values(), elementsOf(reel));
   for (let roundNo = 1; ; roundNo++) {
     const failing = [...all.values()].filter((r) => r.problems.length);

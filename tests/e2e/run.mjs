@@ -3,7 +3,7 @@
 // safe-zone checks, the video is 1080x1920 at the right length and loudness, subtitles exist, and
 // the original in the Inbox is byte-identical afterwards.
 //   node tests/e2e/run.mjs [clip ...]
-import { copyFileSync, existsSync, mkdtempSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { measureLoudness, probe } from "../../scripts/lib/media.mjs";
@@ -33,6 +33,7 @@ for (const clip of clips) {
   const checks = {};
   let timings = null;
   let error = null;
+  let facts = null;
   try {
     const r = await auto(inbox, { name: basename(name, extname(name)).slice(0, 30) });
     timings = { ...r.timings, total: r.total_seconds, clip: (await probe(inbox)).duration, reel: r.duration };
@@ -47,12 +48,28 @@ for (const clip of clips) {
     checks.loudness = Math.abs(Number(loud.input_i) + 14) <= 1 && Number(loud.input_tp) <= -1;
     checks.subtitles = r.files.some((f) => f.endsWith(".srt"));
     checks.caption_words = reel.captions.every((c) => c.words.length <= reel.max_words);
+    const tr = readJson(join(r.project, "transcript.json"));
+    const src = (await probe(inbox));
+    facts = {
+      source: { width: src.width, height: src.height, rotation: src.rotation, fps: src.fps, vfr: src.variable_frame_rate, codec: src.video_codec },
+      words: tr.words.length,
+      words_per_minute: Math.round((tr.words.length / Math.max(1, tr.duration)) * 60),
+      reel_s: reel.duration,
+      faces_seen: reel.faces.length,
+      captions: reel.captions.length,
+      titles: reel.titles.length,
+      qa_rounds: qa.rounds,
+      backed: [...reel.captions, ...reel.titles].filter((x) => x.backed).length,
+      loudness: { i: Number(loud.input_i), tp: Number(loud.input_tp) },
+      project: r.project,
+    };
   } catch (e) {
     error = e.message + (e.hint ? ` (${e.hint})` : "");
   }
   checks.original_intact = (await sha256File(inbox)) === before;
   const pass = !error && Object.values(checks).every(Boolean);
-  results.push({ clip: name, pass, checks, timings, error });
+  results.push({ clip: name, pass, checks, timings, facts, error });
+  writeFileSync(join(root, "e2e-results.json"), JSON.stringify(results, null, 2));
   console.log(`${pass ? "PASS" : "FAIL"}  ${name}  ${error || Object.entries(checks).filter(([, v]) => !v).map(([k]) => k).join(", ") || ""}  ${timings ? `${timings.total}s` : ""}`);
 }
 

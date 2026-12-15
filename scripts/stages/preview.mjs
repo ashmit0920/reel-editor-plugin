@@ -7,7 +7,8 @@ import { Project } from "../lib/project.mjs";
 import { ensureDir, readJson, round, UserError } from "../lib/util.mjs";
 import { compose } from "./compose.mjs";
 
-export function previewTimes(reel) {
+export function previewTimes(reelIn) {
+  const reel = { ...reelIn, captions: reelIn.captions.filter((c) => !c.hidden) };
   const hook = reel.titles.find((t) => t.kind === "hook");
   const end = reel.titles.find((t) => t.kind === "end");
   const settled = (g) => Math.min(g.end - 0.05, Math.max(...g.words.map((w) => w.start)) + 0.35);
