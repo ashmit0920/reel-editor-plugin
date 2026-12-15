@@ -139,6 +139,8 @@ Readiness check: `doctor` 3 s; with the 10 s test video, 20 s.
 ## 4. Acceptance criteria
 
 Tests: `npm test` (51 unit tests, about 1 s) and `bash tests/run.sh` (adds end to end per clip).
+End to end on the one clip so far: **1 of 1 passes all 8 checks** (made, face and safe zones,
+size, length, loudness, subtitles, caption word limit, original intact) in 4 min 18 s.
 
 | PRD criterion | Status | Evidence |
 |---|---|---|
