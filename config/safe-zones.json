@@ -1,0 +1,34 @@
+{
+  "$comment": "Where text may sit on a 1080x1920 frame. Margins are in pixels from each edge and keep captions and titles clear of the apps' own buttons, handle and caption. Update per platform here; nothing else hard-codes them.",
+  "canvas": { "width": 1080, "height": 1920 },
+  "default": "reels-tiktok",
+  "profiles": {
+    "reels-tiktok": {
+      "label": "Instagram Reels and TikTok",
+      "margins": { "top": 220, "bottom": 420, "left": 60, "right": 140 }
+    },
+    "reels": {
+      "label": "Instagram Reels",
+      "margins": { "top": 220, "bottom": 400, "left": 60, "right": 130 }
+    },
+    "tiktok": {
+      "label": "TikTok",
+      "margins": { "top": 200, "bottom": 420, "left": 60, "right": 140 }
+    },
+    "shorts": {
+      "label": "YouTube Shorts",
+      "margins": { "top": 200, "bottom": 380, "left": 60, "right": 130 }
+    },
+    "all-platforms-strict": {
+      "label": "Every platform, strictest",
+      "margins": { "top": 288, "bottom": 672, "left": 120, "right": 192 }
+    }
+  },
+  "zones": {
+    "$comment": "Named text slots (y and height in px). Each look lists which slots its captions and titles prefer; the layout picks the first slot clear of the face. Slots are clipped to the active profile's safe area.",
+    "upper": { "y": 250, "h": 270 },
+    "middle": { "y": 760, "h": 240 },
+    "lower-high": { "y": 950, "h": 200 },
+    "lower": { "y": 1170, "h": 300 }
+  }
+}

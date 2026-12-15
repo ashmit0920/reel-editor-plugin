@@ -1,0 +1,12 @@
+Reel Studio
+Copyright 2026 the Reel Studio authors.
+
+This product works with HyperFrames (https://github.com/heygen-com/hyperframes),
+Copyright HeyGen, licensed under the Apache License, Version 2.0. HyperFrames is installed
+on the user's computer by Reel Studio's installer and is not included in this repository.
+You may obtain a copy of the Apache License at http://www.apache.org/licenses/LICENSE-2.0.
+
+Reel Studio is an independent product. It is not affiliated with, endorsed by, or derived
+from Yanny Studio or its creator; its names, looks, copy and assets are original.
+
+See LICENSES.md for fonts, sounds, models and other components.

@@ -1,0 +1,19 @@
+{
+  "name": "reel-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude plugin that edits talking-head clips into captioned vertical reels, on top of HyperFrames.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "bin": {
+    "reel-studio": "scripts/rs.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "bash tests/run.sh",
+    "rs": "node scripts/rs.mjs"
+  }
+}

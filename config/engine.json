@@ -1,0 +1,29 @@
+{
+  "$comment": "Pinned engine versions. Bump only after the doctor check and the test render pass on the new version.",
+  "hyperframes": "0.10.46",
+  "node_min": "22.19.0",
+  "transcribe": {
+    "engine": "parakeet",
+    "fallback_engine": "whisper",
+    "whisper_model": "small.en"
+  },
+  "output": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "loudness_lufs": -14,
+    "true_peak_db": -1.5,
+    "keyframe_every_frames": 15
+  },
+  "qa": {
+    "sample_every_s": 0.5,
+    "max_fix_rounds": 3,
+    "face_margin": 0.04
+  },
+  "render": {
+    "$comment": "workers 'cores' = one Chrome per core, leaving one free, at most max_workers. 'looks' is CRF 16, visually lossless; 'delivery' is larger for little visible gain.",
+    "quality": "looks",
+    "workers": "cores",
+    "max_workers": 4
+  }
+}

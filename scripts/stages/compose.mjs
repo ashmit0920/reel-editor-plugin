@@ -1,0 +1,454 @@
+// Stage 7, Compose: write the HyperFrames composition for this reel from the look, the
+// transcript, the cut and the plan. Output: <project>/comp/ (index.html + compositions/ + assets/)
+// and comp/reel.json, the layout record the checker verifies against.
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, linkSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { displayText, groupWords, pickEmphasis, timeGroups } from "../lib/captions.mjs";
+import { hf } from "../lib/hf.mjs";
+import { faceZones, facesOnOutput, intersects, medianFace, safeRect, worstFaceOverlap, zoneRect } from "../lib/layout.mjs";
+import { Project } from "../lib/project.mjs";
+import { musicFile, sfxFile } from "../lib/sound.mjs";
+import { TimeMap } from "../lib/timemap.mjs";
+import { ensureDir, loadConfig, readJson, round, UserError, writeJson, writeText } from "../lib/util.mjs";
+import { contentWords } from "./plan.mjs";
+
+const W = 1080;
+const H = 1920;
+const GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js";
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const n = (x) => String(round(x, 3));
+
+/** Rough text width in px; the checker measures the real boxes afterwards. */
+function textWidth(text, size, charWidth) {
+  return text.length * size * charWidth;
+}
+
+/** The camera: alternate framing at each cut to hide the jump, slow push-ins, punch-ins on beats. */
+export function cameraPieces(edl, look, punches) {
+  const m = look.motion;
+  const pieces = [];
+  edl.segments.forEach((seg, k) => {
+    const base = k % 2 ? m.cut_zoom : 1;
+    const end = base * (1 + m.push_in);
+    const t0 = seg.out_start;
+    const t1 = seg.out_end;
+    const value = (t) => base + (end - base) * ((t - t0) / Math.max(0.001, t1 - t0));
+    const inSeg = punches.filter((p) => p.t >= t0 && p.t < t1 - 0.3).sort((a, b) => a.t - b.t);
+    let t = t0;
+    for (const p of inSeg) {
+      const a = Math.max(t, p.t - 0.05);
+      const peakEnd = Math.min(t1, a + m.punch_in_s + Math.max(0.2, p.hold ?? 0.5));
+      const back = Math.min(t1, peakEnd + m.punch_out_s);
+      if (a - t > 0.01) pieces.push({ t0: t, t1: a, s0: value(t), s1: value(a), ease: "none" });
+      const peak = value(a) * m.punch_scale;
+      pieces.push({ t0: a, t1: Math.min(t1, a + m.punch_in_s), s0: value(a), s1: peak, ease: "power2.out" });
+      if (peakEnd > a + m.punch_in_s) pieces.push({ t0: a + m.punch_in_s, t1: peakEnd, s0: peak, s1: peak, ease: "none" });
+      if (back > peakEnd) pieces.push({ t0: peakEnd, t1: back, s0: peak, s1: value(back), ease: "power2.inOut" });
+      t = back;
+    }
+    if (t1 - t > 0.001) pieces.push({ t0: t, t1, s0: value(t), s1: value(t1), ease: "none" });
+  });
+  return pieces.map((p) => ({ ...p, t0: round(p.t0, 4), t1: round(p.t1, 4), s0: round(p.s0, 4), s1: round(p.s1, 4) }));
+}
+
+/**
+ * Find a spot for a text block: as near as possible to its preferred slots (in order), clear of
+ * the face (with margin, after zoom) and of other text on screen at the same time. Tries each
+ * size in `scales` before giving up; then takes the free spot covering the least of the face.
+ * `size(scale)` returns the block's size and whether it is an estimate (`exact: false`) or was
+ * measured by the checker; estimates keep `pad` px of extra room on every side.
+ */
+export function place({ prefs, start, end, size, zones, safe, occupied, override = {}, scales = [1], pad = 10 }) {
+  const order = override.zone ? [override.zone, ...prefs.filter((z) => z !== override.zone)] : prefs;
+  const sizes = override.scale ? [override.scale] : scales;
+  const room = (override.clearance || 0);
+  const options = [];
+  for (const scale of sizes) {
+    const { width, height, exact } = size(scale);
+    const p = (exact ? 2 : pad) + room;
+    let best = null;
+    for (const [rank, name] of order.entries()) {
+      const zone = zoneRect(name, safe);
+      const w = Math.min(zone.w, width);
+      const h = Math.min(safe.y1 - safe.y0, height);
+      const x = zone.x + (zone.w - w) / 2;
+      const anchor = Math.min(Math.max(zone.y + (zone.h - h) / 2, safe.y0), safe.y1 - h);
+      for (let d = 0; d <= safe.y1 - safe.y0; d += 8) {
+        for (const y of d ? [anchor + d, anchor - d] : [anchor]) {
+          if (y < safe.y0 - 1e-6 || y + h > safe.y1 + 1e-6) continue;
+          // Staying in a preferred slot beats moving far; a later slot costs a little more.
+          const inZone = y >= zone.y - 1e-6 && y + h <= zone.y + zone.h + 1e-6;
+          const cost = d + rank * 60 + (inZone ? 0 : 140);
+          if (best && cost >= best.cost) continue;
+          const box = { x, y, w, h };
+          const padded = { x: x - p, y: y - p, w: w + 2 * p, h: h + 2 * p };
+          const busy = occupied.some((o) => o.start < end && start < o.end && intersects(o.box, padded));
+          const overlap = worstFaceOverlap(zones, padded).area;
+          if (!busy && overlap === 0) best = { zone, box, cost, scale };
+          else if (d === 0) options.push({ zone, box, busy, overlap, rank, scale });
+        }
+      }
+    }
+    if (best) return { zone: best.zone, box: best.box, clear: true, scale: best.scale };
+  }
+  const free = options.filter((o) => !o.busy).sort((a, b) => a.overlap - b.overlap || a.rank - b.rank);
+  const pick = free[0] || options[0];
+  return { zone: pick.zone, box: pick.box, clear: false, scale: pick.scale };
+}
+
+/** A size function that prefers what the checker measured for this block last time. */
+function sized(estimate, measured, text) {
+  return (scale) => {
+    if (measured && measured.text === text && measured.w > 0) {
+      const k = scale / (measured.scale || 1);
+      return { ...estimate(scale), width: measured.w * k, height: measured.h * k, exact: true };
+    }
+    return { ...estimate(scale), exact: false };
+  };
+}
+
+function cssVars(look, capSize) {
+  const t = look.type;
+  return `--rs-text:${look.palette.text};--rs-ink:${look.palette.ink};--rs-highlight:${look.palette.highlight};--rs-accent:${look.palette.accent};--rs-shadow:${look.palette.shadow};--rs-bar:${look.palette.caption_bar || "transparent"};--rs-display:'${t.display.family}';--rs-body:'${t.body.family}';--rs-cap-size:${capSize}px;--rs-title-size:${t.title_size}px;--rs-tracking:${t.tracking || "0"};`;
+}
+
+// ---- Caption entrances, keyed by look.captions.entrance ----------------------------------
+const ENTRANCES = {
+  "rise-words": (g, m, ease) =>
+    g.words.map((w) => `tl.fromTo("#${w.el}", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: ${n(m.word_in_s)}, ease: "${ease}" }, ${n(Math.max(g.start, w.start - 0.04))});`),
+  "pop-group": (g, m) => [`tl.fromTo("#${g.id}-line", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2.2)" }, ${n(g.start)});`],
+  typewriter: (g) =>
+    g.words.map((w) => `tl.fromTo("#${w.el}", { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none" }, ${n(Math.max(g.start, w.start - 0.02))});`),
+  "punch-words": (g) =>
+    g.words.map((w) => `tl.fromTo("#${w.el}", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power3.out" }, ${n(Math.max(g.start, w.start - 0.03))});`),
+};
+
+export async function compose(projectDir) {
+  const project = Project.open(projectDir);
+  for (const f of ["edl.json", "look.json", "plan.json", "transcript.json"]) {
+    if (!existsSync(project.file(f))) throw new UserError("Some earlier steps for this reel haven't run yet.", { code: "missing_inputs", hint: f });
+  }
+  const look = readJson(project.file("look.json"));
+  const plan = readJson(project.file("plan.json"));
+  const edl = readJson(project.file("edl.json"));
+  // What the checker learned last time, if it was about this same look, plan and cut.
+  const basis = createHash("sha1").update(JSON.stringify([look, plan, edl.segments])).digest("hex").slice(0, 16);
+  const fixesIn = readJson(project.file("qa", "fixes.json"), {});
+  const fixes = fixesIn.basis === basis ? fixesIn : { basis, elements: {} };
+  const measuredIn = readJson(project.file("qa", "measured.json"), {});
+  const measured = measuredIn.basis === basis ? measuredIn.items || {} : {};
+  const facesRaw = readJson(project.file("work", "faces.json"), { boxes: [] });
+  const engine = loadConfig("engine");
+  const map = new TimeMap(edl.segments);
+  const D = round(edl.duration, 3);
+  const safe = safeRect(project.meta.safe_profile, look.safe_zone);
+  const margin = engine.qa.face_margin;
+
+  const comp = project.file("comp");
+  rmSync(join(comp, "compositions"), { recursive: true, force: true });
+  ensureDir(join(comp, "compositions"));
+  ensureDir(join(comp, "assets", "sfx"));
+
+  // Footage: link the edited working copy into the composition's assets.
+  const footage = join(comp, "assets", "edit.mp4");
+  rmSync(footage, { force: true });
+  try {
+    linkSync(project.meta.edit.path, footage);
+  } catch {
+    copyFileSync(project.meta.edit.path, footage);
+  }
+
+  // Words on the output clock, with spelling fixes and the look's case.
+  const words = edl.words.map((w) => {
+    const text = plan.caption_fixes?.[w.id] ?? w.text;
+    return { ...w, text, display: displayText(text, look) };
+  }).filter((w) => w.display);
+
+  const faces = facesOnOutput(facesRaw, map);
+  const typical = medianFace(faces);
+  const origin = typical ? { x: typical.x + typical.w / 2, y: typical.y + typical.h / 2 } : { x: W / 2, y: H * 0.35 };
+  const kept = new Map(words.map((w) => [w.id, w]));
+
+  // Camera.
+  const punches = (plan.zooms || []).map((z) => kept.get(z.at)).filter(Boolean).map((w) => ({ t: w.start, hold: Math.min(1.2, w.end - w.start + 0.4) }));
+  const pieces = cameraPieces(edl, look, punches);
+  const zonesFor = (a, b) => faceZones(faces, pieces, origin, margin, a, b, { canvas: { width: W, height: H }, fallback: typical });
+
+  // Titles first (they claim their slot), then captions fill around them.
+  const occupied = [];
+  const titles = [];
+  const t = look.type;
+  const dispW = t.char_width?.display ?? 0.45;
+  const capW = t.char_width?.body ?? 0.55;
+
+  // Captions first: they carry the words, so they get the steadiest spot.
+  const cap = look.captions;
+  const groupsRaw = groupWords(words, { min: cap.words_per_group.min, max: cap.words_per_group.max, maxChars: cap.max_chars });
+  const groups = timeGroups(groupsRaw, { leadIn: cap.lead_in, hold: cap.hold, duration: D });
+  const contentIds = new Set(contentWords(words).map((w) => w.id));
+  const emphasis = pickEmphasis(groups, cap.emphasis_rule, plan.highlights, (w) => contentIds.has(w.id));
+  const zoneW = zoneRect(cap.zones[0], safe).w;
+  const captionRecords = groups.map((g, gi) => {
+    const id = `cap-${gi}`;
+    const fix = fixes.elements[id] || {};
+    const text = g.words.map((w) => w.display).join(" ");
+    const measureAt = (scale) => {
+      let size = Math.round(t.caption_size * scale);
+      const est = (sz) => textWidth(text, sz, capW) + g.words.length * sz * 0.24;
+      let lines = 1;
+      if (est(size) > zoneW) {
+        size = Math.max(t.caption_min_size, Math.floor((size * zoneW) / est(size)));
+        if (est(size) > zoneW) lines = 2;
+      }
+      return { size, lines, width: Math.min(zoneW, est(size)), height: lines * size * 1.25 + 16 };
+    };
+    const zones = zonesFor(g.start, g.end);
+    const spot = place({ prefs: cap.zones, start: g.start, end: g.end, size: sized(measureAt, measured[id], text), scales: [1, 0.9], zones, safe, occupied, override: fix });
+    const m = measureAt(spot.scale);
+    occupied.push({ start: g.start, end: g.end, box: spot.box, id });
+    return {
+      id,
+      start: g.start,
+      end: g.end,
+      size: m.size,
+      lines: m.lines,
+      scale: spot.scale,
+      zone: spot.zone.name,
+      box: spot.box,
+      clear: spot.clear,
+      words: g.words.map((w, wi) => ({ id: w.id, el: `${id}-w${wi}`, text: w.display, start: w.start, end: w.end, em: emphasis.has(w.id) })),
+    };
+  });
+
+  // Then titles, as near their preferred slot as the face and captions allow; smaller if needed.
+  const titleScales = [1, 0.85, 0.72];
+  const addTitle = (rec, prefs, sizeAt) => {
+    const zones = zonesFor(rec.start, rec.end);
+    const spot = place({ prefs, start: rec.start, end: rec.end, size: sized(sizeAt, measured[rec.id], rec.text), scales: titleScales, zones, safe, occupied, override: fixes.elements[rec.id] });
+    titles.push({ ...rec, zone: spot.zone.name, box: spot.box, clear: spot.clear, scale: spot.scale });
+    occupied.push({ start: rec.start, end: rec.end, box: spot.box, id: rec.id });
+  };
+  const hookCfg = look.titles.hook;
+  if (plan.hook?.show && plan.hook.text) {
+    const start = hookCfg.start ?? 0.15;
+    const text = plan.hook.text;
+    addTitle({ id: "ttl-hook", kind: "hook", text, start, end: Math.min(D - 0.5, start + hookCfg.duration) }, hookCfg.zones, (sc) => {
+      const font = t.title_size * sc;
+      const inner = zoneW - 92 * sc;
+      const lines = Math.max(1, Math.ceil(textWidth(text, font, dispW) / inner));
+      return { width: Math.min(zoneW, textWidth(text, font, dispW) / lines + 92 * sc), height: lines * font * 1.08 + 66 * sc };
+    });
+  }
+  for (const [i, s] of (plan.titles || []).entries()) {
+    const w = kept.get(s.at);
+    if (!w) continue;
+    const start = Math.max(0.1, w.start - 0.1);
+    addTitle({ id: `ttl-sec-${i}`, kind: "section", text: s.text, label: s.label || "", start, end: Math.min(D - 0.3, start + look.titles.section.duration) }, look.titles.section.zones, (sc) => {
+      const font = t.title_size * 0.9 * sc;
+      const lines = Math.max(1, Math.ceil(textWidth(s.text, font, dispW) / zoneW));
+      return { width: Math.min(zoneW, textWidth(s.text, font, dispW) / lines + 40), height: lines * font * 1.1 + (s.label ? 44 * sc : 0) };
+    });
+  }
+  if (plan.end_card?.show && plan.end_card.text) {
+    const start = Math.max(0.5, D - look.titles.end.duration);
+    addTitle({ id: "ttl-end", kind: "end", text: plan.end_card.text, start, end: D - 0.02 }, look.titles.end.zones, (sc) => ({
+      width: Math.min(zoneW, textWidth(plan.end_card.text, 46 * sc, dispW) + 80 * sc),
+      height: 96 * sc,
+    }));
+  }
+
+  // ---- Sound -----------------------------------------------------------------------------
+  const cues = [];
+  const sx = look.sound.sfx || {};
+  for (const ttl of titles) {
+    const name = ttl.kind === "hook" ? sx.hook : ttl.kind === "end" ? sx.end : sx.title;
+    if (name) cues.push({ sound: name, t: ttl.start, why: ttl.id });
+  }
+  if (sx.emphasis) for (const g of captionRecords) for (const w of g.words) if (w.em) cues.push({ sound: sx.emphasis, t: w.start, why: w.id });
+  if (sx.cut) {
+    let last = -Infinity;
+    for (const c of map.cutPoints()) if (c - last >= 1.2) cues.push({ sound: sx.cut, t: Math.max(0, c - 0.05), why: "cut" }), (last = c);
+  }
+  for (const s of plan.sfx || []) {
+    const w = kept.get(s.at);
+    if (w) cues.push({ sound: s.sound, t: w.start, why: s.at });
+  }
+  cues.sort((a, b) => a.t - b.t);
+  const audioTags = [];
+  const lanesEnd = [];
+  for (const [i, c] of cues.entries()) {
+    const f = await sfxFile(c.sound);
+    const dest = join(comp, "assets", "sfx", `${c.sound}.wav`);
+    if (!existsSync(dest)) copyFileSync(f.path, dest);
+    const start = Math.min(c.t, D - 0.05);
+    const dur = Math.min(f.duration, D - start);
+    let lane = lanesEnd.findIndex((e) => e <= start);
+    if (lane < 0) lane = lanesEnd.push(0) - 1;
+    lanesEnd[lane] = start + dur;
+    audioTags.push(`    <audio id="sfx-${i}" src="assets/sfx/${c.sound}.wav" data-start="${n(start)}" data-duration="${n(dur)}" data-track-index="${3 + lane}" data-volume="${look.sound.sfx_volume}"></audio>`);
+  }
+  if (plan.music && look.sound.music) {
+    await musicFile(look.sound.music, D, join(comp, "assets", "music.wav"), { fade: look.sound.music_fade_s });
+    audioTags.push(`    <audio id="music" src="assets/music.wav" data-start="0" data-duration="${n(D)}" data-track-index="${3 + Math.max(1, lanesEnd.length)}" data-volume="${look.sound.music_volume}"></audio>`);
+  }
+
+  // ---- index.html --------------------------------------------------------------------------
+  const camera = pieces.map((p) => `      tl.fromTo("#camera", { scale: ${p.s0} }, { scale: ${p.s1}, duration: ${n(p.t1 - p.t0)}, ease: "${p.ease}", immediateRender: false }, ${n(p.t0)});`);
+  const index = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=${W}, height=${H}" />
+    <title>${esc(project.meta.slug)}</title>
+    <script src="${GSAP}"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
+      #frame { position: absolute; inset: 0; overflow: hidden; }
+      #camera { position: absolute; inset: 0; transform-origin: ${n(origin.x)}px ${n(origin.y)}px; }
+      #footage { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="${n(D)}" data-width="${W}" data-height="${H}">
+      <div id="frame">
+        <div id="camera">
+          <video id="footage" class="clip" src="assets/edit.mp4" data-start="0" data-duration="${n(D)}" data-track-index="0" data-has-audio="true" playsinline></video>
+        </div>
+      </div>
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="${n(D)}" data-track-index="1" data-track-kind="captions" data-width="${W}" data-height="${H}"></div>
+      <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="${n(D)}" data-track-index="2" data-track-kind="graphics" data-width="${W}" data-height="${H}"></div>
+${audioTags.join("\n")}
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+${camera.join("\n")}
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
+`;
+  writeText(join(comp, "index.html"), index);
+
+  // ---- captions.html -----------------------------------------------------------------------
+  const ease = look.motion.ease_in;
+  const lookCss = readCss(project);
+  const capHtml = captionRecords.map((g) => {
+    const spans = g.words.map((w) => `<span id="${w.el}" class="rs-w${w.em ? " rs-em" : ""}">${esc(w.text)}</span>`).join(" ");
+    const s = `top:${n(g.box.y)}px;height:${n(g.box.h)}px;--rs-cap-size:${g.size}px;`;
+    return `    <div id="${g.id}" class="clip rs-cap" data-start="${n(g.start)}" data-duration="${n(g.end - g.start)}" data-track-index="0" style="${s}">\n      <div id="${g.id}-line" class="rs-cap-line">${spans}</div>\n    </div>`;
+  });
+  const entrance = ENTRANCES[cap.entrance] || ENTRANCES["rise-words"];
+  const capJs = captionRecords.flatMap((g) => [
+    ...entrance(g, look.motion, ease),
+    `tl.fromTo("#${g.id}-line", { opacity: 1 }, { opacity: 0, duration: 0.12, ease: "power2.in", immediateRender: false }, ${n(g.end - 0.12)});`,
+  ]);
+  const band = zoneRect("lower", safe);
+  const captionsFile = `<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; ${cssVars(look, t.caption_size)} }
+    .rs-cap { position: absolute; left: ${n(band.x)}px; width: ${n(band.w)}px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: visible; }
+    .rs-cap-line { max-width: ${n(band.w)}px; }
+${indent(lookCss, 4)}
+  </style>
+  <div id="root" data-composition-id="captions" data-width="${W}" data-height="${H}">
+${capHtml.join("\n")}
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+${capJs.map((l) => `    ${l}`).join("\n")}
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
+`;
+  writeText(join(comp, "compositions", "captions.html"), captionsFile);
+
+  // ---- titles.html -------------------------------------------------------------------------
+  const mo = look.motion;
+  const titleHtml = [];
+  const titleJs = [];
+  for (const ttl of titles) {
+    const s = `top:${n(ttl.box.y)}px;height:${n(ttl.box.h)}px;`;
+    const sc = ttl.scale !== 1 ? ` style="zoom:${ttl.scale}"` : "";
+    if (ttl.kind === "hook") {
+      titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-hook-card"${sc}><div class="rs-hook-text">${esc(ttl.text)}</div></div>\n    </div>`);
+    } else if (ttl.kind === "section") {
+      titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-section-inner"${sc}>${ttl.label ? `<div class="rs-section-label">${esc(ttl.label)}</div>` : ""}<div class="rs-section-text">${esc(ttl.text)}</div></div>\n    </div>`);
+    } else {
+      titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-end-pill"${sc}>${esc(ttl.text)}</div>\n    </div>`);
+    }
+    titleJs.push(`tl.fromTo("#${ttl.id}-in", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: ${n(mo.title_in_s)}, ease: "${mo.ease_in}" }, ${n(ttl.start)});`);
+    titleJs.push(`tl.fromTo("#${ttl.id}-in", { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: ${n(mo.title_out_s)}, ease: "${mo.ease_out}", immediateRender: false }, ${n(ttl.end - mo.title_out_s)});`);
+  }
+  const titlesFile = `<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; ${cssVars(look, t.caption_size)} }
+    .rs-title { position: absolute; left: ${n(band.x)}px; width: ${n(band.w)}px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: visible; }
+${indent(lookCss, 4)}
+  </style>
+  <div id="root" data-composition-id="titles" data-width="${W}" data-height="${H}"${titles.length ? "" : " data-no-timeline"}>
+${titleHtml.join("\n")}
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+${titleJs.map((l) => `    ${l}`).join("\n")}
+    window.__timelines["titles"] = tl;
+  </script>
+</template>
+`;
+  writeText(join(comp, "compositions", "titles.html"), titlesFile);
+
+  // The layout record the checker verifies against.
+  const reel = {
+    basis,
+    duration: D,
+    width: W,
+    height: H,
+    safe,
+    face_margin: margin,
+    origin,
+    camera: pieces,
+    faces,
+    titles,
+    captions: captionRecords.map(({ id, start, end, size, lines, scale, zone, box, clear, words: ws }) => ({ id, start, end, size, lines, scale, zone, box, clear, text: ws.map((w) => w.text).join(" "), words: ws.map((w) => ({ id: w.id, text: w.text, start: w.start, end: w.end, em: w.em })) })),
+    cues,
+    look: look.meta.id,
+    max_words: cap.words_per_group.max,
+    max_lines: cap.max_lines,
+  };
+  writeJson(join(comp, "reel.json"), reel);
+
+  // Lint with the engine; errors stop here, warnings go to the log.
+  const lint = await hf(["lint", "--json"], { cwd: comp, json: true, check: false });
+  const errors = (lint.data?.findings || lint.data?.issues || []).filter((f) => (f.severity || f.level) === "error");
+  project.update({ compose: { groups: captionRecords.length, titles: titles.length, cues: cues.length, lint_errors: errors.length } });
+  if (lint.code !== 0 && errors.length) {
+    writeJson(project.file("qa", "lint.json"), lint.data);
+    throw new UserError("The reel's layout didn't pass its own checks, so I stopped before making the video.", { code: "lint_failed", hint: errors.map((e) => e.code || e.rule || e.message).slice(0, 5).join(", ") });
+  }
+  project.invalidateFrom("qa");
+  project.markStage("compose");
+  return {
+    comp,
+    duration: D,
+    caption_groups: captionRecords.length,
+    emphasised: [...emphasis].length,
+    titles: titles.map((x) => ({ id: x.id, zone: x.zone, clear: x.clear })),
+    not_clear: [...titles, ...captionRecords].filter((x) => !x.clear).map((x) => x.id),
+    sounds: cues.length,
+    lint: lint.data ? { ok: lint.data.ok, errors: errors.length } : null,
+  };
+}
+
+/** The reel's own copy of the look's CSS; it must not be able to close the <style> block. */
+function readCss(project) {
+  const f = project.file("look.css");
+  return existsSync(f) ? readFileSync(f, "utf8").replace(/<\/style/gi, "") : "";
+}
+
+function indent(text, spaces) {
+  const pad = " ".repeat(spaces);
+  return text.split("\n").map((l) => (l ? pad + l : l)).join("\n");
+}

@@ -1,0 +1,117 @@
+#!/usr/bin/env node
+// Reel Studio command line. Skills call this; people never need to.
+//   node scripts/rs.mjs <command> [args] [--project <dir>]
+// Every command prints one JSON object on stdout: { ok: true, ... } or
+// { ok: false, error: "<one plain sentence>", try_again: true }. Details go to <project>/logs/.
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { inboxClips, initWorkspace, Project, STAGES, workspaceRoot } from "./lib/project.mjs";
+import { log, setLogFile, UserError } from "./lib/util.mjs";
+
+const COMMANDS = {
+  "init-workspace": async () => ({ workspace: initWorkspace() }),
+  inbox: async () => ({ workspace: workspaceRoot(), clips: inboxClips() }),
+  doctor: async (o) => (await import("./stages/doctor.mjs")).doctor({ render: Boolean(o.values["test-render"]) }),
+  setup: async (o) => (await import("./stages/setup.mjs")).setup(need(o.positionals[0], "a setup step")),
+  ingest: async (o) => (await import("./stages/ingest.mjs")).ingest(need(o.positionals[0], "a clip to ingest"), { name: o.values.name }),
+  normalise: async (o) => (await import("./stages/normalise.mjs")).normalise(projectDir(o)),
+  transcribe: async (o) => (await import("./stages/transcribe.mjs")).transcribe(projectDir(o)),
+  cuts: async (o) => {
+    const { computeCuts } = await import("./stages/cuts.mjs");
+    const judgement = o.values.judgement ? JSON.parse(o.values.judgement) : {};
+    return computeCuts(projectDir(o), judgement);
+  },
+  cut: async (o) => (await import("./stages/cuts.mjs")).applyCut(projectDir(o), o.values.mode || "natural"),
+  looks: async () => (await import("./lib/look.mjs")).listLooks(),
+  look: async (o) => (await import("./stages/plan.mjs")).chooseLook(projectDir(o), need(o.positionals[0] || o.values.look, "a look name")),
+  words: async (o) => (await import("./stages/plan.mjs")).wordsView(projectDir(o)),
+  tweak: async (o) => (await import("./stages/plan.mjs")).tweakLook(projectDir(o), need(o.positionals[0], "a change to make")),
+  plan: async (o) => {
+    const m = await import("./stages/plan.mjs");
+    if (o.values.draft) return m.draftPlan(projectDir(o), { force: Boolean(o.values.force) });
+    return m.checkPlan(projectDir(o));
+  },
+  compose: async (o) => (await import("./stages/compose.mjs")).compose(projectDir(o)),
+  preview: async (o) => (await import("./stages/preview.mjs")).preview(projectDir(o)),
+  qa: async (o) => (await import("./stages/qa.mjs")).qa(projectDir(o), { fix: !o.values["no-fix"] }),
+  render: async (o) => (await import("./stages/render.mjs")).render(projectDir(o), { quality: o.values.quality || "final" }),
+  deliver: async (o) => (await import("./stages/render.mjs")).deliver(projectDir(o)),
+  auto: async (o) => (await import("./stages/auto.mjs")).auto(need(o.positionals[0], "a clip"), {
+    look: o.values.look || "linen",
+    mode: o.values.mode || "natural",
+    name: o.values.name,
+    quality: o.values.quality || "final",
+  }),
+  open: async (o) => {
+    const target = need(o.positionals[0], "a file or folder to open");
+    if (!existsSync(target)) throw new UserError("I couldn't find that file.", { code: "not_found" });
+    const [cmd, args] = process.platform === "darwin" ? ["open", [target]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", target]] : ["xdg-open", [target]];
+    const child = spawn(cmd, args, { detached: true, stdio: "ignore" });
+    child.on("error", () => {});
+    child.unref();
+    return { opened: target };
+  },
+  status: async (o) => {
+    const p = Project.open(projectDir(o));
+    const meta = p.meta;
+    return { project: p.dir, next: p.nextStage(), stages: Object.fromEntries(STAGES.map((s) => [s, Boolean(meta.stages?.[s]?.done)])), look: meta.look ?? null, cut_mode: meta.cut_mode ?? null };
+  },
+};
+
+function need(v, what) {
+  if (!v) throw new UserError(`I need ${what}.`, { code: "missing_arg" });
+  return v;
+}
+
+function projectDir(o) {
+  const dir = o.values.project || process.env.REEL_STUDIO_PROJECT;
+  if (!dir) throw new UserError("I need to know which reel you mean.", { code: "missing_project" });
+  return dir;
+}
+
+async function main() {
+  const [command, ...rest] = process.argv.slice(2);
+  const o = parseArgs({
+    args: rest,
+    allowPositionals: true,
+    options: {
+      project: { type: "string", short: "p" },
+      mode: { type: "string" },
+      look: { type: "string" },
+      name: { type: "string" },
+      quality: { type: "string" },
+      judgement: { type: "string" },
+      draft: { type: "boolean" },
+      force: { type: "boolean" },
+      "no-fix": { type: "boolean" },
+      "test-render": { type: "boolean" },
+    },
+  });
+  if (!command || !COMMANDS[command]) {
+    print({ ok: false, error: `Unknown command. Try one of: ${Object.keys(COMMANDS).join(", ")}` });
+    process.exitCode = 2;
+    return;
+  }
+  if (o.values.project && existsSync(join(o.values.project, "logs"))) setLogFile(join(o.values.project, "logs", `${command}.log`));
+  const started = Date.now();
+  try {
+    const result = await COMMANDS[command](o);
+    if (result?.project && !o.values.project) setLogFile(join(result.project, "logs", `${command}.log`));
+    log(`${command} done in ${Date.now() - started} ms`);
+    print({ ok: true, command, seconds: Math.round((Date.now() - started) / 100) / 10, ...result });
+  } catch (err) {
+    log(`${command} failed:`, err?.stack || String(err), err?.cause?.stack || "");
+    const plain = err instanceof UserError ? err.message : "Something went wrong on my side while making your reel.";
+    print({ ok: false, command, error: plain, ...(err?.hint ? { hint: err.hint } : {}), ...(err?.code ? { code: err.code } : {}), try_again: true });
+    if (process.env.REEL_STUDIO_VERBOSE) console.error(err);
+    process.exitCode = 1;
+  }
+}
+
+function print(obj) {
+  process.stdout.write(JSON.stringify(obj, null, 2) + "\n");
+}
+
+main();

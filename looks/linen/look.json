@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "meta": {
+    "id": "linen",
+    "name": "Linen",
+    "mood": "Calm and high-end",
+    "best_for": ["beauty", "wellness", "lifestyle", "slow storytelling"],
+    "description": "Soft lowercase captions that rise in word by word, an elegant italic serif for the words that matter, a cream hook card and gentle push-ins.",
+    "preview_frame": "middle"
+  },
+  "type": {
+    "display": { "family": "EB Garamond", "weight": 400, "style": "italic" },
+    "body": { "family": "Inter", "weight": 500, "style": "normal" },
+    "caption_size": 60,
+    "caption_min_size": 44,
+    "title_size": 72,
+    "case": "lower",
+    "tracking": "-0.01em",
+    "char_width": { "body": 0.54, "display": 0.42 }
+  },
+  "palette": {
+    "background": "#F4EEE5",
+    "text": "#FFFBF4",
+    "ink": "#2A2420",
+    "accent": "#8B7A67",
+    "highlight": "#F2DFBD",
+    "caption_bar": null,
+    "shadow": "rgba(28, 20, 12, 0.5)"
+  },
+  "captions": {
+    "words_per_group": { "min": 2, "max": 4 },
+    "max_chars": 26,
+    "max_lines": 2,
+    "zones": ["lower", "upper", "middle"],
+    "entrance": "rise-words",
+    "exit": "fade",
+    "emphasis": "serif-italic",
+    "emphasis_rule": "plan-then-sparse",
+    "strip_punctuation": true,
+    "lead_in": 0.06,
+    "hold": 0.25
+  },
+  "titles": {
+    "hook": { "style": "card", "zones": ["upper", "lower-high", "lower", "middle"], "max_words": 8, "duration": 2.6, "start": 0.15 },
+    "section": { "style": "label-serif", "zones": ["upper", "lower-high", "lower"], "max_words": 5, "duration": 1.8 },
+    "end": { "style": "pill", "zones": ["lower-high", "lower", "middle", "upper"], "default_text": "save this for later", "duration": 2.2 }
+  },
+  "pacing": {
+    "default_cut_mode": "natural",
+    "silence_threshold_ms": 450,
+    "filler_policy": "clear",
+    "target_cut_rate_per_min": 12,
+    "zoom_frequency": "low"
+  },
+  "motion": {
+    "ease_in": "power2.out",
+    "ease_out": "power2.in",
+    "push_in": 0.03,
+    "cut_zoom": 1.04,
+    "punch_scale": 1.06,
+    "punch_in_s": 0.45,
+    "punch_out_s": 0.6,
+    "transition": "none",
+    "title_in_s": 0.55,
+    "title_out_s": 0.4,
+    "word_in_s": 0.3
+  },
+  "sound": {
+    "sfx": { "hook": "chime", "title": "chime", "emphasis": null, "cut": null, "end": "chime-low" },
+    "sfx_volume": 0.35,
+    "music": "pad-warm",
+    "music_volume": 0.3,
+    "music_fade_s": 1.5
+  },
+  "safe_zone": null
+}

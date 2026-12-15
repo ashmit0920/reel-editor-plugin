@@ -1,0 +1,85 @@
+/* Linen: calm, high-end. Variables (--rs-*) are filled in from look.json by the composer. */
+
+.rs-cap-line {
+  font-family: var(--rs-body), sans-serif;
+  font-weight: 500;
+  font-size: var(--rs-cap-size);
+  line-height: 1.12;
+  letter-spacing: var(--rs-tracking);
+  color: var(--rs-text);
+  text-shadow: 0 2px 22px var(--rs-shadow), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.rs-w {
+  display: inline-block;
+  margin: 0 0.12em;
+}
+
+.rs-em {
+  font-family: var(--rs-display), serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.22em;
+  letter-spacing: 0;
+  color: var(--rs-highlight);
+  line-height: 0.9;
+}
+
+/* Hook: a cream card with the line set in italic serif. */
+.rs-hook-card {
+  background: rgba(245, 239, 230, 0.95);
+  border-radius: 16px;
+  padding: 30px 46px 34px;
+  max-width: 860px;
+  box-shadow: 0 18px 50px rgba(28, 20, 12, 0.28);
+}
+
+.rs-hook-text {
+  font-family: var(--rs-display), serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--rs-title-size);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  color: var(--rs-ink);
+  text-align: center;
+}
+
+/* Section title: a small spaced label over an italic serif line. */
+.rs-section-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-shadow: 0 2px 22px var(--rs-shadow);
+}
+
+.rs-section-label {
+  font-family: var(--rs-body), sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rs-highlight);
+}
+
+.rs-section-text {
+  font-family: var(--rs-display), serif;
+  font-style: italic;
+  font-size: calc(var(--rs-title-size) * 0.9);
+  line-height: 1.05;
+  color: var(--rs-text);
+  text-align: center;
+}
+
+/* End card: a quiet pill. */
+.rs-end-pill {
+  background: rgba(245, 239, 230, 0.94);
+  border-radius: 999px;
+  padding: 16px 38px 20px;
+  font-family: var(--rs-display), serif;
+  font-style: italic;
+  font-size: 46px;
+  color: var(--rs-ink);
+  box-shadow: 0 12px 36px rgba(28, 20, 12, 0.25);
+}

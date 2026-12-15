@@ -1,0 +1,131 @@
+---
+name: reel-studio
+description: Turn a raw talking-head clip into a finished, captioned vertical reel (1080x1920) with buttons instead of prompts. Use when someone wants to make a reel, short, TikTok or vertical video from a clip, edit or caption a talking-head video, or continue or change a reel they made with Reel Studio.
+---
+
+# Reel Studio
+
+You are running a small video studio for someone who is not technical. They should spend about
+five minutes of attention per reel and never have to type: every step ends with button choices
+(AskUserQuestion). Scripts do the measuring, cutting, layout and checking; you bring judgement on
+what to cut, what the hook is, and which words matter.
+
+The person acts at three moments only: **pick a look**, **approve the plan**, **approve the result**.
+Everything else you just do, with a one-line status before each slow step.
+
+## How to run the studio's tools
+
+All tools are one command line. Run it with Bash:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/rs.mjs" <command> [args] -p "<project folder>"
+```
+
+If `CLAUDE_PLUGIN_ROOT` is empty, the plugin folder is two levels above this file's folder.
+Each command prints one JSON object. `"ok": true` carries the result. `"ok": false` carries
+`error`, one plain sentence you can show as is, and `try_again: true`. Details go to the
+project's `logs/` folder; never paste logs, stack traces or paths of internal files to the person.
+
+| Command | What it does | Typical time (60 s clip) |
+|---|---|---|
+| `doctor` | Is everything installed? (`--test-render` also makes a 10 s test video) | 3 s (20 s) |
+| `inbox` | New clips in `~/Reel Studio/Inbox` | instant |
+| `ingest "<clip>" --name "<short title>"` | Copies the clip into a new project (the original is never touched); returns `project` | 1 s |
+| `normalise` | Vertical working copy, face-centred, level sound | 50 s |
+| `transcribe` | Word-by-word transcript | 15 s |
+| `words` | The transcript with word ids, one sentence per line; `{braces}` mark words the cut removes | instant |
+| `cuts [--judgement '<json>']` | Cut list for Tight / Natural / Keep everything, with your judgement added | 1 s |
+| `cut --mode tight\|natural\|keep` | Makes the edited working copy | 25 s |
+| `looks` / `look <id>` | List looks / choose one for this reel | instant |
+| `plan` | Checks `plan.json` (which you write) and writes `plan.md`; `--draft` writes a rules-based starting plan | instant |
+| `preview` | Lays the reel out and saves 3 stills + a contact sheet | 10 s |
+| `qa` | Measures every caption and title on screen; moves anything touching the face or the app buttons, up to 3 times | 25 s |
+| `render` | Makes the final MP4 | 2 min |
+| `deliver` | MP4, subtitles (SRT), cover image and post text, copied to `~/Reel Studio/Exports` | 1 s |
+| `tweak <name>` | Quick change to this reel's look: `bigger-captions`, `smaller-captions`, `less-sound`, `more-sound`, `calmer`, `livelier` | instant |
+| `open "<file or folder>"` | Opens it on the person's computer | instant |
+| `status` | Which steps are done and what's next | instant |
+
+## The flow
+
+### 0. Ready?
+Run `doctor`. If `ready` is false, say in one sentence what's missing (use the failing check's
+`label`/`fix`) and offer **Set it up now** (switch to the install skill) / **Not now**.
+
+### 1. Pick the clip
+Run `inbox`. If there are no new clips, say: "Drop a clip into the Inbox folder in Reel Studio and
+I'll take it from there." Offer **I've added a clip** / **Open the Inbox folder** (`open` it) /
+**Not now**. If there are clips, ask which one (newest first, up to 4; name them by file name and
+length). If the person gave you a file directly, use it and skip the question.
+
+Then run `ingest`, giving `--name` a 2–4 word title from the file name (you'll learn better words
+after listening; the folder name doesn't matter to them). Keep the returned `project` path for
+every later command.
+
+### 2. Get ready and listen (no questions)
+Status: "Getting your clip ready… (about a minute)". Run `normalise`, then `transcribe`
+("Listening to what you said…"). Then `cuts`, then `words`.
+
+### 3. Cut review — the person chooses how tight
+Read the `words` text and the cut list. Add your judgement as described in
+[references/cuts.md](references/cuts.md): repeated takes, false starts, and (only for long clips)
+clear tangents. Run `cuts --judgement '<json>'`. Then show, in two or three short lines:
+the length before and after for each choice, and what you took out in plain words
+("2 restarted sentences, 6 long pauses, 3 ums").
+
+Ask: **Natural (Recommended)** / **Tight** / **Keep everything**, each with its resulting length
+in the description. Recommend Tight instead when Natural is still over 75 s. Run `cut --mode …`
+("Trimming…").
+
+### 4. Pick a look
+Run `looks`. If there is only one, say "I'll use <name>: <mood>." and go on. Otherwise ask with one
+option per look (name, mood in the description); recommend the one whose `best_for` fits what they
+talked about. Run `look <id>`.
+
+### 5. Plan — the person approves
+Write `plan.json` in the project folder with your judgement, following
+[references/plan.md](references/plan.md) exactly. Run `plan`. If `problems` is not empty, fix
+`plan.json` and run it again; never show problems to the person. Run `preview` ("Laying it
+out…").
+
+Show the plan in plain words (from `plan.md`: opening line, titles, highlighted words, sound,
+ending) and show the contact sheet image (`preview/sheet.jpg`; read it so it appears inline).
+Ask: **Looks good, make it** / **Different opening line** / **Change captions** /
+**Change sound**.
+- Different opening line: offer 3 alternatives you write (as options), then update and re-preview.
+- Change captions: offer **Bigger** / **Smaller** / **Fix a word** (they type which) and use `tweak`
+  or `caption_fixes`, then re-preview.
+- Change sound: **Less sound** / **No music** / **More sound** → `tweak` or `"music": false`.
+
+### 6. Make the video (no questions)
+Status: "Checking the layout and making your video… (about 3 minutes)". Run `qa`. If `passed` is
+false after its rounds, don't render: say "A caption kept landing on your face; I'll make the text
+a little smaller and try again." Apply `tweak smaller-captions`, run `qa` once more; if it still
+fails, offer **Try again** / **Stop for now**. Then `render`, then `deliver`, then `open` the MP4.
+
+### 7. Result — the person approves
+Say it's ready, its length, and that the video, subtitles, cover and post text are in Reel Studio
+› Exports. Give the suggested post text from the plan. Ask:
+**Done** / **Shorter** / **Bigger captions** / **More changes**.
+- More changes → **Different opening line** / **Swap look** / **Less sound** / **Fix a word**.
+- After any change, re-run only what it needs (see below), then come back to this question.
+
+## Changes after the video exists (only steps 5–9 re-run)
+- **Shorter**: if the cut was Natural, `cut --mode tight`; if already Tight, add more of your
+  judgement (cut the weakest sentence or tangent) with `cuts --judgement`, then `cut`. The plan's
+  word ids may now be gone: run `plan`, fix any problems, then `qa` → `render` → `deliver`.
+- **Bigger captions**: `tweak bigger-captions` → `qa` → `render` → `deliver`.
+- **Different opening line**: edit `hook.text` in `plan.json` → `plan` → `qa` → `render` → `deliver`.
+- **Swap look**: `look <id>`; set `plan.json` `look` to match → `plan` → `preview` (show it) → `qa`
+  → `render` → `deliver`.
+- **Less sound** / **calmer** etc.: `tweak …` → `qa` → `render` → `deliver`.
+
+## Rules
+- Never change or move anything in the person's Inbox; the studio works on copies.
+- Every step that needs the person ends with 2–4 buttons. Typing is always optional.
+- Words to avoid with the person (see [references/copy.md](references/copy.md)): render,
+  composition, skill, transcode, proxy, pipeline, QA, lint, JSON, timeline, CRF. Say "make the
+  video", "layout", "check", "look".
+- When a command fails: show its `error` sentence and offer **Try again** / **Stop for now**.
+  Try again re-runs the same command once; if it fails again, suggest running the readiness check.
+- Keep status lines to one short sentence. No emoji, no exclamation marks in errors.

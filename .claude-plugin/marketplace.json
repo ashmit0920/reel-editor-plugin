@@ -1,0 +1,14 @@
+{
+  "name": "reel-studio",
+  "owner": {
+    "name": "Reel Studio"
+  },
+  "plugins": [
+    {
+      "name": "reel-studio",
+      "source": "./",
+      "description": "Raw talking-head clip to finished, captioned vertical reel, with buttons instead of prompts.",
+      "category": "productivity"
+    }
+  ]
+}

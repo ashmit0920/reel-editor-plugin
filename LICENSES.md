@@ -1,0 +1,52 @@
+# Licences and credits
+
+Every font, sound and piece of music Reel Studio puts into a video, and every third-party
+component it depends on, with its licence. `tests/unit/licenses.test.mjs` fails if a look uses a
+font or sound that is not listed here.
+
+## Video engine
+
+| Component | Version | Licence | How it is used |
+|---|---|---|---|
+| HyperFrames (`hyperframes` on npm, github.com/heygen-com/hyperframes) by HeyGen | 0.10.46 (pinned in `config/engine.json`) | Apache-2.0 | Installed on the person's computer by the installer into `~/.reel-studio/engine`; not redistributed in this repository. See `NOTICE`. |
+| GSAP (`gsap` 3.15.0), loaded from cdn.jsdelivr.net by each reel's layout, as in HyperFrames' own templates | 3.15.0 | GSAP Standard "no charge" licence (gsap.com/standard-license) | Animation timing inside the layout. Not redistributed. **Open question for review:** confirm the licence terms fit a paid product, or vendor a pinned copy. |
+| Parakeet TDT 0.6B v3 (int8, via sherpa-onnx), downloaded by `hyperframes models install parakeet` | v3 | CC BY 4.0 (NVIDIA) | On-device speech-to-text. Not redistributed. |
+| whisper.cpp `small.en` (fallback), downloaded by HyperFrames | — | MIT (code), MIT (OpenAI model weights) | Fallback speech-to-text. Not redistributed. |
+| OpenCV Haar face cascades (opencv.js 4.10.0), downloaded by HyperFrames | 4.10.0 | Apache-2.0 | Face boxes for framing and the face check. Not redistributed. |
+| FFmpeg | system install | LGPL-2.1+ / GPL-2.0+ depending on build | Installed separately by the person (Homebrew, winget or their own); not redistributed. |
+| Chrome / Chrome for Testing, via the engine's browser setup | — | Chrome terms / BSD (Chromium) | Draws each frame. Not redistributed. |
+
+## Fonts
+
+| Family | Used by | Licence | Source |
+|---|---|---|---|
+| Inter | Linen (captions, labels) | SIL Open Font Licence 1.1 | Google Fonts, fetched and cached by the engine on first use (`~/.cache/hyperframes/fonts`). |
+| EB Garamond | Linen (opening line, titles, highlighted words) | SIL Open Font Licence 1.1 | Google Fonts, fetched and cached by the engine on first use. |
+
+The PRD asks for fonts to be bundled. Milestone 2 bundles the `.woff2` files and their OFL texts
+in each look's `assets/fonts/` with `@font-face` rules, so a first reel works offline and makes no
+request to Google.
+
+## Sounds and music
+
+All sounds and music are **original**, synthesised by `scripts/lib/sound.mjs` with FFmpeg's tone
+generators on the person's computer. There are no samples, recordings or third-party sounds, so
+nothing here needs a licence beyond this project's own.
+
+| Name | Kind | Made from |
+|---|---|---|
+| chime | sound | three sine partials, soft echo |
+| chime-low | sound | three lower sine partials, soft echo |
+| tick | sound | short high sine |
+| click | sound | filtered noise burst |
+| pop | sound | pitch-swept sine |
+| whoosh | sound | band-passed noise swell |
+| riser | sound | rising sine sweep with noise |
+| hit | sound | low sine thump with noise |
+| pad-warm | music | Fmaj7, Am7, Dm9, Bbmaj7 pad, two crossfaded layers |
+| pad-bright | music | Cadd9, G6, Am7, Fmaj9 pad, two crossfaded layers |
+
+## Test footage (not shipped)
+
+`tests/clips/fetch.sh` downloads test clips; none are committed. See `tests/clips/README.md`
+for each clip's licence and attribution (the first is CC BY-SA 3.0, from Wikimedia Commons).

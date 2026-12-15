@@ -1,0 +1,17 @@
+{
+  "name": "reel-studio",
+  "version": "0.1.0",
+  "description": "Turn a raw talking-head phone clip into a finished, captioned vertical reel: smart cuts, word-by-word captions, titles, motion and sound, picked with buttons instead of prompts. Built on the open-source HyperFrames engine; everything is made on your own computer.",
+  "author": {
+    "name": "Reel Studio"
+  },
+  "license": "UNLICENSED",
+  "keywords": [
+    "video",
+    "reels",
+    "captions",
+    "talking-head",
+    "editing",
+    "hyperframes"
+  ]
+}
