@@ -4,20 +4,60 @@
     "id": "linen",
     "name": "Linen",
     "mood": "Calm and high-end",
-    "best_for": ["beauty", "wellness", "lifestyle", "slow storytelling"],
+    "best_for": [
+      "beauty",
+      "wellness",
+      "lifestyle",
+      "slow storytelling"
+    ],
     "description": "Soft lowercase captions that rise in word by word, an elegant italic serif for the words that matter, a cream hook card and gentle push-ins.",
     "preview_frame": "middle"
   },
   "type": {
-    "display": { "family": "EB Garamond", "weight": 400, "style": "italic" },
-    "body": { "family": "Inter", "weight": 500, "style": "normal" },
+    "display": {
+      "family": "EB Garamond",
+      "weight": 400,
+      "style": "italic"
+    },
+    "body": {
+      "family": "Inter",
+      "weight": 500,
+      "style": "normal"
+    },
     "caption_size": 60,
     "caption_min_size": 44,
     "title_size": 72,
     "case": "lower",
     "tracking": "-0.01em",
-    "char_width": { "body": 0.54, "display": 0.42 }
+    "char_width": {
+      "body": 0.54,
+      "display": 0.42
+    }
   },
+  "fonts": [
+    {
+      "family": "Inter",
+      "face": "Linen Inter",
+      "weight": 500,
+      "style": "normal",
+      "files": {
+        "latin": "fonts/inter-latin-500-normal.woff2",
+        "latin-ext": "fonts/inter-latin-ext-500-normal.woff2"
+      },
+      "license": "fonts/OFL-Inter.txt"
+    },
+    {
+      "family": "EB Garamond",
+      "face": "Linen EB Garamond",
+      "weight": 400,
+      "style": "italic",
+      "files": {
+        "latin": "fonts/eb-garamond-latin-400-italic.woff2",
+        "latin-ext": "fonts/eb-garamond-latin-ext-400-italic.woff2"
+      },
+      "license": "fonts/OFL-EB-Garamond.txt"
+    }
+  ],
   "palette": {
     "background": "#F4EEE5",
     "text": "#FFFBF4",
@@ -25,13 +65,21 @@
     "accent": "#8B7A67",
     "highlight": "#F2DFBD",
     "caption_bar": null,
+    "backing": "rgba(30, 24, 18, 0.66)",
     "shadow": "rgba(28, 20, 12, 0.5)"
   },
   "captions": {
-    "words_per_group": { "min": 2, "max": 4 },
+    "words_per_group": {
+      "min": 2,
+      "max": 4
+    },
     "max_chars": 26,
     "max_lines": 2,
-    "zones": ["lower", "upper", "middle"],
+    "zones": [
+      "lower",
+      "upper",
+      "middle"
+    ],
     "entrance": "rise-words",
     "exit": "fade",
     "emphasis": "serif-italic",
@@ -41,9 +89,39 @@
     "hold": 0.25
   },
   "titles": {
-    "hook": { "style": "card", "zones": ["upper", "lower-high", "lower", "middle"], "max_words": 8, "duration": 2.6, "start": 0.15 },
-    "section": { "style": "label-serif", "zones": ["upper", "lower-high", "lower"], "max_words": 5, "duration": 1.8 },
-    "end": { "style": "pill", "zones": ["lower-high", "lower", "middle", "upper"], "default_text": "save this for later", "duration": 2.2 }
+    "hook": {
+      "style": "card",
+      "zones": [
+        "upper",
+        "lower-high",
+        "lower",
+        "middle"
+      ],
+      "max_words": 8,
+      "duration": 2.6,
+      "start": 0.15
+    },
+    "section": {
+      "style": "label-serif",
+      "zones": [
+        "upper",
+        "lower-high",
+        "lower"
+      ],
+      "max_words": 5,
+      "duration": 1.8
+    },
+    "end": {
+      "style": "pill",
+      "zones": [
+        "lower-high",
+        "lower",
+        "middle",
+        "upper"
+      ],
+      "default_text": "save this for later",
+      "duration": 2.2
+    }
   },
   "pacing": {
     "default_cut_mode": "natural",
@@ -66,7 +144,13 @@
     "word_in_s": 0.3
   },
   "sound": {
-    "sfx": { "hook": "chime", "title": "chime", "emphasis": null, "cut": null, "end": "chime-low" },
+    "sfx": {
+      "hook": "chime",
+      "title": "chime",
+      "emphasis": null,
+      "cut": null,
+      "end": "chime-low"
+    },
     "sfx_volume": 0.35,
     "music": "pad-warm",
     "music_volume": 0.3,

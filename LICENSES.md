@@ -9,7 +9,7 @@ font or sound that is not listed here.
 | Component | Version | Licence | How it is used |
 |---|---|---|---|
 | HyperFrames (`hyperframes` on npm, github.com/heygen-com/hyperframes) by HeyGen | 0.10.46 (pinned in `config/engine.json`) | Apache-2.0 | Installed on the person's computer by the installer into `~/.reel-studio/engine`; not redistributed in this repository. See `NOTICE`. |
-| GSAP (`gsap` 3.15.0), loaded from cdn.jsdelivr.net by each reel's layout, as in HyperFrames' own templates | 3.15.0 | GSAP Standard "no charge" licence (gsap.com/standard-license) | Animation timing inside the layout. Not redistributed. **Open question for review:** confirm the licence terms fit a paid product, or vendor a pinned copy. |
+| GSAP (`gsap` 3.15.0), the copy HyperFrames ships inside its own package (`dist/vendor/npm/gsap@3.15.0`) | 3.15.0 | GSAP Standard "no charge" licence (gsap.com/standard-license) | Animation timing inside the layout. Each reel's folder gets a copy from the engine already installed on the person's computer, so no reel loads it from the internet (it falls back to cdn.jsdelivr.net only if that copy is missing). Not in this repository. **Open question for review:** confirm the licence terms fit a paid product. |
 | Parakeet TDT 0.6B v3 (int8, via sherpa-onnx), downloaded by `hyperframes models install parakeet` | v3 | CC BY 4.0 (NVIDIA) | On-device speech-to-text. Not redistributed. |
 | whisper.cpp `small.en` (fallback), downloaded by HyperFrames | — | MIT (code), MIT (OpenAI model weights) | Fallback speech-to-text. Not redistributed. |
 | OpenCV Haar face cascades (opencv.js 4.10.0), downloaded by HyperFrames | 4.10.0 | Apache-2.0 | Face boxes for framing and the face check. Not redistributed. |
@@ -20,12 +20,13 @@ font or sound that is not listed here.
 
 | Family | Used by | Licence | Source |
 |---|---|---|---|
-| Inter | Linen (captions, labels) | SIL Open Font Licence 1.1 | Google Fonts, fetched and cached by the engine on first use (`~/.cache/hyperframes/fonts`). |
-| EB Garamond | Linen (opening line, titles, highlighted words) | SIL Open Font Licence 1.1 | Google Fonts, fetched and cached by the engine on first use. |
+| Inter | Linen (captions, labels) | SIL Open Font Licence 1.1 | Bundled: `looks/linen/assets/fonts/inter-latin{,-ext}-500-normal.woff2`, from `@fontsource/inter` 5.3.2 (Google Fonts build). Licence text: `looks/linen/assets/fonts/OFL-Inter.txt`. |
+| EB Garamond | Linen (opening line, titles, highlighted words) | SIL Open Font Licence 1.1 | Bundled: `looks/linen/assets/fonts/eb-garamond-latin{,-ext}-400-italic.woff2`, from `@fontsource/eb-garamond` 5.3.1 (Google Fonts build). Licence text: `looks/linen/assets/fonts/OFL-EB-Garamond.txt`. |
 
-The PRD asks for fonts to be bundled. Milestone 2 bundles the `.woff2` files and their OFL texts
-in each look's `assets/fonts/` with `@font-face` rules, so a first reel works offline and makes no
-request to Google.
+Fonts are bundled with each look (only the weights and styles it uses, Latin and Latin Extended)
+and declared with `@font-face` under a look-specific name ("Linen Inter"), so the engine never
+fetches them: a first reel works offline and makes no request to Google. The OFL allows bundling
+and embedding; the fonts are not sold on their own and keep their names and licence texts.
 
 ## Sounds and music
 

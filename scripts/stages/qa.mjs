@@ -5,8 +5,10 @@ import { cpus } from "node:os";
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { hf } from "../lib/hf.mjs";
-import { faceZones, inside, overlapArea, worstFaceOverlap } from "../lib/layout.mjs";
+import { contrastRatio, hexLum, loadFrames, regionLum } from "../lib/contrast.mjs";
+import { faceZones, inside, overlapArea, scaleAt, worstFaceOverlap } from "../lib/layout.mjs";
 import { Project } from "../lib/project.mjs";
+import { TimeMap } from "../lib/timemap.mjs";
 import { ensureDir, loadConfig, log, readJson, round, writeJson } from "../lib/util.mjs";
 import { compose } from "./compose.mjs";
 
@@ -76,6 +78,31 @@ export function checkElement(el, box, reel) {
   return problems;
 }
 
+/**
+ * Worst contrast between the text colour and the picture behind `box` while the element is on
+ * screen. The box is undone through the camera zoom to find the footage under it, and the
+ * reel's clock is mapped back to the clip's. Returns null when nothing could be sampled.
+ */
+export function worstContrast(el, box, reel, clip, map, textHex) {
+  if (!clip || !box) return null;
+  const span = el.end - el.start;
+  const times = [el.start + Math.min(0.15, span / 4), el.start + span / 2, el.end - Math.min(0.1, span / 4)];
+  const text = hexLum(textHex);
+  let worst = null;
+  for (const t of times) {
+    const src = map.toSrc(t);
+    if (src === null) continue;
+    const s = scaleAt(reel.camera, t) || 1;
+    const o = reel.origin;
+    const under = { x: o.x + (box.x - o.x) / s, y: o.y + (box.y - o.y) / s, w: box.w / s, h: box.h / s };
+    const lum = regionLum(clip, src, under, { width: reel.width, height: reel.height });
+    if (lum === null) continue;
+    const ratio = contrastRatio(text, lum);
+    if (!worst || ratio < worst.ratio) worst = { ratio: round(ratio, 2), at: round(t, 2) };
+  }
+  return worst;
+}
+
 /** Text on screen at the same time must not overlap. The block placed later (titles) gives way. */
 export function textOverlaps(results, elements) {
   const list = [...results];
@@ -95,9 +122,15 @@ export function textOverlaps(results, elements) {
   }
 }
 
-async function round1(project, look, only) {
+// Text drawn straight over the picture; cards and pills carry their own background.
+const BARE = (el) => el.type === "caption" || el.kind === "section";
+
+async function round1(project, look, only, ctx = {}) {
   const comp = project.file("comp");
   const reel = readJson(join(comp, "reel.json"));
+  const minContrast = loadConfig("engine").qa.min_contrast ?? 0;
+  if (minContrast && ctx.clip === undefined) ctx.clip = await loadFrames(project.file("work", "analysis.mp4"));
+  const map = new TimeMap(readJson(project.file("edl.json")).segments);
   const elements = [
     ...reel.titles.map((t) => ({ ...t, type: "title" })),
     ...reel.captions.map((c) => ({ ...c, type: "caption" })),
@@ -127,7 +160,12 @@ async function round1(project, look, only) {
       }
     }
     const problems = checkElement(el, box, reel);
-    results.push({ id: el.id, type: el.type, kind: el.kind, zone: el.zone, at, box, problems, text: el.text ?? el.words?.map((w) => w.text).join(" "), scale: el.scale ?? 1 });
+    let contrast = null;
+    if (minContrast && BARE(el) && !el.backed) {
+      contrast = worstContrast(el, box, reel, ctx.clip, map, look.palette.text);
+      if (contrast && contrast.ratio < minContrast) problems.push({ kind: "contrast", detail: `text stands out ${contrast.ratio}:1 from the picture at ${contrast.at}s`, ...contrast });
+    }
+    results.push({ id: el.id, type: el.type, kind: el.kind, zone: el.zone, at, box, problems, contrast, backed: !!el.backed, text: el.text ?? el.words?.map((w) => w.text).join(" "), scale: el.scale ?? 1 });
   }
   // Keep the measurement record, not hundreds of full-size frames.
   for (const d of readdirSync(outDir)) {
@@ -151,6 +189,7 @@ export function nextFix(result, prev = {}) {
     if (tries >= 2) fix.scale = smaller();
   }
   if (kinds.has("safe_zone") || kinds.has("lines")) fix.scale = smaller();
+  if (kinds.has("contrast")) fix.backing = true;
   return fix;
 }
 
@@ -161,7 +200,7 @@ function moved(before, after) {
   const out = new Set();
   for (const [id, e] of index(after)) {
     const o = a.get(id);
-    const same = o && Math.abs(o.box.x - e.box.x) < 0.5 && Math.abs(o.box.y - e.box.y) < 0.5 && Math.abs(o.box.w - e.box.w) < 0.5 && Math.abs(o.box.h - e.box.h) < 0.5 && (o.scale ?? 1) === (e.scale ?? 1) && o.start === e.start && o.end === e.end;
+    const same = o && Math.abs(o.box.x - e.box.x) < 0.5 && Math.abs(o.box.y - e.box.y) < 0.5 && Math.abs(o.box.w - e.box.w) < 0.5 && Math.abs(o.box.h - e.box.h) < 0.5 && (o.scale ?? 1) === (e.scale ?? 1) && o.start === e.start && o.end === e.end && !!o.backed === !!e.backed;
     if (!same) out.add(id);
   }
   return out;
@@ -181,11 +220,12 @@ export async function qa(projectDir, { fix = true } = {}) {
   const measuredIn = readJson(measuredFile, {});
   const measured = measuredIn.basis === basis ? measuredIn : { basis, items: {} };
   const remember = (results) => {
-    for (const r of results) if (r.box) measured.items[r.id] = { text: r.text, scale: r.scale, w: r.box.w, h: r.box.h };
+    for (const r of results) if (r.box) measured.items[r.id] = { text: r.text, scale: r.scale, backed: r.backed, w: r.box.w, h: r.box.h };
     writeJson(measuredFile, measured);
   };
   const history = [];
-  let { reel, results } = await round1(project, look);
+  const ctx = {};
+  let { reel, results } = await round1(project, look, null, ctx);
   remember(results);
   const all = new Map(results.map((r) => [r.id, r]));
   const elementsOf = (r) => new Map([...r.titles, ...r.captions].map((e) => [e.id, e]));
@@ -203,7 +243,7 @@ export async function qa(projectDir, { fix = true } = {}) {
     // Re-measure only what moved; everything else was measured where it still is.
     const changed = moved(before, reel);
     for (const id of all.keys()) if (!elementsOf(reel).has(id)) all.delete(id);
-    ({ reel, results } = changed.size ? await round1(project, look, changed) : { reel, results: [] });
+    ({ reel, results } = changed.size ? await round1(project, look, changed, ctx) : { reel, results: [] });
     remember(results);
     for (const r of results) all.set(r.id, r);
     textOverlaps(all.values(), elementsOf(reel));
@@ -217,6 +257,7 @@ export async function qa(projectDir, { fix = true } = {}) {
     failing,
     safe_area: reel.safe,
     face_margin: reel.face_margin,
+    min_contrast: loadConfig("engine").qa.min_contrast ?? null,
     samples_per_element_every_s: 0.5,
     results: [...all.values()],
   };

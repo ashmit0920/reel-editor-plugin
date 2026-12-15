@@ -2,10 +2,11 @@
 // transcript, the cut and the plan. Output: <project>/comp/ (index.html + compositions/ + assets/)
 // and comp/reel.json, the layout record the checker verifies against.
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, linkSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, linkSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { displayText, groupWords, pickEmphasis, timeGroups } from "../lib/captions.mjs";
-import { hf } from "../lib/hf.mjs";
+import { engineDir, hf } from "../lib/hf.mjs";
+import { loadLook } from "../lib/look.mjs";
 import { faceZones, facesOnOutput, intersects, medianFace, safeRect, worstFaceOverlap, zoneRect } from "../lib/layout.mjs";
 import { Project } from "../lib/project.mjs";
 import { musicFile, sfxFile } from "../lib/sound.mjs";
@@ -15,7 +16,47 @@ import { contentWords } from "./plan.mjs";
 
 const W = 1080;
 const H = 1920;
-const GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js";
+const GSAP_VERSION = "3.15.0";
+const GSAP_CDN = `https://cdn.jsdelivr.net/npm/gsap@${GSAP_VERSION}/dist/gsap.min.js`;
+
+// Unicode ranges of the font subsets looks ship (the Google Fonts / Fontsource split).
+const RANGES = {
+  latin: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+  "latin-ext": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF",
+};
+
+/** @font-face rules for the look's bundled fonts, served from the reel's own assets. */
+export function fontFaces(look) {
+  return (look.fonts || [])
+    .flatMap((f) => Object.entries(f.files).map(([subset, file]) => `@font-face { font-family: '${f.face}'; font-style: ${f.style}; font-weight: ${f.weight}; font-display: block; src: url('assets/look/${file}') format('woff2'); unicode-range: ${RANGES[subset] || RANGES.latin}; }`))
+    .join("\n");
+}
+
+/** The CSS family to use for one of the look's type roles: its bundled face when it has one. */
+function familyFor(look, role) {
+  const fam = look.type[role].family;
+  return (look.fonts || []).find((f) => f.family === fam)?.face || fam;
+}
+
+/**
+ * GSAP from the person's own engine install (the engine ships a copy), copied into the reel so
+ * making the video needs no network. Falls back to the CDN the engine's own templates use.
+ */
+export function localGsap(comp) {
+  const src = join(engineDir(), "node_modules", "hyperframes", "dist", "vendor", "npm", `gsap@${GSAP_VERSION}`, "dist", "gsap.min.js");
+  if (!existsSync(src)) return GSAP_CDN;
+  ensureDir(join(comp, "assets", "vendor"));
+  copyFileSync(src, join(comp, "assets", "vendor", "gsap.min.js"));
+  return "assets/vendor/gsap.min.js";
+}
+
+/** Copy the look's own assets (fonts, images) into the reel. */
+function copyLookAssets(lookDir, comp) {
+  const from = join(lookDir, "assets");
+  const to = join(comp, "assets", "look");
+  rmSync(to, { recursive: true, force: true });
+  if (existsSync(from)) cpSync(from, to, { recursive: true, filter: (f) => !/\.(txt|md)$/i.test(f) });
+}
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n = (x) => String(round(x, 3));
@@ -99,9 +140,9 @@ export function place({ prefs, start, end, size, zones, safe, occupied, override
 }
 
 /** A size function that prefers what the checker measured for this block last time. */
-function sized(estimate, measured, text) {
+function sized(estimate, measured, text, backed = false) {
   return (scale) => {
-    if (measured && measured.text === text && measured.w > 0) {
+    if (measured && measured.text === text && measured.w > 0 && !!measured.backed === backed) {
       const k = scale / (measured.scale || 1);
       return { ...estimate(scale), width: measured.w * k, height: measured.h * k, exact: true };
     }
@@ -111,18 +152,30 @@ function sized(estimate, measured, text) {
 
 function cssVars(look, capSize) {
   const t = look.type;
-  return `--rs-text:${look.palette.text};--rs-ink:${look.palette.ink};--rs-highlight:${look.palette.highlight};--rs-accent:${look.palette.accent};--rs-shadow:${look.palette.shadow};--rs-bar:${look.palette.caption_bar || "transparent"};--rs-display:'${t.display.family}';--rs-body:'${t.body.family}';--rs-cap-size:${capSize}px;--rs-title-size:${t.title_size}px;--rs-tracking:${t.tracking || "0"};`;
+  return `--rs-text:${look.palette.text};--rs-ink:${look.palette.ink};--rs-highlight:${look.palette.highlight};--rs-accent:${look.palette.accent};--rs-shadow:${look.palette.shadow};--rs-bar:${look.palette.caption_bar || "transparent"};--rs-backing:${look.palette.backing || "rgba(0, 0, 0, 0.6)"};--rs-display:'${familyFor(look, "display")}';--rs-body:'${familyFor(look, "body")}';--rs-cap-size:${capSize}px;--rs-title-size:${t.title_size}px;--rs-tracking:${t.tracking || "0"};`;
 }
 
 // ---- Caption entrances, keyed by look.captions.entrance ----------------------------------
+// Each word's animation must finish inside its caption's window: a fast caption ends sooner
+// than a full entrance would take, and the word must still read.
+const fit = (g, at, want) => n(Math.max(0.04, Math.min(want, g.end - at - 0.02)));
 const ENTRANCES = {
   "rise-words": (g, m, ease) =>
-    g.words.map((w) => `tl.fromTo("#${w.el}", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: ${n(m.word_in_s)}, ease: "${ease}" }, ${n(Math.max(g.start, w.start - 0.04))});`),
-  "pop-group": (g, m) => [`tl.fromTo("#${g.id}-line", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2.2)" }, ${n(g.start)});`],
+    g.words.map((w) => {
+      const at = Math.max(g.start, w.start - 0.04);
+      return `tl.fromTo("#${w.el}", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: ${fit(g, at, m.word_in_s)}, ease: "${ease}" }, ${n(at)});`;
+    }),
+  "pop-group": (g) => [`tl.fromTo("#${g.id}-line", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: ${fit(g, g.start, 0.28)}, ease: "back.out(2.2)" }, ${n(g.start)});`],
   typewriter: (g) =>
-    g.words.map((w) => `tl.fromTo("#${w.el}", { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none" }, ${n(Math.max(g.start, w.start - 0.02))});`),
+    g.words.map((w) => {
+      const at = Math.max(g.start, w.start - 0.02);
+      return `tl.fromTo("#${w.el}", { opacity: 0 }, { opacity: 1, duration: ${fit(g, at, 0.05)}, ease: "none" }, ${n(at)});`;
+    }),
   "punch-words": (g) =>
-    g.words.map((w) => `tl.fromTo("#${w.el}", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power3.out" }, ${n(Math.max(g.start, w.start - 0.03))});`),
+    g.words.map((w) => {
+      const at = Math.max(g.start, w.start - 0.03);
+      return `tl.fromTo("#${w.el}", { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: ${fit(g, at, 0.18)}, ease: "power3.out" }, ${n(at)});`;
+    }),
 };
 
 export async function compose(projectDir) {
@@ -193,7 +246,10 @@ export async function compose(projectDir) {
   const captionRecords = groups.map((g, gi) => {
     const id = `cap-${gi}`;
     const fix = fixes.elements[id] || {};
+    const backed = !!fix.backing;
     const text = g.words.map((w) => w.display).join(" ");
+    // A backing adds its padding (see the look's .rs-backed rules) around the text.
+    const bpad = backed ? { w: 44, h: 14 } : { w: 0, h: 0 };
     const measureAt = (scale) => {
       let size = Math.round(t.caption_size * scale);
       const est = (sz) => textWidth(text, sz, capW) + g.words.length * sz * 0.24;
@@ -202,10 +258,10 @@ export async function compose(projectDir) {
         size = Math.max(t.caption_min_size, Math.floor((size * zoneW) / est(size)));
         if (est(size) > zoneW) lines = 2;
       }
-      return { size, lines, width: Math.min(zoneW, est(size)), height: lines * size * 1.25 + 16 };
+      return { size, lines, width: Math.min(zoneW, est(size) + bpad.w), height: lines * size * 1.25 + 16 + bpad.h };
     };
     const zones = zonesFor(g.start, g.end);
-    const spot = place({ prefs: cap.zones, start: g.start, end: g.end, size: sized(measureAt, measured[id], text), scales: [1, 0.9], zones, safe, occupied, override: fix });
+    const spot = place({ prefs: cap.zones, start: g.start, end: g.end, size: sized(measureAt, measured[id], text, backed), scales: [1, 0.9], zones, safe, occupied, override: fix });
     const m = measureAt(spot.scale);
     occupied.push({ start: g.start, end: g.end, box: spot.box, id });
     return {
@@ -218,6 +274,7 @@ export async function compose(projectDir) {
       zone: spot.zone.name,
       box: spot.box,
       clear: spot.clear,
+      backed,
       words: g.words.map((w, wi) => ({ id: w.id, el: `${id}-w${wi}`, text: w.display, start: w.start, end: w.end, em: emphasis.has(w.id) })),
     };
   });
@@ -226,8 +283,12 @@ export async function compose(projectDir) {
   const titleScales = [1, 0.85, 0.72];
   const addTitle = (rec, prefs, sizeAt) => {
     const zones = zonesFor(rec.start, rec.end);
-    const spot = place({ prefs, start: rec.start, end: rec.end, size: sized(sizeAt, measured[rec.id], rec.text), scales: titleScales, zones, safe, occupied, override: fixes.elements[rec.id] });
-    titles.push({ ...rec, zone: spot.zone.name, box: spot.box, clear: spot.clear, scale: spot.scale });
+    const fix = fixes.elements[rec.id] || {};
+    // Only bare text can be given a backing; cards and pills already have one.
+    const backed = rec.kind === "section" && !!fix.backing;
+    const est = backed ? (sc) => { const e = sizeAt(sc); return { ...e, width: Math.min(zoneW, e.width + 56 * sc), height: e.height + 36 * sc }; } : sizeAt;
+    const spot = place({ prefs, start: rec.start, end: rec.end, size: sized(est, measured[rec.id], rec.text, backed), scales: titleScales, zones, safe, occupied, override: fix });
+    titles.push({ ...rec, zone: spot.zone.name, box: spot.box, clear: spot.clear, scale: spot.scale, backed });
     occupied.push({ start: rec.start, end: rec.end, box: spot.box, id: rec.id });
   };
   const hookCfg = look.titles.hook;
@@ -295,6 +356,8 @@ export async function compose(projectDir) {
   }
 
   // ---- index.html --------------------------------------------------------------------------
+  const gsapSrc = localGsap(comp);
+  copyLookAssets(project.meta.look_source && existsSync(project.meta.look_source) ? project.meta.look_source : loadLook(look.meta.id).dir, comp);
   const camera = pieces.map((p) => `      tl.fromTo("#camera", { scale: ${p.s0} }, { scale: ${p.s1}, duration: ${n(p.t1 - p.t0)}, ease: "${p.ease}", immediateRender: false }, ${n(p.t0)});`);
   const index = `<!doctype html>
 <html lang="en">
@@ -302,8 +365,10 @@ export async function compose(projectDir) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=${W}, height=${H}" />
     <title>${esc(project.meta.slug)}</title>
-    <script src="${GSAP}"></script>
+    <link rel="icon" href="data:," />
+    <script src="${gsapSrc}"></script>
     <style>
+${indent(fontFaces(look), 6)}
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: #000; }
       #frame { position: absolute; inset: 0; overflow: hidden; }
@@ -338,7 +403,7 @@ ${camera.join("\n")}
   const capHtml = captionRecords.map((g) => {
     const spans = g.words.map((w) => `<span id="${w.el}" class="rs-w${w.em ? " rs-em" : ""}">${esc(w.text)}</span>`).join(" ");
     const s = `top:${n(g.box.y)}px;height:${n(g.box.h)}px;--rs-cap-size:${g.size}px;`;
-    return `    <div id="${g.id}" class="clip rs-cap" data-start="${n(g.start)}" data-duration="${n(g.end - g.start)}" data-track-index="0" style="${s}">\n      <div id="${g.id}-line" class="rs-cap-line">${spans}</div>\n    </div>`;
+    return `    <div id="${g.id}" class="clip rs-cap${g.backed ? " rs-backed" : ""}" data-start="${n(g.start)}" data-duration="${n(g.end - g.start)}" data-track-index="0" style="${s}">\n      <div id="${g.id}-line" class="rs-cap-line">${spans}</div>\n    </div>`;
   });
   const entrance = ENTRANCES[cap.entrance] || ENTRANCES["rise-words"];
   const capJs = captionRecords.flatMap((g) => [
@@ -375,7 +440,7 @@ ${capJs.map((l) => `    ${l}`).join("\n")}
     if (ttl.kind === "hook") {
       titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-hook-card"${sc}><div class="rs-hook-text">${esc(ttl.text)}</div></div>\n    </div>`);
     } else if (ttl.kind === "section") {
-      titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-section-inner"${sc}>${ttl.label ? `<div class="rs-section-label">${esc(ttl.label)}</div>` : ""}<div class="rs-section-text">${esc(ttl.text)}</div></div>\n    </div>`);
+      titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title${ttl.backed ? " rs-backed" : ""}" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-section-inner"${sc}>${ttl.label ? `<div class="rs-section-label">${esc(ttl.label)}</div>` : ""}<div class="rs-section-text">${esc(ttl.text)}</div></div>\n    </div>`);
     } else {
       titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-end-pill"${sc}>${esc(ttl.text)}</div>\n    </div>`);
     }
@@ -412,7 +477,7 @@ ${titleJs.map((l) => `    ${l}`).join("\n")}
     camera: pieces,
     faces,
     titles,
-    captions: captionRecords.map(({ id, start, end, size, lines, scale, zone, box, clear, words: ws }) => ({ id, start, end, size, lines, scale, zone, box, clear, text: ws.map((w) => w.text).join(" "), words: ws.map((w) => ({ id: w.id, text: w.text, start: w.start, end: w.end, em: w.em })) })),
+    captions: captionRecords.map(({ id, start, end, size, lines, scale, zone, box, clear, backed, words: ws }) => ({ id, start, end, size, lines, scale, zone, box, clear, backed, text: ws.map((w) => w.text).join(" "), words: ws.map((w) => ({ id: w.id, text: w.text, start: w.start, end: w.end, em: w.em })) })),
     cues,
     look: look.meta.id,
     max_words: cap.words_per_group.max,
@@ -436,6 +501,7 @@ ${titleJs.map((l) => `    ${l}`).join("\n")}
     caption_groups: captionRecords.length,
     emphasised: [...emphasis].length,
     titles: titles.map((x) => ({ id: x.id, zone: x.zone, clear: x.clear })),
+    backed: [...titles, ...captionRecords].filter((x) => x.backed).map((x) => x.id),
     not_clear: [...titles, ...captionRecords].filter((x) => !x.clear).map((x) => x.id),
     sounds: cues.length,
     lint: lint.data ? { ok: lint.data.ok, errors: errors.length } : null,

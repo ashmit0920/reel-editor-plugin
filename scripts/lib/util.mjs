@@ -85,7 +85,8 @@ export function run(cmd, args, { cwd, env, check = true, input, onStderr } = {})
     log("$", cmd, args.join(" "));
     const child = spawn(cmd, args, {
       cwd,
-      env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", ...env },
+      // The engine never reports usage, never checks for updates, never installs its own skills.
+      env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", HYPERFRAMES_NO_UPDATE_CHECK: "1", HYPERFRAMES_SKIP_SKILLS: "1", ...env },
       stdio: ["pipe", "pipe", "pipe"],
     });
     let stdout = "";

@@ -2,7 +2,13 @@
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { loadConfig, parseLastJson, pluginPath, run, UserError } from "./util.mjs";
+import { ensureDir, loadConfig, parseLastJson, pluginPath, run, UserError } from "./util.mjs";
+
+/** Reel Studio's own cache (sounds, the engine's extracted frames); safe to delete. */
+export function cacheDir(sub) {
+  const root = process.env.REEL_STUDIO_CACHE || join(homedir(), ".reel-studio", "cache");
+  return ensureDir(sub ? join(root, sub) : root);
+}
 
 export function engineDir() {
   return process.env.REEL_STUDIO_ENGINE_DIR || join(homedir(), ".reel-studio", "engine");
@@ -28,7 +34,8 @@ export function resolveHyperframes() {
  */
 export async function hf(args, { cwd, json = false, check = true, onStderr, env } = {}) {
   const { cmd, prefix } = resolveHyperframes();
-  const res = await run(cmd, [...prefix, ...args], { cwd, check: false, onStderr, env });
+  // Frames the engine pulls out of the footage go in our cache, which delivery empties.
+  const res = await run(cmd, [...prefix, ...args], { cwd, check: false, onStderr, env: { HYPERFRAMES_EXTRACT_CACHE_DIR: cacheDir("frames"), ...env } });
   if (res.code !== 0 && check) {
     const err = new Error(`hyperframes ${args[0]} failed (${res.code}): ${(res.stderr || res.stdout).slice(-3000)}`);
     err.stdout = res.stdout;

@@ -32,8 +32,12 @@ export function listLooks() {
 
 const REQUIRED = ["meta", "type", "palette", "captions", "titles", "pacing", "motion", "sound"];
 
-export function validateLook(look) {
+export function validateLook(look, dir = null) {
   const problems = [];
+  for (const f of look.fonts || []) {
+    if (!f.family || !f.face || !f.files || !Object.keys(f.files).length) problems.push(`font ${f.family || "?"} needs family, face and files`);
+    if (dir) for (const file of Object.values(f.files || {})) if (!existsSync(join(dir, "assets", file))) problems.push(`font file missing: ${file}`);
+  }
   for (const k of REQUIRED) if (!look[k]) problems.push(`missing ${k}`);
   const wpg = look.captions?.words_per_group;
   if (wpg && (wpg.min < 1 || wpg.max < wpg.min || wpg.max > 8)) problems.push("captions.words_per_group out of range");
@@ -49,7 +53,7 @@ export function loadLook(id) {
     const file = join(folder, "look.json");
     if (!existsSync(file)) continue;
     const look = readJson(file);
-    const problems = validateLook(look);
+    const problems = validateLook(look, folder);
     if (problems.length) throw new UserError(`The "${id}" look is damaged, so I can't use it.`, { code: "bad_look", hint: problems.join("; ") });
     const css = existsSync(join(folder, "look.css")) ? readFileSync(join(folder, "look.css"), "utf8") : "";
     return { look, css, dir: folder };

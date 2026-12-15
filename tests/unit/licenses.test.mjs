@@ -17,6 +17,9 @@ describe("licences", () => {
         assert.match(licences, row(fam), `${id} uses ${fam}, not in LICENSES.md`);
         const line = licences.split("\n").find((l) => row(fam).test(l));
         assert.match(line, /Open Font Licen[cs]e|OFL|Apache|MIT/, `${fam} has no open licence listed`);
+        const bundled = (look.fonts || []).find((f) => f.family === fam);
+        assert.ok(bundled, `${id} does not bundle ${fam}`);
+        for (const file of Object.values(bundled.files)) assert.ok(line.includes(file.split("/").pop().replace(/latin(-ext)?/, "latin{,-ext}")), `${file} not listed for ${fam}`);
       }
     }
   });

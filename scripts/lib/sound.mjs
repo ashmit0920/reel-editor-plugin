@@ -1,8 +1,8 @@
 // Our own sound kit, synthesised with FFmpeg from formulas: no samples, no licences to track.
 // Every sound is deterministic, so the same look always sounds the same.
 import { copyFileSync, existsSync, rmSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
+import { cacheDir } from "./hf.mjs";
 import { ffmpeg } from "./media.mjs";
 import { ensureDir, round, run } from "./util.mjs";
 
@@ -41,7 +41,7 @@ export const SFX = {
 };
 
 export function soundCacheDir() {
-  return ensureDir(process.env.REEL_STUDIO_CACHE ? join(process.env.REEL_STUDIO_CACHE, "sounds") : join(homedir(), ".reel-studio", "cache", "sounds"));
+  return cacheDir("sounds");
 }
 
 /** Make (or reuse) one sound effect; returns { path, duration }. */

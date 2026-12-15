@@ -83,3 +83,20 @@
   color: var(--rs-ink);
   box-shadow: 0 12px 36px rgba(28, 20, 12, 0.25);
 }
+
+/* Backing: given by the checker to text over a bright or busy picture, so it can still be read. */
+.rs-backed .rs-cap-line {
+  background: var(--rs-backing);
+  border-radius: 14px;
+  padding: 2px 22px 10px;
+  text-shadow: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.rs-backed .rs-section-inner {
+  background: var(--rs-backing);
+  border-radius: 16px;
+  padding: 16px 28px 20px;
+  text-shadow: none;
+}

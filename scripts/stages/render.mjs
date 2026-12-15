@@ -1,8 +1,8 @@
 // Stage 9, Render and deliver: the MP4, an SRT, a cover frame, copied to Exports/.
-import { copyFileSync, existsSync, renameSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { cpus } from "node:os";
 import { join } from "node:path";
-import { hf } from "../lib/hf.mjs";
+import { cacheDir, hf } from "../lib/hf.mjs";
 import { ffmpeg, measureLoudness, probe } from "../lib/media.mjs";
 import { Project, workspaceRoot } from "../lib/project.mjs";
 import { ensureDir, loadConfig, log, readJson, round, sha256File, UserError, writeText } from "../lib/util.mjs";
@@ -118,6 +118,25 @@ export async function deliver(projectDir) {
   // The promise: the original clip is untouched.
   const original = meta.original;
   const originalIntact = existsSync(original.path) ? (await sha256File(original.path)) === original.sha256 : null;
-  project.markStage("deliver", { files: delivered, original_intact: originalIntact });
+  // The engine's extracted frames are only a speed-up for the next video; they can run to
+  // hundreds of MB per reel, so they go once the reel is out.
+  const freed = clearFrameCache();
+  project.markStage("deliver", { files: delivered, original_intact: originalIntact, cache_freed_mb: freed });
   return { files: delivered, original_intact: originalIntact };
+}
+
+/** Empty the engine's frame cache (our own folder, never the engine's shared one). MB freed. */
+export function clearFrameCache() {
+  const dir = cacheDir("frames");
+  let bytes = 0;
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else bytes += statSync(p).size;
+    }
+  };
+  walk(dir);
+  rmSync(dir, { recursive: true, force: true });
+  return round(bytes / 1e6, 1);
 }
