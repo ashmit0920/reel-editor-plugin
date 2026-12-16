@@ -47,6 +47,6 @@ export async function hf(args, { cwd, json = false, check = true, onStderr, env 
     return { ...res, data: parseLastJson(res.stdout) };
   } catch (e) {
     if (!check) return { ...res, data: null };
-    throw new UserError("The video engine gave an answer I couldn't read.", { cause: e });
+    throw new UserError("The video engine gave an answer I couldn't read, so try again.", { cause: e, code: "engine_unreadable" });
   }
 }

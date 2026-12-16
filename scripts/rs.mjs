@@ -4,16 +4,17 @@
 // Every command prints one JSON object on stdout: { ok: true, ... } or
 // { ok: false, error: "<one plain sentence>", try_again: true }. Details go to <project>/logs/.
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { inboxClips, initWorkspace, Project, STAGES, workspaceRoot } from "./lib/project.mjs";
-import { log, setLogFile, UserError } from "./lib/util.mjs";
+import { log, pluginPath, setLogFile, UserError } from "./lib/util.mjs";
 
 const COMMANDS = {
   "init-workspace": async () => ({ workspace: initWorkspace() }),
   inbox: async () => ({ workspace: workspaceRoot(), clips: inboxClips() }),
+  sample: async () => addSample(),
   doctor: async (o) => (await import("./stages/doctor.mjs")).doctor({ render: Boolean(o.values["test-render"]) }),
   setup: async (o) => (await import("./stages/setup.mjs")).setup(need(o.positionals[0], "a setup step"), { force: Boolean(o.values.force) }),
   ingest: async (o) => (await import("./stages/ingest.mjs")).ingest(need(o.positionals[0], "a clip to ingest"), { name: o.values.name }),
@@ -69,6 +70,15 @@ const COMMANDS = {
   },
 };
 
+/** Put the sample clip in the Inbox (never over a file that is already there). */
+function addSample() {
+  const root = initWorkspace();
+  const target = join(root, "Inbox", "Sample clip.mp4");
+  const added = !existsSync(target);
+  if (added) copyFileSync(pluginPath("samples", "sample-clip.mp4"), target);
+  return { workspace: root, clip: target, added };
+}
+
 function need(v, what) {
   if (!v) throw new UserError(`I need ${what}.`, { code: "missing_arg" });
   return v;
@@ -107,7 +117,7 @@ async function main() {
   }
   // Logs go with the reel when there is one, otherwise to ~/.reel-studio/logs (setup, checks).
   if (o.values.project && existsSync(join(o.values.project, "logs"))) setLogFile(join(o.values.project, "logs", `${command}.log`));
-  else setLogFile(join(process.env.REEL_STUDIO_HOME || join(homedir(), ".reel-studio"), "logs", `${command}.log`));
+  else setLogFile(join(process.env.REEL_STUDIO_STATE || join(homedir(), ".reel-studio"), "logs", `${command}.log`));
   const started = Date.now();
   try {
     const result = await COMMANDS[command](o);

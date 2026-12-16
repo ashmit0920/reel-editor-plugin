@@ -14,8 +14,15 @@ font or sound that is not listed here.
 | whisper.cpp `small.en` (fallback), downloaded by HyperFrames | — | MIT (code), MIT (OpenAI model weights) | Fallback speech-to-text. Not redistributed. |
 | opencv.js 4.10.0 and its Haar face cascades, downloaded by HyperFrames | 4.10.0 | Apache-2.0 | Runs the face model below; the cascades are the fallback face finder. Not redistributed. |
 | YuNet face detection model (`face_detection_yunet_2023mar.onnx`, from github.com/opencv/opencv_zoo) by Shiqi Yu | 2023mar | MIT | **Bundled:** `models/yunet/face_detection_yunet_2023mar.onnx` (232 KB, sha256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`), licence text in `models/yunet/LICENSE`. Finds faces for framing and the face check. |
-| FFmpeg | system install | LGPL-2.1+ / GPL-2.0+ depending on build | Installed separately by the person (Homebrew, winget or their own); not redistributed. |
+| FFmpeg (and FFprobe) | 9.1 (pinned in `config/runtime.json`) | LGPL-2.1+ / GPL-2.0+ depending on build (the pinned builds are GPL builds) | Used as it is if the computer already has a working one. Otherwise `setup tools` downloads the pinned build straight from its publisher (macOS and Linux: ffmpeg.martin-riedl.de; Windows: the gyan.dev "essentials" build, via its GitHub mirror) into `~/.reel-studio/runtime/ffmpeg`, after checking the SHA-256 fixed in `config/runtime.json`. Run as a separate program, never linked. Not redistributed in this repository or package; the Windows build's own licence file is kept next to it. |
+| Node.js | 24.24.0 LTS (pinned in `config/runtime.json` and the bootstrap scripts) | MIT (Node.js), with bundled third-party licences | Used as it is if the computer has Node 22.19 or newer. Otherwise `scripts/bootstrap.sh` / `bootstrap.ps1` download the official build from nodejs.org into `~/.reel-studio/runtime/node`, after checking the SHA-256 from nodejs.org's SHASUMS256.txt. Not redistributed. |
 | Chrome / Chrome for Testing, via the engine's browser setup | — | Chrome terms / BSD (Chromium) | Draws each frame. Not redistributed. |
+
+## Sample clip
+
+| File | Source | Licence | Notes |
+|---|---|---|---|
+| `samples/sample-clip.mp4` (32 s, 1280x720) | NASA, "Back to School Message from Megan McArthur" (jsc2022m000201), NASA Image and Video Library | NASA media usage guidelines (generally not subject to US copyright) | Credited in `samples/README.md`; no endorsement implied. **Replace with our own clip and a signed release before sale**: the guidelines restrict the NASA insignia and identifiable people in commercial use. |
 
 ## Fonts
 

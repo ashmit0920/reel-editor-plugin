@@ -39,7 +39,7 @@ Do not cut to change what the person meant. When unsure, keep it.
 `repeat`, `aside`. Pass it as one argument:
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/scripts/rs.mjs" cuts -p "<project>" --judgement '<json on one line>'
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/rs" cuts -p "<project>" --judgement '<json on one line>'
 ```
 
 The result has, per mode, `summary.before_s`, `summary.after_s`, `summary.by_reason` (counts) and

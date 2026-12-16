@@ -19,10 +19,13 @@ Everything else you just do, with a one-line status before each slow step.
 All tools are one command line. Run it with Bash:
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/scripts/rs.mjs" <command> [args] -p "<project folder>"
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/rs" <command> [args] -p "<project folder>"
 ```
 
-If `CLAUDE_PLUGIN_ROOT` is empty, the plugin folder is two levels above this file's folder.
+If `CLAUDE_PLUGIN_ROOT` is empty, the plugin folder is two levels above this file's folder. The
+launcher finds Reel Studio's own helper program; where `sh` isn't available (Windows without Git
+Bash), run `"${CLAUDE_PLUGIN_ROOT}\scripts\rs.cmd"` the same way. If it answers with
+`code: "no_node"`, switch to the install flow.
 Each command prints one JSON object. `"ok": true` carries the result. `"ok": false` carries
 `error`, one plain sentence you can show as is, and `try_again: true`. Details go to the
 project's `logs/` folder; never paste logs, stack traces or paths of internal files to the person.
@@ -31,6 +34,7 @@ project's `logs/` folder; never paste logs, stack traces or paths of internal fi
 |---|---|---|
 | `doctor` | Is everything installed? (`--test-render` also makes a 10 s test video) | 3 s (20 s) |
 | `inbox` | New clips in `~/Reel Studio/Inbox` | instant |
+| `sample` | Puts the sample clip in the Inbox (never replaces a file) | instant |
 | `ingest "<clip>" --name "<short title>"` | Copies the clip into a new project (the original is never touched); returns `project` | 1 s |
 | `normalise` | Vertical working copy, face-centred, level sound | 50 s |
 | `transcribe` | Word-by-word transcript | 15 s |
@@ -53,12 +57,15 @@ project's `logs/` folder; never paste logs, stack traces or paths of internal fi
 
 ### 0. Ready?
 Run `doctor`. If `ready` is false, say in one sentence what's missing (use the failing check's
-`label`/`fix`) and offer **Set it up now** (switch to the install skill) / **Not now**.
+`label`/`fix`) and offer **Set it up now** (switch to the install skill) / **Not now**. If
+`retest` is true (Reel Studio was updated, or never made its test video), say "Reel Studio was
+updated, so I'm making a quick test video first." and run `doctor --test-render` once before
+going on. Keep `speed.say` to set expectations before the first long step.
 
 ### 1. Pick the clip
 Run `inbox`. If there are no new clips, say: "Drop a clip into the Inbox folder in Reel Studio and
 I'll take it from there." Offer **I've added a clip** / **Open the Inbox folder** (`open` it) /
-**Not now**. If there are clips, ask which one (newest first, up to 4; name them by file name and
+**Try the sample clip** / **Not now**. The sample: run `sample`, then use the clip it returns. If there are clips, ask which one (newest first, up to 4; name them by file name and
 length). If the person gave you a file directly, use it and skip the question.
 
 Then run `ingest`, giving `--name` a 2–4 word title from the file name (you'll learn better words

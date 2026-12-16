@@ -5,3 +5,4 @@ tests/clips/*
 !tests/clips/derive.mjs
 *.part
 .DS_Store
+dist/

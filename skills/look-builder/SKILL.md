@@ -15,7 +15,7 @@ frames and decide what the feel is, then describe it in a short spec.
 Run tools the same way as the studio:
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/scripts/rs.mjs" <command> [args] [-p "<project folder>"]
+sh "${CLAUDE_PLUGIN_ROOT}/scripts/rs" <command> [args] [-p "<project folder>"]
 ```
 
 | Command | What it does |
