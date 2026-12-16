@@ -321,37 +321,59 @@ export async function compose(projectDir) {
 
   // Then titles, as near their preferred slot as the face and captions allow; smaller if needed.
   const titleScales = [1, 0.85, 0.72];
-  const addTitle = (rec, prefs, sizeAt, { captionsYield = false } = {}) => {
-    const zones = zonesFor(rec.start, rec.end);
-    const fix = fixes.elements[rec.id] || {};
+  // A title shown for less than this would be gone before it could be read.
+  const TITLE_MIN_S = 1.0;
+  const addTitle = (rec0, prefs, sizeAt, { captionsYield = false } = {}) => {
+    const fix = fixes.elements[rec0.id] || {};
     // Only bare text can be given a backing; cards and pills already have one.
-    const backed = rec.kind === "section" && !!fix.backing;
+    const backed = rec0.kind === "section" && !!fix.backing;
     const est = backed ? (sc) => { const e = sizeAt(sc); return { ...e, width: Math.min(zoneW, e.width + 56 * sc), height: e.height + 36 * sc }; } : sizeAt;
-    const args = { prefs, start: rec.start, end: rec.end, size: sized(est, measured[rec.id], rec.text, backed), scales: titleScales, zones, safe, override: fix };
-    let spot = place({ ...args, occupied });
-    if (!spot.clear && captionsYield) {
-      // No clear spot while the captions are there (a close-up leaves one strip free): the
-      // opening line takes it, and the captions under it step aside while it is up. They are
-      // still heard, and still in the subtitles file.
-      const during = (o) => o.id.startsWith("cap-") && o.start < rec.end && rec.start < o.end;
-      const alt = place({ ...args, occupied: occupied.filter((o) => !during(o)) });
-      if (alt.clear) {
-        spot = alt;
-        const room = { x: alt.box.x - 12, y: alt.box.y - 12, w: alt.box.w + 24, h: alt.box.h + 24 };
-        for (const o of occupied.filter((x) => during(x) && intersects(x.box, room))) {
-          const g = captionRecords.find((c) => c.id === o.id);
-          if (g.end - rec.end >= 0.5) {
-            g.speech_start = g.start;
-            g.start = o.start = round(rec.end, 3);
-          } else {
-            g.hidden = true;
-            occupied.splice(occupied.indexOf(o), 1);
-          }
-          g.yields_to = rec.id;
+    const size = sized(est, measured[rec0.id], rec0.text, backed);
+    const during = (end) => (o) => o.id.startsWith("cap-") && o.start < end && rec0.start < o.end;
+    const at = (end, yieldCaps) => place({
+      prefs, start: rec0.start, end, size, scales: titleScales, zones: zonesFor(rec0.start, end), safe, override: fix,
+      occupied: yieldCaps ? occupied.filter((o) => !during(end)(o)) : occupied,
+    });
+    // Its full time first; then, for the opening line, with the captions under it stepping aside
+    // (a close-up can leave one strip free); then ending sooner, for a close-up that cuts in
+    // while it is up.
+    const ends = [rec0.end];
+    for (let e = round(rec0.end - 0.05, 3); e - rec0.start >= TITLE_MIN_S - 1e-6; e = round(e - 0.05, 3)) ends.push(e);
+    let found = null;
+    search: for (const end of ends) {
+      for (const yieldCaps of captionsYield ? [false, true] : [false]) {
+        const spot = at(end, yieldCaps);
+        if (spot.clear) {
+          found = { spot, end, yieldCaps };
+          break search;
         }
       }
     }
-    titles.push({ ...rec, zone: spot.zone.name, box: spot.box, clear: spot.clear, scale: spot.scale, backed });
+    if (!found) {
+      // Nowhere clear even briefly (the face fills the frame): leave it off screen. Its words are
+      // still spoken and captioned, and Claude says so.
+      titles.push({ ...rec0, hidden: true, yields_to: "close-up", clear: false, backed });
+      return;
+    }
+    const { spot, end, yieldCaps } = found;
+    const rec = { ...rec0, end, ...(end < rec0.end ? { shortened_from: rec0.end } : {}) };
+    if (yieldCaps) {
+      // The captions under it step aside while it is up. They are still heard, and still in the
+      // subtitles file.
+      const room = { x: spot.box.x - 12, y: spot.box.y - 12, w: spot.box.w + 24, h: spot.box.h + 24 };
+      for (const o of occupied.filter((x) => during(end)(x) && intersects(x.box, room))) {
+        const g = captionRecords.find((c) => c.id === o.id);
+        if (g.end - end >= 0.5) {
+          g.speech_start = g.start;
+          g.start = o.start = round(end, 3);
+        } else {
+          g.hidden = true;
+          occupied.splice(occupied.indexOf(o), 1);
+        }
+        g.yields_to = rec.id;
+      }
+    }
+    titles.push({ ...rec, zone: spot.zone.name, box: spot.box, clear: true, scale: spot.scale, backed });
     occupied.push({ start: rec.start, end: rec.end, box: spot.box, id: rec.id });
   };
   const hookCfg = look.titles.hook;
@@ -386,7 +408,8 @@ export async function compose(projectDir) {
   // ---- Sound -----------------------------------------------------------------------------
   const cues = [];
   const sx = look.sound.sfx || {};
-  for (const ttl of titles) {
+  const shownTitles = titles.filter((x) => !x.hidden);
+  for (const ttl of shownTitles) {
     const name = ttl.kind === "hook" ? sx.hook : ttl.kind === "end" ? sx.end : sx.title;
     if (name) cues.push({ sound: name, t: ttl.start, why: ttl.id });
   }
@@ -503,7 +526,7 @@ ${capJs.map((l) => `    ${l}`).join("\n")}
   const mo = look.motion;
   const titleHtml = [];
   const titleJs = [];
-  for (const ttl of titles) {
+  for (const ttl of shownTitles) {
     const s = `top:${n(ttl.box.y)}px;height:${n(ttl.box.h)}px;${slid(ttl.box)}`;
     const sc = ttl.scale !== 1 ? ` style="zoom:${ttl.scale}"` : "";
     if (ttl.kind === "hook") {
@@ -513,8 +536,12 @@ ${capJs.map((l) => `    ${l}`).join("\n")}
     } else {
       titleHtml.push(`    <div id="${ttl.id}" class="clip rs-title" data-start="${n(ttl.start)}" data-duration="${n(ttl.end - ttl.start)}" data-track-index="0" style="${s}">\n      <div id="${ttl.id}-in" class="rs-end-pill"${sc}>${esc(ttl.text)}</div>\n    </div>`);
     }
-    titleJs.push(`tl.fromTo("#${ttl.id}-in", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: ${n(mo.title_in_s)}, ease: "${mo.ease_in}" }, ${n(ttl.start)});`);
-    titleJs.push(`tl.fromTo("#${ttl.id}-in", { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: ${n(mo.title_out_s)}, ease: "${mo.ease_out}", immediateRender: false }, ${n(ttl.end - mo.title_out_s)});`);
+    // A title cut short keeps most of its time fully on screen: its fades shrink to fit.
+    const span = ttl.end - ttl.start;
+    const fadeIn = Math.min(mo.title_in_s, span * 0.3);
+    const fadeOut = Math.min(mo.title_out_s, span * 0.25);
+    titleJs.push(`tl.fromTo("#${ttl.id}-in", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: ${n(fadeIn)}, ease: "${mo.ease_in}" }, ${n(ttl.start)});`);
+    titleJs.push(`tl.fromTo("#${ttl.id}-in", { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: ${n(fadeOut)}, ease: "${mo.ease_out}", immediateRender: false }, ${n(ttl.end - fadeOut)});`);
   }
   const titlesFile = `<template>
   <style>
@@ -522,7 +549,7 @@ ${capJs.map((l) => `    ${l}`).join("\n")}
     .rs-title { position: absolute; left: ${n(band.x)}px; width: ${n(band.w)}px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: visible; }
 ${indent(lookCss, 4)}
   </style>
-  <div id="root" data-composition-id="titles" data-width="${W}" data-height="${H}"${titles.length ? "" : " data-no-timeline"}>
+  <div id="root" data-composition-id="titles" data-width="${W}" data-height="${H}"${shownTitles.length ? "" : " data-no-timeline"}>
 ${titleHtml.join("\n")}
   </div>
   <script>

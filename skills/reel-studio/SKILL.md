@@ -110,7 +110,9 @@ fails, offer **Try again** / **Stop for now**. Then `render`, then `deliver`, th
 Say it's ready, its length, and that the video, subtitles, cover and post text are in Reel Studio
 › Exports. If `qa` reported `stepped_aside.close_ups` above 0, add one sentence: "In the
 close-ups the captions step aside so they don't cover your face; every word is still in the
-subtitles file." Give the suggested post text from the plan. Ask:
+subtitles file." If `stepped_aside.titles_left_off` lists `hook`, say: "Your video opens on a
+close-up, so there was no room for the opening line on screen."
+Give the suggested post text from the plan. Ask:
 **Done** / **Shorter** / **Bigger captions** / **More changes**.
 - More changes → **Different opening line** / **Swap look** / **Less sound** / **Fix a word**.
 - After any change, re-run only what it needs (see below), then come back to this question.

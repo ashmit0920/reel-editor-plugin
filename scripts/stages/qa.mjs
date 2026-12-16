@@ -133,7 +133,7 @@ async function round1(project, look, only, ctx = {}) {
   if (minContrast && ctx.clip === undefined) ctx.clip = await loadFrames(project.file("work", "analysis.mp4"));
   const map = new TimeMap(readJson(project.file("edl.json")).segments);
   const elements = [
-    ...reel.titles.map((t) => ({ ...t, type: "title" })),
+    ...reel.titles.filter((t) => !t.hidden).map((t) => ({ ...t, type: "title" })),
     ...reel.captions.filter((c) => !c.hidden).map((c) => ({ ...c, type: "caption" })),
   ].filter((e) => !only || only.has(e.id));
   const times = [...new Set(elements.map((e) => settledAt(e, look)))].sort((a, b) => a - b);
@@ -196,7 +196,7 @@ export function nextFix(result, prev = {}) {
 
 /** Elements whose placement changed between two layout records. */
 function moved(before, after) {
-  const index = (reel) => new Map([...reel.titles, ...reel.captions.filter((c) => !c.hidden)].map((e) => [e.id, e]));
+  const index = (reel) => new Map([...reel.titles, ...reel.captions].filter((e) => !e.hidden).map((e) => [e.id, e]));
   const a = index(before);
   const out = new Set();
   for (const [id, e] of index(after)) {
@@ -229,7 +229,7 @@ export async function qa(projectDir, { fix = true } = {}) {
   let { reel, results } = await round1(project, look, null, ctx);
   remember(results);
   const all = new Map(results.map((r) => [r.id, r]));
-  const elementsOf = (r) => new Map([...r.titles, ...r.captions.filter((c) => !c.hidden)].map((e) => [e.id, e]));
+  const elementsOf = (r) => new Map([...r.titles, ...r.captions].filter((e) => !e.hidden).map((e) => [e.id, e]));
   textOverlaps(all.values(), elementsOf(reel));
   for (let roundNo = 1; ; roundNo++) {
     const failing = [...all.values()].filter((r) => r.problems.length);
@@ -268,6 +268,8 @@ export async function qa(projectDir, { fix = true } = {}) {
   const steppedAside = {
     close_ups: reel.captions.filter((c) => c.hidden && c.yields_to === "close-up").length,
     opening_line: reel.captions.filter((c) => c.yields_to && c.yields_to !== "close-up").length,
+    titles_left_off: reel.titles.filter((t) => t.hidden).map((t) => t.kind),
+    titles_shortened: reel.titles.filter((t) => t.shortened_from).map((t) => t.kind),
   };
   return { passed: report.passed, checked: report.checked, rounds: report.rounds, stepped_aside: steppedAside, failing: failing.map((f) => ({ id: f.id, problems: f.problems })) };
 }

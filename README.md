@@ -42,13 +42,15 @@ skills/
 scripts/
   rs.mjs              one command line for every step; prints one JSON object
   stages/             ingest, normalise, transcribe, cuts, plan, compose, preview, qa,
-                      render (+deliver), doctor, setup, auto
-  lib/                cut maths, caption grouping, layout and face zones, time map,
-                      sound kit, looks, engine wrapper, media helpers
+                      render (+deliver), look-previews, doctor, setup, auto
+  lib/                cut maths, caption grouping, layout and face zones, face finding,
+                      contrast, time map, sound kit, looks, engine wrapper, media helpers
 config/               engine.json (pinned engine, targets), safe-zones.json (per platform)
-looks/linen/          look.json + look.css
-tests/                unit/ (node:test), e2e/run.mjs, clips/ (fetched, not committed), run.sh
-docs/                 spike-report.md
+looks/linen/          look.json + look.css + bundled fonts (OFL)
+models/yunet/         face-finding model (MIT), run on the engine's OpenCV
+tests/                unit/ (node:test); e2e/ run.mjs (12 clips), timing.mjs (word times),
+                      flow.mjs (the in-chat flow); clips/ (fetched, not committed); run.sh
+docs/                 spike-report.md, milestone-2-report.md
 LICENSES.md, NOTICE
 ```
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Reel Studio tests: unit tests (fast, no engine needed beyond FFmpeg), then the end-to-end run
-# over tests/clips/ (needs the engine installed; minutes per clip).
+# Reel Studio tests: unit tests (fast, no engine needed beyond FFmpeg), then word timing, the
+# end-to-end run over tests/clips/ and the flow walk (need the engine; minutes per clip).
 #   tests/run.sh          unit + end-to-end
 #   tests/run.sh unit     unit only
 set -euo pipefail
@@ -13,4 +13,9 @@ node tests/e2e/timing.mjs --noise --voice kal
 if ! ls tests/clips/*.{mp4,mov,m4v,webm,mkv} >/dev/null 2>&1; then
   bash tests/clips/fetch.sh
 fi
-node tests/e2e/run.mjs
+# Every clip, unattended, against the acceptance criteria; then the in-chat flow and every
+# change offered after the video exists, on the short clip.
+status=0
+node tests/e2e/run.mjs || status=1
+node tests/e2e/flow.mjs || status=1
+exit $status
