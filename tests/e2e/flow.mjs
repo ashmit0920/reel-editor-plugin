@@ -3,7 +3,7 @@
 // captions, Different opening line, Swap look, Less sound). Each change must show in the result,
 // the video must be remade, and the original must stay untouched throughout.
 //   node tests/e2e/flow.mjs [clip]        (default: tests/clips/short-clip.mp4)
-// Videos are made at draft quality to keep the walk quick; the full run covers final quality.
+// Videos are made at final quality, as in the real flow (delivery refuses a draft).
 import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -89,7 +89,7 @@ try {
   const make = (label) => {
     const q = rs("qa", ...P);
     check(`${label}: layout check passes`, q.passed, JSON.stringify(q.failing || []).slice(0, 200));
-    const v = rs("render", ...P, "--quality", "draft");
+    const v = rs("render", ...P);
     const d = rs("deliver", ...P);
     check(`${label}: video, subtitles and cover delivered`, d.files.some((f) => f.endsWith(".mp4")) && d.files.some((f) => f.endsWith(".srt")) && d.files.some((f) => f.endsWith(".jpg")));
     check(`${label}: original untouched`, d.original_intact === true);
