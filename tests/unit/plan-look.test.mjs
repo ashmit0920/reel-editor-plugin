@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { applyTweak, listLooks, loadLook, TWEAKS, validateLook } from "../../scripts/lib/look.mjs";
+import { applyTweak, highlightReads, listLooks, loadLook, shiftColour, TWEAKS, validateLook } from "../../scripts/lib/look.mjs";
+import { contrast, luminance, parseColour, toHsl } from "../../scripts/lib/colour.mjs";
 import { checkPlan, tweakLook, wordsView } from "../../scripts/stages/plan.mjs";
 import { renderWorkers } from "../../scripts/stages/render.mjs";
 import { readJson } from "../../scripts/lib/util.mjs";
@@ -68,16 +69,63 @@ describe("looks", () => {
     assert.deepEqual(validateLook(loadLook("linen").look), []);
   });
 
-  it("applies every quick change within bounds, twice over", () => {
-    for (const name of Object.keys(TWEAKS)) {
-      const look = structuredClone(loadLook("linen").look);
-      applyTweak(applyTweak(look, name), name);
-      assert.deepEqual(validateLook(look), [], name);
-      assert.ok(look.type.caption_size >= 40 && look.type.caption_size <= 88, name);
-      assert.ok(look.motion.punch_scale <= 1.15 && look.motion.punch_scale >= 1, name);
+  it("applies every quick change to every look within bounds, twice over", () => {
+    for (const id of ["linen", "sticker", "mono", "marquee"]) {
+      for (const name of Object.keys(TWEAKS)) {
+        const look = structuredClone(loadLook(id).look);
+        applyTweak(applyTweak(look, name), name);
+        assert.deepEqual(validateLook(look), [], `${id} ${name}`);
+        assert.ok(look.type.caption_size >= 40 && look.type.caption_size <= 132, `${id} ${name}`);
+        assert.ok(look.motion.punch_scale <= 1.15 && look.motion.punch_scale >= 1, `${id} ${name}`);
+      }
+      const before = loadLook(id).look;
+      const big = applyTweak(structuredClone(before), "bigger-captions");
+      assert.ok(big.type.caption_size > before.type.caption_size, `${id} bigger`);
+      const small = applyTweak(structuredClone(before), "smaller-captions");
+      assert.ok(small.type.caption_size < before.type.caption_size, `${id} smaller`);
     }
-    const big = applyTweak(structuredClone(loadLook("linen").look), "bigger-captions");
-    assert.ok(big.type.caption_size > loadLook("linen").look.type.caption_size);
+  });
+
+  it("warms and cools colours without breaking what reads", () => {
+    for (const id of ["linen", "sticker", "mono", "marquee"]) {
+      const before = loadLook(id).look;
+      const warm = applyTweak(structuredClone(before), "warmer-colours");
+      const cool = applyTweak(structuredClone(before), "cooler-colours");
+      assert.notDeepEqual(warm.palette, before.palette, `${id} warmer changes something`);
+      assert.notDeepEqual(cool.palette, before.palette, `${id} cooler changes something`);
+      for (const l of [warm, cool]) {
+        assert.ok(highlightReads(l, l.palette.highlight), `${id} highlight still reads`);
+        if (l.captions.surface) {
+          const text = luminance(l.palette.caption_bar, 1) > 0.5 ? l.palette.ink : l.palette.text;
+          assert.ok(contrast(text, l.palette.caption_bar) >= 4.5, `${id} caption text on its bar`);
+        }
+      }
+    }
+    // Coral gets cooler as raspberry, not magenta; lime warms toward yellow.
+    assert.ok(Math.abs(toHsl(parseColour(shiftColour("#E8502F", -1))).h - 350) < 12);
+    assert.ok(toHsl(parseColour(shiftColour("#C8FF4D", 1))).h < toHsl(parseColour("#C8FF4D")).h);
+    // Near-white text takes a tint, it does not change colour.
+    assert.ok(luminance(shiftColour("#FFFFFF", 1)) > 0.85);
+  });
+
+  it("cycles the highlight through colours that read in the look", () => {
+    for (const id of ["linen", "sticker", "mono", "marquee"]) {
+      const l = structuredClone(loadLook(id).look);
+      const seen = new Set([l.palette.highlight]);
+      for (let i = 0; i < 3; i++) {
+        applyTweak(l, "new-highlight");
+        assert.ok(highlightReads(l, l.palette.highlight), `${id} ${l.palette.highlight}`);
+        seen.add(l.palette.highlight);
+      }
+      assert.ok(seen.size >= 3, `${id} offers a choice`);
+    }
+  });
+
+  it("makes the pace calmer or livelier through the zoom beats too", () => {
+    const loud = loadLook("marquee").look;
+    assert.ok(applyTweak(structuredClone(loud), "calmer").pacing.beat_zoom_every_s > loud.pacing.beat_zoom_every_s);
+    assert.ok(applyTweak(structuredClone(loud), "livelier").pacing.beat_zoom_every_s < loud.pacing.beat_zoom_every_s);
+    assert.equal(applyTweak(structuredClone(loadLook("linen").look), "livelier").pacing.beat_zoom_every_s, 8);
   });
 
   it("changes only the reel's own copy, never the preset", () => {

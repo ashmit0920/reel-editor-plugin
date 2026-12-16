@@ -10,7 +10,8 @@ five minutes of attention per reel and never have to type: every step ends with 
 (AskUserQuestion). Scripts do the measuring, cutting, layout and checking; you bring judgement on
 what to cut, what the hook is, and which words matter.
 
-The person acts at three moments only: **pick a look**, **approve the plan**, **approve the result**.
+The person acts at four moments only: **pick a look**, **choose how tight**, **approve the plan**,
+**approve the result**.
 Everything else you just do, with a one-line status before each slow step.
 
 ## How to run the studio's tools
@@ -43,7 +44,8 @@ project's `logs/` folder; never paste logs, stack traces or paths of internal fi
 | `qa` | Measures every caption and title on screen; moves anything touching the face or the app buttons, up to 3 times | 25 s |
 | `render` | Makes the final MP4 | 2 min |
 | `deliver` | MP4, subtitles (SRT), cover image and post text, copied to `~/Reel Studio/Exports` | 1 s |
-| `tweak <name>` | Quick change to this reel's look: `bigger-captions`, `smaller-captions`, `less-sound`, `more-sound`, `calmer`, `livelier` | instant |
+| `tweak <name>` | Quick change to this reel's look: `bigger-captions`, `smaller-captions`, `warmer-colours`, `cooler-colours`, `new-highlight`, `calmer`, `livelier`, `less-sound`, `more-sound` | instant |
+| `save-look --name "<name>"` | Saves this reel's look, with its quick changes, as the person's own look | instant |
 | `open "<file or folder>"` | Opens it on the person's computer | instant |
 | `status` | Which steps are done and what's next | instant |
 
@@ -67,7 +69,22 @@ every later command.
 Status: "Getting your clip ready… (about a minute)". Run `normalise`, then `transcribe`
 ("Listening to what you said…"). Then `cuts`, then `words`.
 
-### 3. Cut review — the person chooses how tight
+### 3. Pick a look
+Run `looks`. If there is only one, say "I'll use <name>: <mood>." and go on. Otherwise run
+`look-previews` and show `previews/looks.jpg` (read it so it appears inline): each look on a frame
+of their own clip, with their words.
+
+Ask: **<look name> (Recommended)** / **<look name>** / **<look name>** / **<look name>**, one
+button per look with its mood in the description; the rest go under Other. The person's own looks
+come after the four built in; when they have some, put their newest one in the four. Recommend the
+one whose `best_for` fits what they talked about, or the look they used last time. Run
+`look <id>`.
+
+The look is chosen before the cut because it carries a pace: its `pacing.default_cut_mode` is the
+cut to recommend next. If they ask for a look of their own, switch to the look builder and come
+back here when it's saved.
+
+### 4. Cut review — the person chooses how tight
 Read the `words` text and the cut list. Add your judgement as described in
 [references/cuts.md](references/cuts.md): repeated takes, false starts, and (only for long clips)
 clear tangents. Run `cuts --judgement '<json>'`. Then show, in two or three short lines:
@@ -75,15 +92,9 @@ the length before and after for each choice, and what you took out in plain word
 ("2 restarted sentences, 6 long pauses, 3 ums").
 
 Ask: **Natural (Recommended)** / **Tight** / **Keep everything**, each with its resulting length
-in the description. Recommend Tight instead when Natural is still over 75 s. Run `cut --mode …`
+in the description. Recommend the look's `pacing.default_cut_mode` (Tight for quick looks), and
+Tight whenever Natural is still over 75 s; put the recommended one first. Run `cut --mode …`
 ("Trimming…").
-
-### 4. Pick a look
-Run `looks`. If there is only one, say "I'll use <name>: <mood>." and go on. Otherwise run
-`look-previews` and show `previews/looks.jpg` (read it so it appears inline): each look on a frame
-of their own clip, with their words. Then ask with one option per look (name, mood in the
-description; up to four, the rest under Other); recommend the one whose `best_for` fits what they
-talked about. Run `look <id>`.
 
 ### 5. Plan — the person approves
 Write `plan.json` in the project folder with your judgement, following
@@ -114,10 +125,23 @@ subtitles file." If `stepped_aside.titles_left_off` lists `hook`, say: "Your vid
 close-up, so there was no room for the opening line on screen."
 Give the suggested post text from the plan. Ask:
 **Done** / **Shorter** / **Bigger captions** / **More changes**.
-- More changes → **Different opening line** / **Swap look** / **Less sound** / **Fix a word**.
+- More changes → **Different opening line** / **Swap look** / **Change the style** /
+  **Sound or a word**.
+  - Change the style → **Warmer colours** / **Cooler colours** / **New highlight colour** /
+    **Calmer pace** (Livelier pace under Other when the look is already calm).
+  - Sound or a word → **Less sound** / **More sound** / **No music** / **Fix a word**.
 - After any change, re-run only what it needs (see below), then come back to this question.
+- Once the person has made a style change (bigger captions, colours, highlight, pace or sound),
+  add **Save as my look** to the question in place of **Shorter**.
 
-## Changes after the video exists (only steps 5–9 re-run)
+### 8. Save as my look, next clip
+- Save as my look: offer 3 short names you write from the look and the changes (1–3 words, no
+  creator or brand names, not one they already have; Other lets them type one). Run
+  `save-look --name "<name>"`. Say: "Saved as <name>. It's in your looks for the next reel."
+- Done: say where the files are in one line, then offer **Next clip** / **Done for now**.
+  Next clip goes back to step 1 with the next clip in the Inbox.
+
+## Changes after the video exists (only the later steps re-run)
 - **Shorter**: if the cut was Natural, `cut --mode tight`; if already Tight, add more of your
   judgement (cut the weakest sentence or tangent) with `cuts --judgement`, then `cut`. The plan's
   word ids may now be gone: run `plan`, fix any problems, then `qa` → `render` → `deliver`.
@@ -125,7 +149,10 @@ Give the suggested post text from the plan. Ask:
 - **Different opening line**: edit `hook.text` in `plan.json` → `plan` → `qa` → `render` → `deliver`.
 - **Swap look**: `look <id>`; set `plan.json` `look` to match → `plan` → `preview` (show it) → `qa`
   → `render` → `deliver`.
-- **Less sound** / **calmer** etc.: `tweak …` → `qa` → `render` → `deliver`.
+- **Warmer colours** / **Cooler colours** / **New highlight colour** / **Calmer pace** /
+  **Less sound** / **More sound**: `tweak warmer-colours|cooler-colours|new-highlight|calmer|less-sound|more-sound`
+  → `qa` → `render` → `deliver`. A calmer or livelier pace changes zooms only, never the cut.
+- **No music**: `"music": false` in `plan.json` → `plan` → `qa` → `render` → `deliver`.
 
 ## Rules
 - Never change or move anything in the person's Inbox; the studio works on copies.

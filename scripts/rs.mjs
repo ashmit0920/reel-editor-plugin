@@ -28,6 +28,13 @@ const COMMANDS = {
   "look-previews": async (o) => (await import("./stages/look-previews.mjs")).lookPreviews(projectDir(o)),
   look: async (o) => (await import("./stages/plan.mjs")).chooseLook(projectDir(o), need(o.positionals[0] || o.values.look, "a look name")),
   words: async (o) => (await import("./stages/plan.mjs")).wordsView(projectDir(o)),
+  study: async (o) => (await import("./stages/builder.mjs")).study(o.positionals),
+  "look-options": async () => (await import("./stages/builder.mjs")).builderOptions(),
+  "make-look": async (o) => {
+    const spec = o.values.spec ? JSON.parse(o.values.spec) : o.values["spec-file"] ? JSON.parse((await import("node:fs")).readFileSync(o.values["spec-file"], "utf8")) : null;
+    return (await import("./stages/builder.mjs")).makeLook(need(spec, "a description of the look"));
+  },
+  "save-look": async (o) => (await import("./stages/looks.mjs")).saveLook(projectDir(o), need(o.values.name || o.positionals[0], "a name for the look")),
   tweak: async (o) => (await import("./stages/plan.mjs")).tweakLook(projectDir(o), need(o.positionals[0], "a change to make")),
   plan: async (o) => {
     const m = await import("./stages/plan.mjs");
@@ -41,7 +48,7 @@ const COMMANDS = {
   deliver: async (o) => (await import("./stages/render.mjs")).deliver(projectDir(o)),
   auto: async (o) => (await import("./stages/auto.mjs")).auto(need(o.positionals[0], "a clip"), {
     look: o.values.look || "linen",
-    mode: o.values.mode || "natural",
+    mode: o.values.mode || null,
     name: o.values.name,
     quality: o.values.quality || "final",
   }),
@@ -84,6 +91,8 @@ async function main() {
       name: { type: "string" },
       quality: { type: "string" },
       judgement: { type: "string" },
+      spec: { type: "string" },
+      "spec-file": { type: "string" },
       draft: { type: "boolean" },
       force: { type: "boolean" },
       "no-fix": { type: "boolean" },

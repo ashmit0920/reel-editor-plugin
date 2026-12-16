@@ -1,7 +1,8 @@
 // The in-chat flow, walked through the command line exactly as skills/reel-studio/SKILL.md tells
 // Claude to: every step, then every change offered after the video exists (Shorter, Bigger
-// captions, Different opening line, Swap look, Less sound). Each change must show in the result,
-// the video must be remade, and the original must stay untouched throughout.
+// captions, Warmer colours, Save as my look, Different opening line, a look made with the look
+// builder, Less sound). Each change must show in the result, the video must be remade, and the
+// original must stay untouched throughout.
 //   node tests/e2e/flow.mjs [clip]        (default: tests/clips/short-clip.mp4)
 // Videos are made at final quality, as in the real flow (delivery refuses a draft).
 import { spawnSync } from "node:child_process";
@@ -60,15 +61,19 @@ try {
   const words = rs("words", ...P);
   check("the words come back for Claude to read", typeof words.text === "string" && words.text.length > 20);
 
-  // 3. Cut review: Claude's judgement (none needed here), then Natural.
+  // 3. Pick a look (before the cut: the look carries the pace to recommend).
+  const looks = rs("looks").looks;
+  check("all four looks are offered, in order", ["linen", "sticker", "mono", "marquee"].every((id, i) => looks[i]?.id === id), looks.map((l) => l.id).join(", "));
+  const firstPreviews = rs("look-previews", ...P);
+  check("every look is previewed on their own frame", firstPreviews.looks.length === 4 && existsSync(firstPreviews.sheet));
+  rs("look", "linen", ...P);
+  const recommended = readJson(join(project, "look.json")).pacing.default_cut_mode;
+  check("the look recommends a cut", ["tight", "natural", "keep"].includes(recommended), recommended);
+
+  // 4. Cut review: Claude's judgement (none needed here), then the look's recommendation.
   rs("cuts", ...P, "--judgement", JSON.stringify({ extra: [], restore: [] }));
   check("each cut choice reports its length", ["tight", "natural", "keep"].every((m) => cuts.modes?.[m]?.after_s > 0), ["tight", "natural", "keep"].map((m) => `${m} ${cuts.modes?.[m]?.after_s}s`).join(", "));
-  const natural = rs("cut", ...P, "--mode", "natural");
-
-  // 4. Pick a look.
-  const looks = rs("looks").looks;
-  check("Linen is offered", looks.some((l) => l.id === "linen"));
-  rs("look", "linen", ...P);
+  const natural = rs("cut", ...P, "--mode", recommended);
 
   // 5. Plan, written the way Claude writes it (start from the draft, then judgement).
   rs("plan", ...P, "--draft", "--force");
@@ -121,6 +126,19 @@ try {
   const bigger = make("Bigger captions");
   check("Bigger captions: captions are bigger", bigger.look.type.caption_size > shorter.look.type.caption_size && Math.max(...bigger.reel.captions.map((c) => c.size)) > Math.max(...shorter.reel.captions.map((c) => c.size)), `${shorter.look.type.caption_size} -> ${bigger.look.type.caption_size}`);
 
+  // Change the style: warmer colours.
+  rs("tweak", "warmer-colours", ...P);
+  const warmer = make("Warmer colours");
+  check("Warmer colours: the highlight changed and is in the layout", warmer.look.palette.highlight !== bigger.look.palette.highlight && readFileSync(join(project, "comp", "compositions", "captions.html"), "utf8").includes(warmer.look.palette.highlight), `${bigger.look.palette.highlight} -> ${warmer.look.palette.highlight}`);
+
+  // Save as my look: the reel's look with its changes, ready for the next reel.
+  const saved = rs("save-look", "--name", "Warm Linen", ...P);
+  check("Save as my look: saved under the name given", saved.look === "warm-linen" && existsSync(join(ws, "Looks", "warm-linen", "look.json")));
+  check("Save as my look: described in plain words", saved.description === "Based on Linen, with bigger captions and warmer colours.", saved.description);
+  const savedLook = readJson(join(ws, "Looks", "warm-linen", "look.json"));
+  check("Save as my look: it keeps the changes", savedLook.type.caption_size === warmer.look.type.caption_size && savedLook.palette.highlight === warmer.look.palette.highlight);
+  check("Save as my look: offered next time, after the four", rs("looks").looks.findIndex((l) => l.id === "warm-linen") === 4);
+
   // Different opening line.
   const p2 = readJson(join(project, "plan.json"));
   p2.hook.text = "your phone is more than enough";
@@ -129,25 +147,39 @@ try {
   const hook = make("Different opening line");
   check("Different opening line: the new line is on screen", hook.reel.titles.find((t) => t.kind === "hook")?.text === p2.hook.text);
 
-  // Swap look: a second look saved in the workspace (as the look builder will save them).
-  const alt = join(ws, "Looks", "linen-night");
-  cpSync(pluginPath("looks", "linen"), alt, { recursive: true });
-  const altLook = readJson(join(alt, "look.json"));
-  altLook.meta = { ...altLook.meta, id: "linen-night", name: "Linen Night", mood: "Calm, after dark" };
-  altLook.palette.highlight = "#C9B8FF";
-  writeFileSync(join(alt, "look.json"), JSON.stringify(altLook, null, 2));
-  check("Swap look: the saved look is offered", rs("looks").looks.some((l) => l.id === "linen-night"));
+  // Swap look to one made with the look builder (study the person's reels, then a spec).
+  copyFileSync(clip, join(ws, "Portfolio", basename(clip)));
+  const studied = rs("study");
+  check("Look builder: the reel is studied", studied.reels.length === 1 && existsSync(studied.reels[0].sheet) && ["calm", "medium", "fast"].includes(studied.summary.pace), studied.summary.pace);
+  const options = rs("look-options");
+  check("Look builder: offers its choices", options.caption_styles.length === 4 && Object.keys(options.type).length >= 8);
+  const spec = {
+    name: "Field Notes",
+    mood: "dry, quick, confident",
+    description: "Short white captions on a dark bar and a lime highlight.",
+    best_for: ["tips", "explainers"],
+    type: { captions: "grotesk", titles: "grotesk-bold", label: "mono", size: "medium" },
+    captions: { style: "bar", words: [2, 4], entrance: "typewriter", emphasis: "colour" },
+    colours: { surface: "#141414", text: "#F4F4F0", highlight: "#C8FF4D" },
+    pace: studied.summary.pace,
+    sound: { effects: "crisp", music: "pulse-minimal" },
+  };
+  const refused = spawnSync(process.execPath, [pluginPath("scripts", "rs.mjs"), "make-look", "--spec", JSON.stringify({ ...spec, end_text: "follow @someone" })], { env, encoding: "utf8" });
+  check("Look builder: refuses someone's handle", JSON.parse(refused.stdout).ok === false);
+  const built = rs("make-look", "--spec", JSON.stringify(spec));
+  check("Look builder: the new look is saved", built.look === "field-notes" && rs("looks").looks.some((l) => l.id === "field-notes"));
   const previews = rs("look-previews", ...P);
-  check("Swap look: both looks previewed on their own frame", previews.looks.length === 2 && existsSync(previews.sheet), previews.sheet);
-  rs("look", "linen-night", ...P);
+  check("Swap look: every look previewed, the new ones too", previews.looks.length === 6 && existsSync(previews.sheet), `${previews.looks.length} looks`);
+  rs("look", "field-notes", ...P);
   const p3 = readJson(join(project, "plan.json"));
-  p3.look = "linen-night";
+  p3.look = "field-notes";
   writeFileSync(join(project, "plan.json"), JSON.stringify(p3, null, 2));
   check("Swap look: plan accepted", (rs("plan", ...P).problems || []).length === 0);
   rs("preview", ...P);
   const swapped = make("Swap look");
-  check("Swap look: the reel uses the new look", swapped.reel.look === "linen-night");
-  check("Swap look: its colours are in the layout", readFileSync(join(project, "comp", "compositions", "captions.html"), "utf8").includes("#C9B8FF"));
+  check("Swap look: the reel uses the new look", swapped.reel.look === "field-notes");
+  check("Swap look: its colours are in the layout", readFileSync(join(project, "comp", "compositions", "captions.html"), "utf8").includes("#C8FF4D"));
+  check("Swap look: quick changes start afresh", (readJson(join(project, "project.json")).tweaks || []).length === 0);
 
   // Less sound.
   rs("tweak", "less-sound", ...P);

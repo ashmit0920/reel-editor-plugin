@@ -67,7 +67,7 @@
     "caption_bar": "#FFF8EC",
     "backing": "#FFF8EC",
     "shadow": "rgba(43, 29, 20, 0.22)",
-    "sticker": "#FFC94A"
+    "card": "#FFC94A"
   },
   "captions": {
     "words_per_group": {

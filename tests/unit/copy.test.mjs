@@ -21,8 +21,8 @@ describe("buttons at every decision point", () => {
   const skill = read("skills", "reel-studio", "SKILL.md");
   const flow = skill.slice(skill.indexOf("## The flow"), skill.indexOf("## Changes after"));
 
-  it("ends each of the three decisions with 2–4 buttons", () => {
-    for (const heading of ["### 3. Cut review", "### 5. Plan", "### 7. Result"]) {
+  it("ends each of the four decisions with 2–4 buttons", () => {
+    for (const heading of ["### 3. Pick a look", "### 4. Cut review", "### 5. Plan", "### 7. Result"]) {
       const start = flow.indexOf(heading);
       assert.ok(start >= 0, `${heading} missing`);
       const section = flow.slice(start, flow.indexOf("\n### ", start + 4) === -1 ? undefined : flow.indexOf("\n### ", start + 4));
@@ -46,13 +46,29 @@ describe("buttons at every decision point", () => {
     }
   });
 
+  it("offers buttons at every step of the look builder", () => {
+    const builder = read("skills", "look-builder", "SKILL.md");
+    for (const line of builder.split("\n")) {
+      if (/\b(Offer|offer|ask:|Ask:)\b/.test(line) && !/Offer 3 short names/.test(line)) {
+        const para = builder.slice(builder.indexOf(line)).split("\n\n")[0];
+        assert.ok((para.match(/\*\*[^*]+\*\*/g) || []).length >= 2, `no buttons: ${line.trim()}`);
+      }
+    }
+  });
+
+  it("never asks the person to download from a link, and guards other creators' work", () => {
+    const builder = read("skills", "look-builder", "SKILL.md");
+    assert.match(builder, /don't download videos from links/);
+    assert.match(builder, /Never copy another creator's logo, watermark, handle/);
+  });
+
   it("asks for a choice on every failure", () => {
     assert.match(skill, /\*\*Try again\*\* \/ \*\*Stop for now\*\*/);
   });
 });
 
 describe("no jargon in what the person reads", () => {
-  for (const file of [["skills", "reel-studio", "SKILL.md"], ["skills", "install", "SKILL.md"], ["skills", "reel-studio", "references", "copy.md"]]) {
+  for (const file of [["skills", "reel-studio", "SKILL.md"], ["skills", "install", "SKILL.md"], ["skills", "look-builder", "SKILL.md"], ["skills", "reel-studio", "references", "copy.md"]]) {
     it(`${file.join("/")}`, () => {
       let md = read(...file);
       // The copy guide's "Don't say" column names the jargon on purpose.

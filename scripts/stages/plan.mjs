@@ -13,7 +13,7 @@ export function chooseLook(projectDir, id) {
   // The reel keeps its own copy, so tweaks ("bigger captions") never change the preset.
   writeJson(project.file("look.json"), look);
   if (existsSync(`${dir}/look.css`)) copyFileSync(`${dir}/look.css`, project.file("look.css"));
-  project.update({ look: id, look_source: dir });
+  project.update({ look: id, look_source: dir, tweaks: [] });
   project.invalidateFrom("plan");
   project.markStage("look", { id });
   return { look: id, name: look.meta.name };

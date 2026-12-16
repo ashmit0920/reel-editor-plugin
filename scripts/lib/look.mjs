@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { workspaceRoot } from "./project.mjs";
+import { adjust, contrast, luminance, mix, parseColour } from "./colour.mjs";
 import { pluginPath, readJson, UserError } from "./util.mjs";
 
 export function lookDirs() {
@@ -117,8 +118,9 @@ export function loadLook(id) {
 const r1 = (x) => Math.round(x * 100) / 100;
 export const TWEAKS = {
   "bigger-captions": (l) => {
-    l.type.caption_size = Math.min(88, Math.round(l.type.caption_size * 1.15));
-    l.type.caption_min_size = Math.min(72, Math.round(l.type.caption_min_size * 1.15));
+    // Never smaller than it was: a look with huge type stays huge.
+    l.type.caption_size = Math.max(l.type.caption_size, Math.min(132, Math.round(l.type.caption_size * 1.15)));
+    l.type.caption_min_size = Math.max(l.type.caption_min_size, Math.min(104, Math.round(l.type.caption_min_size * 1.15)));
     l.captions.max_chars = Math.max(14, Math.round(l.captions.max_chars * 0.88));
   },
   "smaller-captions": (l) => {
@@ -134,17 +136,81 @@ export const TWEAKS = {
     l.sound.sfx_volume = r1(Math.min(1, l.sound.sfx_volume * 1.5));
     l.sound.music_volume = r1(Math.min(1, l.sound.music_volume * 1.4));
   },
+  // Pace: how much the camera moves, and how often the look's own zoom beats come.
   calmer: (l) => {
     l.motion.push_in = r1(l.motion.push_in * 0.5);
     l.motion.punch_scale = r1(1 + (l.motion.punch_scale - 1) * 0.5);
     l.motion.cut_zoom = r1(1 + (l.motion.cut_zoom - 1) * 0.5);
+    const every = l.pacing.beat_zoom_every_s;
+    l.pacing.beat_zoom_every_s = every ? (every * 1.6 > 14 ? null : r1(every * 1.6)) : null;
   },
   livelier: (l) => {
     l.motion.push_in = r1(Math.min(0.08, l.motion.push_in * 1.6));
     l.motion.punch_scale = r1(Math.min(1.15, 1 + (l.motion.punch_scale - 1) * 1.6));
     l.motion.cut_zoom = r1(Math.min(1.1, 1 + (l.motion.cut_zoom - 1) * 1.6));
+    const every = l.pacing.beat_zoom_every_s;
+    l.pacing.beat_zoom_every_s = every ? Math.max(2, r1(every * 0.65)) : 8;
+  },
+  // Colour: warmer or cooler accents, highlight and tinted surfaces, never at the cost of reading.
+  "warmer-colours": (l) => shiftPalette(l, 1),
+  "cooler-colours": (l) => shiftPalette(l, -1),
+  "new-highlight": (l) => {
+    const current = String(l.palette.highlight).toUpperCase();
+    const start = Math.max(0, HIGHLIGHTS.indexOf(current));
+    for (let k = 1; k <= HIGHLIGHTS.length; k++) {
+      const pick = HIGHLIGHTS[(start + k) % HIGHLIGHTS.length];
+      if (pick === current || !highlightReads(l, pick)) continue;
+      l.palette.highlight = pick;
+      if (l.palette.accent?.toUpperCase() === current) l.palette.accent = pick;
+      return;
+    }
   },
 };
+
+/** Highlight colours to cycle through, light ones (for dark bars and bare text) and deep ones (for
+ * light pills): cream, butter, yellow, lime, sky, pink, lilac, coral, blue, green, violet, raspberry. */
+export const HIGHLIGHTS = ["#F2DFBD", "#FFC94A", "#FFE14D", "#C8FF4D", "#7CC4FF", "#FF7AC6", "#B9A2FF", "#E8502F", "#1F7AE0", "#2E9E5B", "#8A4FFF", "#D6336C"];
+
+/** Does a highlight colour read in this look? Checked the way the look uses it. */
+export function highlightReads(l, colour) {
+  if (l.captions.emphasis_motion === "swipe" || l.captions.emphasis === "swipe") return contrast(l.palette.ink, colour) >= 4.5;
+  if (l.captions.surface && l.palette.caption_bar) return Math.min(contrast(colour, l.palette.caption_bar, 0), contrast(colour, l.palette.caption_bar, 1)) >= 3;
+  // Over the picture with a shadow: a light colour.
+  return luminance(colour) >= 0.35;
+}
+
+/** Text on the look's own surface still reads (4.5:1 over dark and bright pictures). */
+function surfaceReads(l) {
+  if (!l.captions.surface || !l.palette.caption_bar) return true;
+  const text = l.palette.caption_bar && luminance(l.palette.caption_bar, 1) > 0.5 ? l.palette.ink : l.palette.text;
+  return Math.min(contrast(text, l.palette.caption_bar, 0), contrast(text, l.palette.caption_bar, 1)) >= 4.5;
+}
+
+/** Warmer (+1) or cooler (-1): colourful colours step their hue toward or away from orange;
+ * near-neutral ones (cream, white, black, grey bars) take a light warm or cool tint. */
+export function shiftColour(c, dir) {
+  const p = parseColour(c);
+  if (!p) return c;
+  const chroma = (Math.max(p.r, p.g, p.b) - Math.min(p.r, p.g, p.b)) / 255;
+  if (chroma < 0.25) {
+    const light = luminance(c) > 0.4;
+    const tint = dir > 0 ? (light ? "#FFE6C4" : "#3A2412") : light ? "#DCE8FF" : "#121C33";
+    return mix(c, tint, chroma < 0.08 ? 0.18 : 0.3);
+  }
+  return adjust(c, ({ h, s, l }) => {
+    const d = ((30 - h + 540) % 360) - 180; // signed distance to orange
+    const step = dir > 0 ? Math.sign(d) * Math.min(Math.abs(d), 22) : -Math.sign(d || 1) * 22;
+    return { h: (h + step + 360) % 360, s, l };
+  });
+}
+
+function shiftPalette(l, dir) {
+  const before = { ...l.palette };
+  for (const k of ["accent", "highlight", "text", "ink", "caption_bar", "backing", "background", "card"]) if (l.palette[k]) l.palette[k] = shiftColour(l.palette[k], dir);
+  // A colour that would stop reading goes back to what it was.
+  if (!highlightReads(l, l.palette.highlight)) l.palette.highlight = before.highlight;
+  if (!surfaceReads(l)) Object.assign(l.palette, { text: before.text, ink: before.ink, caption_bar: before.caption_bar, backing: before.backing });
+}
 
 /** Apply a named tweak to `look` in place; returns the look. */
 export function applyTweak(look, name) {

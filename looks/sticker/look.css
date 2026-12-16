@@ -31,8 +31,8 @@
 /* Opening line: a butter-yellow sticker with a die-cut cream edge and a little coral star. */
 .rs-hook-card {
   position: relative;
-  background: #FFC94A;
-  border: 7px solid #FFF8EC;
+  background: var(--rs-card);
+  border: 7px solid var(--rs-bar);
   border-radius: 30px;
   padding: 24px 40px 30px;
   max-width: 860px;
@@ -48,7 +48,10 @@
   width: 64px;
   height: 64px;
   rotate: 14deg;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l7.6 17.4L58 22.6 44 35.4l4.2 19L32 44.6 15.8 54.4l4.2-19L6 22.6l18.4-2.2z' fill='%23E8502F' stroke='%23FFF8EC' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+  /* The star takes the look's accent colour. */
+  background: var(--rs-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l7.6 17.4L58 22.6 44 35.4l4.2 19L32 44.6 15.8 54.4l4.2-19L6 22.6l18.4-2.2z' fill='black'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l7.6 17.4L58 22.6 44 35.4l4.2 19L32 44.6 15.8 54.4l4.2-19L6 22.6l18.4-2.2z' fill='black'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
 .rs-hook-text {
@@ -67,7 +70,7 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  background: #FFF8EC;
+  background: var(--rs-bar);
   border-radius: 26px;
   padding: 10px 34px 18px;
   rotate: 1.6deg;
@@ -94,14 +97,14 @@
 /* End card: a coral pill with a handwritten line. */
 .rs-end-pill {
   background: var(--rs-accent);
-  border: 6px solid #FFF8EC;
+  border: 6px solid var(--rs-bar);
   border-radius: 999px;
   padding: 8px 40px 14px;
   font-family: var(--rs-label), cursive;
   font-weight: 700;
   font-size: 60px;
   line-height: 1.1;
-  color: #FFF8EC;
+  color: var(--rs-bar);
   rotate: -1.5deg;
   box-shadow: 0 6px 0 rgba(43, 29, 20, 0.18), 0 16px 40px rgba(30, 20, 10, 0.26);
 }

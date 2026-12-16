@@ -9,9 +9,9 @@ import { qa } from "./qa.mjs";
 import { deliver, render } from "./render.mjs";
 import { transcribe } from "./transcribe.mjs";
 import { join } from "node:path";
-import { setLogFile, UserError } from "../lib/util.mjs";
+import { readJson, setLogFile, UserError } from "../lib/util.mjs";
 
-export async function auto(clip, { look = "linen", mode = "natural", name, quality = "final", judgement = {} } = {}) {
+export async function auto(clip, { look = "linen", mode = null, name, quality = "final", judgement = {} } = {}) {
   const timings = {};
   const step = async (label, fn) => {
     const t0 = Date.now();
@@ -24,8 +24,10 @@ export async function auto(clip, { look = "linen", mode = "natural", name, quali
   await step("normalise", () => normalise(project));
   await step("transcribe", () => transcribe(project));
   await step("cuts", () => computeCuts(project, judgement));
-  await step("cut", () => applyCut(project, mode));
+  // The look first, as in the studio: it carries the pace, and so the cut to use by default.
   await step("look", () => chooseLook(project, look));
+  const chosen = mode || readJson(join(project, "look.json")).pacing?.default_cut_mode || "natural";
+  await step("cut", () => applyCut(project, chosen));
   const plan = await step("plan", () => draftPlan(project, { force: true }));
   if (!plan.ok_plan) throw new UserError("I couldn't put together a plan for this reel.", { code: "plan_failed", hint: plan.problems.join("; ") });
   const check = await step("qa", () => qa(project));
@@ -33,5 +35,5 @@ export async function auto(clip, { look = "linen", mode = "natural", name, quali
   const video = await step("render", () => render(project, { quality }));
   const delivered = await step("deliver", () => deliver(project));
   const total = Math.round(Object.values(timings).reduce((a, b) => a + b, 0) * 10) / 10;
-  return { project, video: video.video, duration: video.duration, files: delivered.files, original_intact: delivered.original_intact, qa: { checked: check.checked, rounds: check.rounds }, timings, total_seconds: total };
+  return { project, look, cut: chosen, video: video.video, duration: video.duration, files: delivered.files, original_intact: delivered.original_intact, qa: { checked: check.checked, rounds: check.rounds }, timings, total_seconds: total };
 }

@@ -201,7 +201,7 @@ function sized(estimate, measured, text, backed = false) {
 
 export function cssVars(look, capSize) {
   const t = look.type;
-  return `--rs-text:${look.palette.text};--rs-ink:${look.palette.ink};--rs-highlight:${look.palette.highlight};--rs-accent:${look.palette.accent};--rs-shadow:${look.palette.shadow};--rs-bar:${look.palette.caption_bar || "transparent"};--rs-backing:${look.palette.backing || "rgba(0, 0, 0, 0.6)"};--rs-display:'${familyFor(look, "display")}';--rs-body:'${familyFor(look, "body")}';--rs-label:'${familyFor(look, "label")}';--rs-cap-size:${capSize}px;--rs-title-size:${t.title_size}px;--rs-tracking:${t.tracking || "0"};`;
+  return `--rs-text:${look.palette.text};--rs-ink:${look.palette.ink};--rs-highlight:${look.palette.highlight};--rs-accent:${look.palette.accent};--rs-shadow:${look.palette.shadow};--rs-bar:${look.palette.caption_bar || "transparent"};--rs-card:${look.palette.card || look.palette.highlight};--rs-backing:${look.palette.backing || "rgba(0, 0, 0, 0.6)"};--rs-display:'${familyFor(look, "display")}';--rs-body:'${familyFor(look, "body")}';--rs-label:'${familyFor(look, "label")}';--rs-cap-size:${capSize}px;--rs-title-size:${t.title_size}px;--rs-tracking:${t.tracking || "0"};`;
 }
 
 // ---- Caption entrances, keyed by look.captions.entrance ----------------------------------
@@ -263,6 +263,8 @@ export function titleMotion(id, kind, start, end, mo) {
     case "wipe":
       return [
         `tl.fromTo("${sel}", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: ${n(fadeIn)}, ease: "steps(${Math.max(4, Math.round(fadeIn * 30))})" }, ${n(start)});`,
+        // Once typed on, nothing is clipped: the title is as visible as any other.
+        `tl.set("${sel}", { clipPath: "none" }, ${n(start + fadeIn + 0.01)});`,
         out,
       ];
     default:

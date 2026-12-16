@@ -2,7 +2,7 @@
 // workspace. A clip passes when the reel is made, every caption and title passed the face and
 // safe-zone checks, the video is 1080x1920 at the right length and loudness, subtitles exist, and
 // the original in the Inbox is byte-identical afterwards.
-//   node tests/e2e/run.mjs [clip ...]
+//   node tests/e2e/run.mjs [--look <id>] [clip ...]     (default look: linen; the cut follows the look)
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
@@ -11,8 +11,11 @@ import { pluginPath, readJson, sha256File } from "../../scripts/lib/util.mjs";
 
 const clipsDir = pluginPath("tests", "clips");
 const VIDEO = new Set([".mp4", ".mov", ".m4v", ".webm", ".mkv"]);
-const clips = process.argv.slice(2).length
-  ? process.argv.slice(2)
+const args = process.argv.slice(2);
+const lookAt = args.indexOf("--look");
+const look = lookAt >= 0 ? args.splice(lookAt, 2)[1] : "linen";
+const clips = args.length
+  ? args
   : existsSync(clipsDir) ? readdirSync(clipsDir).filter((f) => VIDEO.has(extname(f).toLowerCase())).map((f) => join(clipsDir, f)) : [];
 if (!clips.length) {
   console.log("No test clips. Run tests/clips/fetch.sh first.");
@@ -35,7 +38,7 @@ for (const clip of clips) {
   let error = null;
   let facts = null;
   try {
-    const r = await auto(inbox, { name: basename(name, extname(name)).slice(0, 30) });
+    const r = await auto(inbox, { look, name: basename(name, extname(name)).slice(0, 30) });
     timings = { ...r.timings, total: r.total_seconds, clip: (await probe(inbox)).duration, reel: r.duration };
     const reel = readJson(join(r.project, "comp", "reel.json"));
     const qa = readJson(join(r.project, "qa", "report.json"));
@@ -54,6 +57,8 @@ for (const clip of clips) {
       source: { width: src.width, height: src.height, rotation: src.rotation, fps: src.fps, vfr: src.variable_frame_rate, codec: src.video_codec },
       words: tr.words.length,
       words_per_minute: Math.round((tr.words.length / Math.max(1, tr.duration)) * 60),
+      look: r.look,
+      cut: r.cut,
       reel_s: reel.duration,
       faces_seen: reel.faces.length,
       face_finder: (({ detector, sampled, found, others, dropped }) => ({ detector, sampled, found, others: others?.length ?? 0, dropped }))(readJson(join(r.project, "work", "faces.json"))),
@@ -76,6 +81,6 @@ for (const clip of clips) {
 }
 
 const passed = results.filter((r) => r.pass).length;
-console.log(`\n${passed} of ${results.length} clips passed. Workspace: ${root}`);
+console.log(`\n${passed} of ${results.length} clips passed in ${look}. Workspace: ${root}`);
 console.log(JSON.stringify(results, null, 2));
 process.exit(passed === results.length ? 0 : 1);
