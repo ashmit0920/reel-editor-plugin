@@ -38,9 +38,10 @@ const yToLum = (y) => {
 
 /**
  * Luminance behind `box` (in reel pixels, canvas W x H) at source time `t`: the `pct`
- * percentile, so a bright patch behind part of the text counts.
+ * percentile, so a bright patch behind part of the text counts. The analysis frames are small
+ * (a caption is about six rows tall in them), so the brightest 10% stands for what the eye sees.
  */
-export function regionLum(clip, t, box, { width = 1080, height = 1920, pct = 0.8 } = {}) {
+export function regionLum(clip, t, box, { width = 1080, height = 1920, pct = 0.9 } = {}) {
   const i = Math.min(clip.frames.length - 1, Math.max(0, Math.round(t * clip.fps)));
   const f = clip.frames[i];
   if (!f) return null;

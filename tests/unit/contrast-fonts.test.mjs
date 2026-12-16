@@ -33,7 +33,7 @@ describe("contrast measure", () => {
     const clip = flat([16, 235]);
     assert.equal(regionLum(clip, 0, { x: 0, y: 0, w: 1080, h: 1920 }), 0);
     assert.ok(Math.abs(regionLum(clip, 0.2, { x: 0, y: 0, w: 1080, h: 1920 }) - 1) < 1e-9);
-    // Dark frame with a white strip covering 30% of the box: the 80th percentile sees it.
+    // Dark frame with a white strip covering 30% of the box: the 90th percentile sees it.
     const f = clip.frames[0];
     for (let y = 0; y < 18; y++) for (let x = 7; x < 10; x++) f[y * 10 + x] = 235;
     assert.ok(regionLum(clip, 0, { x: 0, y: 0, w: 1080, h: 1920 }) > 0.9);
@@ -63,6 +63,15 @@ describe("contrast measure", () => {
     const m = new TimeMap([{ src_start: 0, src_end: 1, out_start: 0, out_end: 1 }]);
     assert.ok(worstContrast({ start: 0, end: 0.2 }, right, still, half, m, "#FFFBF4").ratio > 15);
     assert.ok(worstContrast({ start: 0, end: 0.2 }, right, zoom, half, m, "#FFFBF4").ratio < 1.1);
+  });
+
+  it("catches a bright shot that cuts in for a moment while a caption is on screen", () => {
+    // Dark, then 0.6 s of white (1.2-1.8 s), then dark again; the caption is on screen 0-2 s.
+    const clip = flat([16, 16, 16, 16, 16, 16, 235, 235, 235, 16, 16, 16]);
+    const reel = { width: 1080, height: 1920, origin: { x: 540, y: 960 }, camera: [] };
+    const m = new TimeMap([{ src_start: 0, src_end: 2.4, out_start: 0, out_end: 2.4 }]);
+    const r = worstContrast({ start: 0, end: 2 }, { x: 300, y: 1300, w: 480, h: 90 }, reel, clip, m, "#FFFBF4");
+    assert.ok(r.ratio < 1.1, `bright moment missed: ${r.ratio} at ${r.at}`);
   });
 
   it("decodes a real clip to small grey frames", async () => {

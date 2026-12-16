@@ -86,8 +86,12 @@ export function checkElement(el, box, reel) {
  */
 export function worstContrast(el, box, reel, clip, map, textHex) {
   if (!clip || !box) return null;
+  // Every frame of the analysis copy while it is on screen (5 a second), ends included: a shot
+  // can turn bright in the last few frames of a caption, and three samples missed that.
   const span = el.end - el.start;
-  const times = [el.start + Math.min(0.15, span / 4), el.start + span / 2, el.end - Math.min(0.1, span / 4)];
+  const edge = Math.min(0.05, span / 4);
+  const n = Math.max(3, Math.ceil((span - 2 * edge) / 0.2) + 1);
+  const times = Array.from({ length: n }, (_, i) => el.start + edge + ((span - 2 * edge) * i) / (n - 1));
   const text = hexLum(textHex);
   let worst = null;
   for (const t of times) {
