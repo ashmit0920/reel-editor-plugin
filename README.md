@@ -72,7 +72,7 @@ node scripts/rs.mjs setup speech      # on-device speech model (~640 MB)
 node scripts/rs.mjs setup workspace
 node scripts/rs.mjs doctor --test-render
 npm test                              # unit tests, about a second
-bash tests/run.sh                     # unit + every clip in tests/clips end to end
+bash tests/run.sh                     # unit + every clip in every look (hours); LOOKS="mono" for one
 node scripts/rs.mjs auto "<clip>" --look sticker   # the whole studio, unattended (rules-based plan)
 node tests/e2e/run.mjs --look mono    # every test clip in one look
 ```

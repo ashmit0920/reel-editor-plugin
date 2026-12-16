@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Reel Studio tests: unit tests (fast, no engine needed beyond FFmpeg), then word timing, the
 # end-to-end run over tests/clips/ and the flow walk (need the engine; minutes per clip).
-#   tests/run.sh          unit + end-to-end
+#   tests/run.sh          unit + end-to-end, every clip in every look (several hours)
 #   tests/run.sh unit     unit only
+#   LOOKS="mono" tests/run.sh   end-to-end in the looks named only
 set -euo pipefail
 cd "$(dirname "$0")/.."
 node --test "tests/unit/*.test.mjs"
@@ -16,6 +17,8 @@ fi
 # Every clip, unattended, against the acceptance criteria; then the in-chat flow and every
 # change offered after the video exists, on the short clip.
 status=0
-node tests/e2e/run.mjs || status=1
+for look in ${LOOKS:-linen sticker mono marquee}; do
+  node tests/e2e/run.mjs --look "$look" || status=1
+done
 node tests/e2e/flow.mjs || status=1
 exit $status

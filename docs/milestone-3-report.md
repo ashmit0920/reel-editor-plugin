@@ -6,7 +6,7 @@ each judged premium by 3 outside creators.
 **Result: built and tested; the outside judging is ready for you to send.** Four looks (Linen,
 Sticker, Mono, Marquee), nine quick changes on the result screen, **Save as my look**, and a look
 builder that makes an original look from the person's own reels or from a reel they like.
-@@E2E_SUMMARY@@ The in-chat flow, now with the look picked first, the new quick changes, saving a
+**All 12 test clips pass all eight checks in every look (48 of 48 reels).** The in-chat flow, now with the look picked first, the new quick changes, saving a
 look and building one, passes a scripted walk through the same commands the skills call
 (51 checks). The judging page holds the same three clips made in each look, side by side, with a
 three-button form per look: **[Reel look test](https://claude.ai/artifact/RLm1td7VvpMTpadp9EPfMC)**. The exit needs three outside creators, and
@@ -104,7 +104,52 @@ their pace as medium and their colours correctly, and two looks built from it ("
 
 ## 5. Results on the 12 clips
 
-@@E2E_TABLE@@
+Final code, every clip unattended from the Inbox to Exports, once per look
+(`node tests/e2e/run.mjs --look <id>`; a rules-based plan, no Claude judgement). The eight checks
+are those of Milestone 2: made, text clear of faces and app buttons, 1080x1920, right length,
+loudness, subtitles, caption word limit, original untouched. Machine: 4-core cloud Linux, no GPU.
+
+| | Linen | Sticker | Mono | Marquee |
+|---|---|---|---|---|
+| Clips passing all 8 checks | **12 of 12** | **12 of 12** | **12 of 12** | **12 of 12** |
+| Cut used | Natural | Natural | Tight | Tight |
+| Time to make, all 12 | 96:24 (4.0×) | 85:12 (3.5×) | 82:03 (3.4×) | 105:37 (4.3×) |
+| Loudness (LUFS) | -14.7 to -14.1 | -14.6 to -14.2 | -14.6 to -14.1 | -14.7 to -13.8 |
+| Highest true peak (dBTP) | -1.34 | -1.41 | -1.34 | -1.21 |
+| Captions | 1207 | 1252 | 1251 | 2223 |
+| Stepped aside in close-ups | 78 (6%) | 98 (8%) | 101 (8%) | 166 (7%) |
+| On a pill, bar or backing | 57% | 100% | 100% | 65% |
+| Most check rounds | 3 | 2 | 2 | 3 |
+
+| Clip | Clip → reel (Linen / Mono) | Linen | Sticker | Mono | Marquee |
+|---|---|---|---|---|---|
+| `dim-room.mp4` | 1:40 → 1:31 / 1:29 | **pass** 6:19 | **pass** 6:01 | **pass** 5:45 | **pass** 6:28 |
+| `fast-talker.mp4` | 1:11 → 1:07 / 1:06 | **pass** 5:21 | **pass** 4:24 | **pass** 4:26 | **pass** 5:58 |
+| `framed-low.mp4` | 1:24 → 1:10 / 1:07 | **pass** 3:58 | **pass** 3:45 | **pass** 3:40 | **pass** 4:54 |
+| `nasa-asknasa-astronaut.mp4` | 3:53 → 3:33 / 3:29 | **pass** 15:01 | **pass** 13:04 | **pass** 12:44 | **pass** 15:43 |
+| `nasa-asknasa-sun.mp4` | 5:35 → 5:27 / 5:23 | **pass** 22:39 | **pass** 20:21 | **pass** 19:04 | **pass** 25:07 |
+| `nasa-christmas-crew.mp4` | 2:33 → 2:16 / 2:14 | **pass** 10:23 | **pass** 9:11 | **pass** 8:45 | **pass** 11:05 |
+| `nasa-iss-floating-qa.mp4` | 3:00 → 2:27 / 2:22 | **pass** 11:36 | **pass** 10:07 | **pass** 9:50 | **pass** 14:39 |
+| `nasa-megan-back-to-school.mp4` | 1:24 → 1:10 / 1:07 | **pass** 5:59 | **pass** 5:02 | **pass** 4:46 | **pass** 6:03 |
+| `phone-portrait-rotated.mov` | 0:47 → 0:43 / 0:41 | **pass** 2:59 | **pass** 2:51 | **pass** 2:47 | **pass** 3:08 |
+| `phone-vfr.mp4` | 1:15 → 1:12 / 1:11 | **pass** 5:28 | **pass** 4:46 | **pass** 4:56 | **pass** 5:35 |
+| `short-clip.mp4` | 0:18 → 0:18 / 0:17 | **pass** 1:44 | **pass** 1:24 | **pass** 1:18 | **pass** 1:47 |
+| `wikipedians-speak-gautam-john.webm` | 1:24 → 1:11 / 1:08 | **pass** 4:56 | **pass** 4:16 | **pass** 4:02 | **pass** 5:10 |
+
+- **All 48 reels pass.** Loudness lands at −14 ± 0.7 LUFS in every one, true peak −1.2 dBTP or
+  lower.
+- **Captions step aside** only in clips that cut to extreme close-ups (Sun, astronaut, dim-room),
+  as in Milestone 2. Marquee's one- and two-word captions are more numerous, so more of them fall
+  in those close-ups.
+- **Linen is backed more often than in Milestone 2** (57% of captions, was about 36%): the
+  stricter readability check (below) now backs every caption on the astronaut and ISS clips, whose
+  bright sets have white patches behind the text for a frame or two. Linen's time rose from 3.4×
+  to 4.0× the clip's length: the layout check took 17 minutes across the 12 clips against 9 for
+  Sticker, because bare text gets a second round once backings are added, and sampling every
+  frame costs more.
+- **Marquee takes longest** (4.3×): a zoom every 2.8 s gives the engine more distinct frames to
+  draw. See §10 on its dark box.
+- Times are per look on one machine; in the studio a person makes one look per reel.
 
 ### What the runs and the judging videos found
 
@@ -172,7 +217,7 @@ Tests: `npm test` (**109 unit tests**, about 6 s) and `bash tests/run.sh` (adds 
 | IP: no copied preset names, designs, copy or assets; the builder copies no logos, watermarks or exact templates | ✅ | Original names and designs (`looks.test.mjs`); builder refuses branding (`own-looks.test.mjs`); the skill's rules (`copy.test.mjs`) |
 | Every decision point offers buttons; no jargon | ✅ | `copy.test.mjs`, now also over the look builder |
 | Original byte-identical | ✅ | Every run and the flow walk |
-| Every reel passes safe-zone and face checks | @@E2E_CRIT@@ | §5 |
+| Every reel passes safe-zone and face checks | ✅ | 48 of 48 reels (§5) |
 | Licences on file for fonts, sounds, music | ✅ | `LICENSES.md` lists all 8 font families and every sound; `licenses.test.mjs` checks every font in the catalogue |
 
 ## 9. Decisions
@@ -204,6 +249,8 @@ New decisions for review:
 | Limit or risk | Impact | Proposal |
 |---|---|---|
 | Music unheard by me (§9) | A bed could sound thin or cheap | Your ears, and the creators'; licensed music if needed |
+| Marquee's dark box behind words | The readability check does not count Marquee's thick outline, so on bright or busy sets every caption gets a dark box (6 of 12 clips) | The outline may be enough on its own (as with meme-style text). Ask the judges; if they find the box heavy, I'll count the outline as backing and re-run Marquee |
+| Marquee takes longer to make | 4.3× the clip's length against 3.4–3.5× for the others: a zoom every 2.8 s means more distinct frames to draw | Acceptable; noted for the M1 timing |
 | Built looks are limited to four caption drawings | A reference with a very different style comes out as the nearest of the four | More drawings later (e.g. a karaoke fill, a boxed word) as new presets, each original |
 | The study's mood and pace are rough | It measures shot changes, quiet and colour, not editing style | Claude's eye on the frame sheets does the real judging; the numbers are hints |
 | Text burned into footage | Unchanged from Milestone 2: name straps and source captions are not seen | M4: a small text finder that treats burned-in text like a face |
