@@ -2,7 +2,8 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, appendFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { homedir } from "node:os";
+import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -75,6 +76,22 @@ export function log(...parts) {
   if (logFile) appendFileSync(logFile, line);
   if (process.env.REEL_STUDIO_VERBOSE) process.stderr.write(line);
 }
+
+/** Where the installer puts Node and FFmpeg when the computer has none (no admin rights needed). */
+export function runtimeDir() {
+  return process.env.REEL_STUDIO_RUNTIME || join(homedir(), ".reel-studio", "runtime");
+}
+
+/** The environment's PATH with our own Node and FFmpeg first, so every tool we start finds them. */
+export function runtimePath(path = process.env.PATH || process.env.Path || "") {
+  const r = runtimeDir();
+  const dirs = [join(r, "ffmpeg"), join(r, "node", process.platform === "win32" ? "" : "bin")].filter((d) => existsSync(d));
+  return [...dirs, path].filter(Boolean).join(delimiter);
+}
+
+// Every process we start, including those spawned directly (face finding, raw audio reads),
+// finds our own Node and FFmpeg first. On Windows process.env is case-insensitive.
+process.env.PATH = runtimePath();
 
 /**
  * Run a command. Resolves with { code, stdout, stderr }. Rejects only when `check` is true

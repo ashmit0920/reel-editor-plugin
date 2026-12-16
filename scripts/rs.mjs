@@ -5,6 +5,7 @@
 // { ok: false, error: "<one plain sentence>", try_again: true }. Details go to <project>/logs/.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { inboxClips, initWorkspace, Project, STAGES, workspaceRoot } from "./lib/project.mjs";
@@ -14,7 +15,7 @@ const COMMANDS = {
   "init-workspace": async () => ({ workspace: initWorkspace() }),
   inbox: async () => ({ workspace: workspaceRoot(), clips: inboxClips() }),
   doctor: async (o) => (await import("./stages/doctor.mjs")).doctor({ render: Boolean(o.values["test-render"]) }),
-  setup: async (o) => (await import("./stages/setup.mjs")).setup(need(o.positionals[0], "a setup step")),
+  setup: async (o) => (await import("./stages/setup.mjs")).setup(need(o.positionals[0], "a setup step"), { force: Boolean(o.values.force) }),
   ingest: async (o) => (await import("./stages/ingest.mjs")).ingest(need(o.positionals[0], "a clip to ingest"), { name: o.values.name }),
   normalise: async (o) => (await import("./stages/normalise.mjs")).normalise(projectDir(o)),
   transcribe: async (o) => (await import("./stages/transcribe.mjs")).transcribe(projectDir(o)),
@@ -104,7 +105,9 @@ async function main() {
     process.exitCode = 2;
     return;
   }
+  // Logs go with the reel when there is one, otherwise to ~/.reel-studio/logs (setup, checks).
   if (o.values.project && existsSync(join(o.values.project, "logs"))) setLogFile(join(o.values.project, "logs", `${command}.log`));
+  else setLogFile(join(process.env.REEL_STUDIO_HOME || join(homedir(), ".reel-studio"), "logs", `${command}.log`));
   const started = Date.now();
   try {
     const result = await COMMANDS[command](o);

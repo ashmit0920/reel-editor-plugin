@@ -1,0 +1,27 @@
+#!/bin/sh
+# Reel Studio launcher: runs scripts/rs.mjs with the right Node, so skills never depend on
+# what this computer has on its PATH. Order: $REEL_STUDIO_NODE, our own Node in
+# ~/.reel-studio/runtime (put there by bootstrap.sh), then a system Node 22.19 or newer.
+#   sh "${CLAUDE_PLUGIN_ROOT}/scripts/rs" <command> [args]
+HERE=$(cd "$(dirname "$0")" && pwd)
+RUNTIME="${REEL_STUDIO_RUNTIME:-$HOME/.reel-studio/runtime}"
+
+pick() {
+  if [ -n "${REEL_STUDIO_NODE:-}" ] && [ -x "$REEL_STUDIO_NODE" ]; then echo "$REEL_STUDIO_NODE"; return 0; fi
+  for n in "$RUNTIME/node/bin/node" "$RUNTIME/node/node.exe"; do
+    if [ -x "$n" ]; then echo "$n"; return 0; fi
+  done
+  if [ -z "${REEL_STUDIO_IGNORE_SYSTEM_NODE:-}" ]; then
+    n=$(command -v node 2>/dev/null) || return 1
+    # Old Nodes can't run the studio; check before handing over.
+    "$n" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=19)?0:1)' 2>/dev/null || return 1
+    echo "$n"; return 0
+  fi
+  return 1
+}
+
+if NODE=$(pick); then
+  exec "$NODE" "$HERE/rs.mjs" "$@"
+fi
+printf '{"ok":false,"error":"Reel Studio needs a helper program that isn'"'"'t installed yet, so let'"'"'s run the setup.","code":"no_node","try_again":false}\n'
+exit 3

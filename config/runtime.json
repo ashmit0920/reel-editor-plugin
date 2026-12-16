@@ -1,0 +1,56 @@
+{
+  "$comment": "What the installer fetches when the computer lacks it, into ~/.reel-studio/runtime with no admin rights. Every file is checked against its SHA-256 before use; a mismatch stops the install. scripts/bootstrap.sh and scripts/bootstrap.ps1 carry the Node pins too (they run before Node exists); tests/unit/install.test.mjs keeps them in step with this file. To bump: download each file, check it against its publisher's checksum, paste both here.",
+  "node": {
+    "version": "24.24.0",
+    "source": "nodejs.org (official builds; checksums from SHASUMS256.txt)",
+    "license": "MIT",
+    "builds": {
+      "darwin-arm64": { "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz", "sha256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14", "dir": "node-v24.24.0-darwin-arm64" },
+      "darwin-x64": { "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz", "sha256": "584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272", "dir": "node-v24.24.0-darwin-x64" },
+      "linux-x64": { "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz", "sha256": "dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937", "dir": "node-v24.24.0-linux-x64" },
+      "linux-arm64": { "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.gz", "sha256": "b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8", "dir": "node-v24.24.0-linux-arm64" },
+      "win32-x64": { "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip", "sha256": "97cde0e6f2bfc44422cdb37ea507ca06f257b8bd70852ee532d44684e46561fc", "dir": "node-v24.24.0-win-x64" },
+      "win32-arm64": { "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-arm64.zip", "sha256": "e182bd1026a6811c5ef22d8380dcc0bbb78006f752ee911f830f9b418e0da22f", "dir": "node-v24.24.0-win-arm64" }
+    }
+  },
+  "ffmpeg": {
+    "version": "9.1",
+    "source": "macOS and Linux: ffmpeg.martin-riedl.de release builds (checksums published beside each file); Windows: gyan.dev essentials build, mirrored on GitHub (GyanD/codexffmpeg)",
+    "license": "GPL-3.0 builds; fetched from their publishers onto the person's computer, not redistributed by Reel Studio",
+    "builds": {
+      "darwin-arm64": {
+        "files": [
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip"], "sha256": "1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1", "take": { "ffmpeg": "ffmpeg" } },
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip"], "sha256": "6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd", "take": { "ffprobe": "ffprobe" } }
+        ]
+      },
+      "darwin-x64": {
+        "files": [
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip"], "sha256": "35b3d82cccc2c1d644d49d15f5e57eb913a08ef68f798042c90eecec62c51f1e", "take": { "ffmpeg": "ffmpeg" } },
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffprobe.zip"], "sha256": "41ca7b7cba7992e33f1da3f1bf54db8ec103a4d387b1bfac3162062e8b1074ad", "take": { "ffprobe": "ffprobe" } }
+        ]
+      },
+      "linux-x64": {
+        "files": [
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/linux/amd64/1795205506_9.1/ffmpeg.zip"], "sha256": "707d4fa675932cc310e39e1506ac9224049786119689e345fed1c453a8a0896e", "take": { "ffmpeg": "ffmpeg" } },
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/linux/amd64/1795205506_9.1/ffprobe.zip"], "sha256": "5e4c53c9c86d6371027efa83d62c2cea00e02ded0234d8cc952d06c9259e4b33", "take": { "ffprobe": "ffprobe" } }
+        ]
+      },
+      "linux-arm64": {
+        "files": [
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/linux/arm64/1795204341_9.1/ffmpeg.zip"], "sha256": "e42242dd20b01cf9fe6cff1902b6e5e72be07c2b551d95abc8f332cdb0ff7d86", "take": { "ffmpeg": "ffmpeg" } },
+          { "urls": ["https://ffmpeg.martin-riedl.de/download/linux/arm64/1795204341_9.1/ffprobe.zip"], "sha256": "a1561aa2136bce9f51dac9b13be4480466a3031f82907d551619dcdc3b867ccc", "take": { "ffprobe": "ffprobe" } }
+        ]
+      },
+      "win32-x64": {
+        "files": [
+          {
+            "urls": ["https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip", "https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.zip"],
+            "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+            "take": { "ffmpeg.exe": "ffmpeg-9.1-essentials_build/bin/ffmpeg.exe", "ffprobe.exe": "ffmpeg-9.1-essentials_build/bin/ffprobe.exe", "LICENSE.txt": "ffmpeg-9.1-essentials_build/LICENSE" }
+          }
+        ]
+      }
+    }
+  }
+}
