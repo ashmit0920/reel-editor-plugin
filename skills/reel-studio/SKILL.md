@@ -108,7 +108,9 @@ fails, offer **Try again** / **Stop for now**. Then `render`, then `deliver`, th
 
 ### 7. Result — the person approves
 Say it's ready, its length, and that the video, subtitles, cover and post text are in Reel Studio
-› Exports. Give the suggested post text from the plan. Ask:
+› Exports. If `qa` reported `stepped_aside.close_ups` above 0, add one sentence: "In the
+close-ups the captions step aside so they don't cover your face; every word is still in the
+subtitles file." Give the suggested post text from the plan. Ask:
 **Done** / **Shorter** / **Bigger captions** / **More changes**.
 - More changes → **Different opening line** / **Swap look** / **Less sound** / **Fix a word**.
 - After any change, re-run only what it needs (see below), then come back to this question.

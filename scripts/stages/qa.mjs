@@ -6,7 +6,7 @@ import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { hf } from "../lib/hf.mjs";
 import { contrastRatio, hexLum, loadFrames, regionLum } from "../lib/contrast.mjs";
-import { faceZones, inside, overlapArea, scaleAt, worstFaceOverlap } from "../lib/layout.mjs";
+import { faceZones, inside, medianFace, overlapArea, scaleAt, worstFaceOverlap } from "../lib/layout.mjs";
 import { Project } from "../lib/project.mjs";
 import { TimeMap } from "../lib/timemap.mjs";
 import { ensureDir, loadConfig, log, readJson, round, writeJson } from "../lib/util.mjs";
@@ -65,7 +65,8 @@ export function checkElement(el, box, reel) {
   const problems = [];
   if (!box) return [{ kind: "missing", detail: "not visible when measured" }];
   if (!inside(box, reel.safe, 2)) problems.push({ kind: "safe_zone", detail: `box ${JSON.stringify(box)} leaves the safe area` });
-  const fallback = reel.faces.length ? reel.faces[Math.floor(reel.faces.length / 2)] : null;
+  // With no face found near the moment, assume the typical face, as the composer did.
+  const fallback = reel.typical_face ?? medianFace(reel.faces);
   const zones = faceZones(reel.faces, reel.camera, reel.origin, reel.face_margin, el.start, el.end, { canvas: { width: reel.width, height: reel.height }, fallback });
   const worst = worstFaceOverlap(zones, box);
   if (worst.area > 0) problems.push({ kind: "face", detail: `covers ${Math.round(worst.area)} px² of the face area at ${round(worst.at, 2)}s`, area: round(worst.area, 1), at: round(worst.at, 2) });
@@ -263,5 +264,10 @@ export async function qa(projectDir, { fix = true } = {}) {
   };
   writeJson(project.file("qa", "report.json"), report);
   if (report.passed) project.markStage("qa", { rounds: history.length });
-  return { passed: report.passed, checked: report.checked, rounds: report.rounds, failing: failing.map((f) => ({ id: f.id, problems: f.problems })) };
+  // Captions left off so they don't cover the face, for Claude to mention in one sentence.
+  const steppedAside = {
+    close_ups: reel.captions.filter((c) => c.hidden && c.yields_to === "close-up").length,
+    opening_line: reel.captions.filter((c) => c.yields_to && c.yields_to !== "close-up").length,
+  };
+  return { passed: report.passed, checked: report.checked, rounds: report.rounds, stepped_aside: steppedAside, failing: failing.map((f) => ({ id: f.id, problems: f.problems })) };
 }

@@ -125,6 +125,15 @@ describe("fixes", () => {
     assert.ok(spot.box.y >= safe.y1 - 110);
   });
 
+  it("assumes the composer's typical face where no face was found", () => {
+    // Faces only at the ends; the typical face is low in the frame. A caption at 30 s, far from
+    // any face sample, must be checked against the typical face, as the composer placed it.
+    const reel = { ...reelWith([face(0, 300), face(60, 300)]), typical_face: { x: 260, y: 1100, w: 560, h: 560 } };
+    const el = { start: 30, end: 31 };
+    assert.equal(checkElement(el, { x: 200, y: 1200, w: 600, h: 80 }, reel)[0]?.kind, "face");
+    assert.deepEqual(checkElement(el, { x: 200, y: 400, w: 600, h: 80 }, reel), []);
+  });
+
   it("slides text sideways only when no centred spot is clear", () => {
     // Two people: one face on the right half of every row of the safe area, so every centred
     // spot touches it, but the left side is free.

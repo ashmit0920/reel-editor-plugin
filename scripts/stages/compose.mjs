@@ -254,7 +254,9 @@ export async function compose(projectDir) {
   const pieces = cameraPieces(edl, look, punches);
   const zonesFor = (a, b) => faceZones(faces, pieces, origin, margin, a, b, { canvas: { width: W, height: H }, fallback: typical });
   // A close-up: the face (before the margin) is most of the frame's width, leaving no room for text.
-  const closeUpIn = (a, b) => facesInWindow(faces, a, b).some((f) => f.w >= W * 0.7);
+  // A close-up: the face fills most of the width, or close to half the height (a face that
+  // runs off the edge of the frame is narrow but still tall).
+  const closeUpIn = (a, b) => facesInWindow(faces, a, b).some((f) => f.w >= W * 0.7 || f.h >= H * 0.4);
 
   // Titles first (they claim their slot), then captions fill around them.
   const occupied = [];
@@ -543,6 +545,8 @@ ${titleJs.map((l) => `    ${l}`).join("\n")}
     origin,
     camera: pieces,
     faces,
+    // Where to assume the face is when none was found near a moment; the checker uses the same.
+    typical_face: typical,
     titles,
     captions: captionRecords.map(({ id, start, end, size, lines, scale, zone, box, clear, backed, hidden, speech_start, yields_to, words: ws }) => ({ id, start, end, size, lines, scale, zone, box, clear, backed, ...(hidden ? { hidden } : {}), ...(speech_start !== undefined ? { speech_start } : {}), ...(yields_to ? { yields_to } : {}), text: ws.map((w) => w.text).join(" "), words: ws.map((w) => ({ id: w.id, text: w.text, start: w.start, end: w.end, em: w.em })) })),
     cues,

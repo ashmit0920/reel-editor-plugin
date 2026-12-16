@@ -68,7 +68,13 @@ async function yunet(det) {
           found[i] ??= { t: round(t0 + i * step), boxes: [] };
           for (let r = 0; r < res.rows; r++) {
             const v = res.data32F.slice(r * 15, r * 15 + 15);
-            const box = [v[0] / w, v[1] / h, v[2] / w, v[3] / h].map((x) => round(Math.min(1, Math.max(0, x))));
+            // A face running off the edge is clipped to the frame, not pushed inside it.
+            const x0 = Math.max(0, v[0] / w);
+            const y0 = Math.max(0, v[1] / h);
+            const x1 = Math.min(1, (v[0] + v[2]) / w);
+            const y1 = Math.min(1, (v[1] + v[3]) / h);
+            if (x1 <= x0 || y1 <= y0) continue;
+            const box = [x0, y0, x1 - x0, y1 - y0].map(round);
             found[i].boxes.push([...box, Math.round(v[14] * 100) / 100]);
           }
         } finally {

@@ -3,6 +3,7 @@
 import { existsSync, mkdtempSync, rmSync, statfsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { engineDetector, YUNET_MODEL } from "../lib/faces.mjs";
 import { engineDir, hf, resolveHyperframes } from "../lib/hf.mjs";
 import { probe } from "../lib/media.mjs";
 import { WORKSPACE_FOLDERS, workspaceRoot } from "../lib/project.mjs";
@@ -96,6 +97,16 @@ export async function doctor({ render = false } = {}) {
     const models = await hf(["models", "list", "--json"], { json: true, check: false });
     const speech = (models.data?.models || []).find((m) => m.engine === cfg.transcribe.engine);
     add("speech_model", Boolean(speech?.installed), "The speech-to-text model is downloaded", "Download it now (about 640 MB), or let the first reel do it.", speech?.path || "unknown", { optional: true });
+
+    // Faces are found with the bundled model on the engine's own OpenCV; without it, the
+    // engine's older finder is used, which is less sure on busy backgrounds.
+    let finder = null;
+    try {
+      finder = existsSync(YUNET_MODEL) ? await engineDetector() : null;
+    } catch {
+      finder = null;
+    }
+    add("face_finder", Boolean(finder?.loadOpenCv), "The face finder is ready", "Run the installer again; until then a simpler face finder is used.", finder?.loadOpenCv ? "YuNet" : "fallback", { optional: true });
 
     const tel = await hf(["telemetry", "status", "--json"], { json: true, check: false });
     const enabled = tel.data?.enabled ?? tel.data?.telemetry?.enabled;
