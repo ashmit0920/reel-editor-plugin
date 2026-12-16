@@ -93,6 +93,13 @@ describe("looks", () => {
       const cool = applyTweak(structuredClone(before), "cooler-colours");
       assert.notDeepEqual(warm.palette, before.palette, `${id} warmer changes something`);
       assert.notDeepEqual(cool.palette, before.palette, `${id} cooler changes something`);
+      // The highlight is what the eye sees first: the change must show there, not only in a tint.
+      const step = (a, b) => {
+        const [x, y] = [parseColour(a), parseColour(b)];
+        return Math.max(Math.abs(x.r - y.r), Math.abs(x.g - y.g), Math.abs(x.b - y.b));
+      };
+      assert.ok(step(warm.palette.highlight, before.palette.highlight) >= 12, `${id} warmer highlight shows (${before.palette.highlight} -> ${warm.palette.highlight})`);
+      assert.ok(step(cool.palette.highlight, before.palette.highlight) >= 12, `${id} cooler highlight shows (${before.palette.highlight} -> ${cool.palette.highlight})`);
       for (const l of [warm, cool]) {
         assert.ok(highlightReads(l, l.palette.highlight), `${id} highlight still reads`);
         if (l.captions.surface) {

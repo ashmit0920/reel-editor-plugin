@@ -194,21 +194,30 @@ export function shiftColour(c, dir) {
   const chroma = (Math.max(p.r, p.g, p.b) - Math.min(p.r, p.g, p.b)) / 255;
   if (chroma < 0.25) {
     const light = luminance(c) > 0.4;
-    const tint = dir > 0 ? (light ? "#FFE6C4" : "#3A2412") : light ? "#DCE8FF" : "#121C33";
-    return mix(c, tint, chroma < 0.08 ? 0.18 : 0.3);
+    const tint = dir > 0 ? (light ? "#FFC890" : "#4A2810") : light ? "#C8DCFF" : "#10203F";
+    return mix(c, tint, chroma < 0.08 ? 0.18 : 0.35);
   }
   return adjust(c, ({ h, s, l }) => {
     const d = ((30 - h + 540) % 360) - 180; // signed distance to orange
     const step = dir > 0 ? Math.sign(d) * Math.min(Math.abs(d), 22) : -Math.sign(d || 1) * 22;
-    return { h: (h + step + 360) % 360, s, l };
+    // Already close to orange: warmer also means richer, so the change still shows.
+    const richer = dir > 0 && Math.abs(d) < 22 ? 0.15 * (1 - Math.abs(d) / 22) : 0;
+    return { h: (h + step + 360) % 360, s: Math.min(1, s + richer), l };
   });
 }
 
 function shiftPalette(l, dir) {
   const before = { ...l.palette };
   for (const k of ["accent", "highlight", "text", "ink", "caption_bar", "backing", "background", "card"]) if (l.palette[k]) l.palette[k] = shiftColour(l.palette[k], dir);
-  // A colour that would stop reading goes back to what it was.
-  if (!highlightReads(l, l.palette.highlight)) l.palette.highlight = before.highlight;
+  // A highlight that would stop reading is first deepened or lightened a little, the way it was
+  // used; only if that fails does it go back to what it was.
+  if (!highlightReads(l, l.palette.highlight)) {
+    const shifted = l.palette.highlight;
+    const towardLight = luminance(before.highlight) > 0.5;
+    const tries = [1, 2, 3, 4].map((k) => adjust(shifted, ({ h, s, l: li }) => ({ h, s, l: Math.max(0, Math.min(1, li + (towardLight ? 0.04 : -0.05) * k)) })));
+    l.palette.highlight = tries.find((c) => highlightReads(l, c)) || before.highlight;
+    if (before.accent === before.highlight) l.palette.accent = l.palette.highlight;
+  }
   if (!surfaceReads(l)) Object.assign(l.palette, { text: before.text, ink: before.ink, caption_bar: before.caption_bar, backing: before.backing });
 }
 
