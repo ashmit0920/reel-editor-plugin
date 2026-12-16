@@ -1,0 +1,113 @@
+/* Sticker: playful and warm. Variables (--rs-*) are filled in from look.json by the composer.
+   Everything sits on its own cream or yellow sticker, so it reads on any picture. */
+
+.rs-cap-line {
+  font-family: var(--rs-body), sans-serif;
+  font-weight: 600;
+  font-size: var(--rs-cap-size);
+  line-height: 1.12;
+  letter-spacing: var(--rs-tracking);
+  color: var(--rs-ink);
+  background: var(--rs-bar);
+  border-radius: 34px;
+  padding: 8px 30px 14px;
+  box-shadow: 0 5px 0 rgba(43, 29, 20, 0.16), 0 14px 34px rgba(30, 20, 10, 0.22);
+}
+
+/* Every other caption leans the other way, like stickers placed by hand. */
+.rs-cap:nth-child(odd) .rs-cap-line { rotate: -1.6deg; }
+.rs-cap:nth-child(even) .rs-cap-line { rotate: 1.2deg; }
+
+.rs-w {
+  display: inline-block;
+  margin: 0 0.1em;
+}
+
+.rs-em {
+  color: var(--rs-highlight);
+  font-weight: 700;
+}
+
+/* Opening line: a butter-yellow sticker with a die-cut cream edge and a little coral star. */
+.rs-hook-card {
+  position: relative;
+  background: #FFC94A;
+  border: 7px solid #FFF8EC;
+  border-radius: 30px;
+  padding: 24px 40px 30px;
+  max-width: 860px;
+  rotate: -2.4deg;
+  box-shadow: 0 8px 0 rgba(43, 29, 20, 0.18), 0 22px 50px rgba(30, 20, 10, 0.28);
+}
+
+.rs-hook-card::after {
+  content: "";
+  position: absolute;
+  top: -26px;
+  right: -20px;
+  width: 64px;
+  height: 64px;
+  rotate: 14deg;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3l7.6 17.4L58 22.6 44 35.4l4.2 19L32 44.6 15.8 54.4l4.2-19L6 22.6l18.4-2.2z' fill='%23E8502F' stroke='%23FFF8EC' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.rs-hook-text {
+  font-family: var(--rs-display), sans-serif;
+  font-weight: 700;
+  font-size: var(--rs-title-size);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: var(--rs-ink);
+  text-align: center;
+}
+
+/* Section title: a handwritten note above a cream sticker. */
+.rs-section-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: #FFF8EC;
+  border-radius: 26px;
+  padding: 10px 34px 18px;
+  rotate: 1.6deg;
+  box-shadow: 0 5px 0 rgba(43, 29, 20, 0.16), 0 14px 34px rgba(30, 20, 10, 0.22);
+}
+
+.rs-section-label {
+  font-family: var(--rs-label), cursive;
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1;
+  color: var(--rs-accent);
+}
+
+.rs-section-text {
+  font-family: var(--rs-display), sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--rs-title-size) * 0.86);
+  line-height: 1.04;
+  color: var(--rs-ink);
+  text-align: center;
+}
+
+/* End card: a coral pill with a handwritten line. */
+.rs-end-pill {
+  background: var(--rs-accent);
+  border: 6px solid #FFF8EC;
+  border-radius: 999px;
+  padding: 8px 40px 14px;
+  font-family: var(--rs-label), cursive;
+  font-weight: 700;
+  font-size: 60px;
+  line-height: 1.1;
+  color: #FFF8EC;
+  rotate: -1.5deg;
+  box-shadow: 0 6px 0 rgba(43, 29, 20, 0.18), 0 16px 40px rgba(30, 20, 10, 0.26);
+}
+
+/* Captions and titles already carry their own sticker; a backing changes nothing. */
+.rs-backed .rs-cap-line,
+.rs-backed .rs-section-inner {
+  text-shadow: none;
+}

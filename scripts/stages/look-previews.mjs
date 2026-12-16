@@ -9,7 +9,7 @@ import { listLooks, loadLook } from "../lib/look.mjs";
 import { ffmpeg } from "../lib/media.mjs";
 import { Project } from "../lib/project.mjs";
 import { ensureDir, loadConfig, readJson, round, UserError, writeText } from "../lib/util.mjs";
-import { cssVars, fontFaces, localGsap, place } from "./compose.mjs";
+import { copyFonts, cssVars, fontFaces, localGsap, place } from "./compose.mjs";
 
 const W = 1080;
 const H = 1920;
@@ -26,7 +26,7 @@ export function previewMoment(faces, duration) {
 }
 
 /** Their words for the preview: the opening line (from the plan, else their first sentence) and one caption. */
-export function previewWords(words, plan, maxHook = 8) {
+export function previewWords(words, plan, maxHook = 8, capWords = 3) {
   const sentence = [];
   for (const w of words) {
     sentence.push(w.text);
@@ -34,7 +34,7 @@ export function previewWords(words, plan, maxHook = 8) {
   }
   const hook = plan?.hook?.text || sentence.join(" ").replace(/[,;:]$/, "");
   const start = Math.min(words.length - 1, Math.max(0, Math.floor(words.length / 3)));
-  const cap = words.slice(start, start + 3);
+  const cap = words.slice(start, start + Math.max(1, Math.min(3, capWords)));
   const em = cap.reduce((a, b) => (b.text.replace(/\W/g, "").length > a.text.replace(/\W/g, "").length ? b : a), cap[0]);
   return { hook, caption: cap.map((w) => ({ text: w.text, em: w === em })) };
 }
@@ -68,8 +68,9 @@ export async function lookPreviews(projectDir) {
     const { look, css, dir: lookDir } = loadLook(entry.id);
     const base = `assets/look-${i}`;
     if (existsSync(join(lookDir, "assets"))) cpSync(join(lookDir, "assets"), join(comp, base), { recursive: true, filter: (f) => !/\.(txt|md)$/i.test(f) });
-    faceCss.push(fontFaces(look, base));
-    const sample = previewWords(words, plan, look.titles.hook.max_words);
+    copyFonts(look, lookDir, join(comp, "assets", "fonts"));
+    faceCss.push(fontFaces(look, "assets/fonts", lookDir));
+    const sample = previewWords(words, plan, look.titles.hook.max_words, look.captions.words_per_group.max);
     const occupied = [];
     const capSize = look.type.caption_size;
     const capText = sample.caption.map((w) => displayText(w.text, look)).join(" ");

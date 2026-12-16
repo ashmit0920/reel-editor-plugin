@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { listLooks, loadLook } from "../../scripts/lib/look.mjs";
+import { fontCatalog, listLooks, loadLook, lookFonts } from "../../scripts/lib/look.mjs";
 import { MUSIC, SFX } from "../../scripts/lib/sound.mjs";
 import { loadConfig, pluginPath } from "../../scripts/lib/util.mjs";
 
@@ -12,15 +12,23 @@ const row = (name) => new RegExp(`^\\|\\s*${name.replace(/[-]/g, "\\-")}\\s*\\|`
 describe("licences", () => {
   it("lists every font every look uses, with its licence", () => {
     for (const { id } of listLooks().looks) {
-      const { look } = loadLook(id);
-      for (const fam of [look.type.display.family, look.type.body.family]) {
+      const { look, dir } = loadLook(id);
+      for (const f of lookFonts(look, dir).fonts) {
+        const fam = f.family;
         assert.match(licences, row(fam), `${id} uses ${fam}, not in LICENSES.md`);
         const line = licences.split("\n").find((l) => row(fam).test(l));
         assert.match(line, /Open Font Licen[cs]e|OFL|Apache|MIT/, `${fam} has no open licence listed`);
-        const bundled = (look.fonts || []).find((f) => f.family === fam);
-        assert.ok(bundled, `${id} does not bundle ${fam}`);
-        for (const file of Object.values(bundled.files)) assert.ok(line.includes(file.split("/").pop().replace(/latin(-ext)?/, "latin{,-ext}")), `${file} not listed for ${fam}`);
+        for (const file of Object.values(f.files)) assert.ok(line.includes(file.split("/").pop().replace(/latin(-ext)?/, "latin{,-ext}")), `${file} not listed for ${fam}`);
       }
+    }
+  });
+
+  it("lists every font in the catalogue", () => {
+    for (const fam of fontCatalog().families) {
+      const line = licences.split("\n").find((l) => row(fam.family).test(l));
+      assert.ok(line, `${fam.family} not in LICENSES.md`);
+      for (const face of fam.faces) assert.ok(line.includes(face.files.latin.split("/").pop().replace("latin", "latin{,-ext}")), `${fam.family} ${face.weight} not listed`);
+      assert.ok(line.includes(fam.source.split(" ")[0]), `${fam.family} source not listed`);
     }
   });
 

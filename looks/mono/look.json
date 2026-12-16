@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "meta": {
+    "id": "mono",
+    "name": "Mono",
+    "mood": "Minimal and confident",
+    "best_for": [
+      "founders",
+      "tech",
+      "business",
+      "productivity",
+      "explainers"
+    ],
+    "description": "White words typed onto a black bar, one lime word that matters, a sharp black card for the opening line, monospace labels and hard punch-ins.",
+    "preview_frame": "middle",
+    "order": 3
+  },
+  "type": {
+    "display": {
+      "family": "Space Grotesk",
+      "weight": 700,
+      "style": "normal"
+    },
+    "body": {
+      "family": "Space Grotesk",
+      "weight": 500,
+      "style": "normal"
+    },
+    "caption_size": 58,
+    "caption_min_size": 50,
+    "title_size": 68,
+    "case": "none",
+    "tracking": "-0.01em",
+    "char_width": {
+      "body": 0.54,
+      "display": 0.55
+    },
+    "label": {
+      "family": "IBM Plex Mono",
+      "weight": 500,
+      "style": "normal"
+    }
+  },
+  "fonts": [
+    {
+      "family": "Space Grotesk",
+      "weight": 500,
+      "style": "normal"
+    },
+    {
+      "family": "Space Grotesk",
+      "weight": 700,
+      "style": "normal"
+    },
+    {
+      "family": "IBM Plex Mono",
+      "weight": 500,
+      "style": "normal"
+    }
+  ],
+  "palette": {
+    "background": "#0E0E0E",
+    "text": "#F5F5F2",
+    "ink": "#0E0E0E",
+    "accent": "#C8FF4D",
+    "highlight": "#C8FF4D",
+    "caption_bar": "rgba(12, 12, 12, 0.92)",
+    "backing": "rgba(12, 12, 12, 0.92)",
+    "shadow": "rgba(0, 0, 0, 0.35)"
+  },
+  "captions": {
+    "words_per_group": {
+      "min": 2,
+      "max": 4
+    },
+    "max_chars": 22,
+    "max_lines": 2,
+    "zones": [
+      "lower",
+      "lower-high",
+      "upper"
+    ],
+    "entrance": "typewriter",
+    "exit": "fade",
+    "emphasis": "colour",
+    "emphasis_rule": "plan-then-sparse",
+    "strip_punctuation": true,
+    "lead_in": 0.04,
+    "hold": 0.2,
+    "emphasis_motion": null,
+    "surface": {
+      "pad_w": 40,
+      "pad_h": 20
+    }
+  },
+  "titles": {
+    "hook": {
+      "style": "bar-card",
+      "zones": [
+        "upper",
+        "lower-high",
+        "lower",
+        "middle"
+      ],
+      "max_words": 8,
+      "duration": 2.6,
+      "start": 0.15
+    },
+    "section": {
+      "style": "label-bar",
+      "zones": [
+        "upper",
+        "lower-high",
+        "lower"
+      ],
+      "max_words": 5,
+      "duration": 1.8,
+      "surface": true
+    },
+    "end": {
+      "style": "bar",
+      "zones": [
+        "lower-high",
+        "lower",
+        "middle",
+        "upper"
+      ],
+      "default_text": "save this for later",
+      "duration": 2.2
+    }
+  },
+  "pacing": {
+    "default_cut_mode": "tight",
+    "silence_threshold_ms": 250,
+    "filler_policy": "all",
+    "target_cut_rate_per_min": 22,
+    "zoom_frequency": "medium",
+    "beat_zoom_every_s": 6
+  },
+  "motion": {
+    "ease_in": "power3.out",
+    "ease_out": "power2.in",
+    "push_in": 0.0,
+    "cut_zoom": 1.1,
+    "punch_scale": 1.12,
+    "punch_in_s": 0.06,
+    "punch_out_s": 0.08,
+    "transition": "none",
+    "title_in_s": 0.4,
+    "title_out_s": 0.25,
+    "word_in_s": 0.05,
+    "punch_ease": "expo.out",
+    "punch_back_ease": "expo.in",
+    "title_entrance": "wipe"
+  },
+  "sound": {
+    "sfx": {
+      "hook": "whoosh",
+      "title": "tick",
+      "emphasis": null,
+      "cut": "tick",
+      "end": "tick"
+    },
+    "sfx_volume": 0.25,
+    "music": "pulse-minimal",
+    "music_volume": 0.22,
+    "music_fade_s": 1.0
+  },
+  "safe_zone": null
+}

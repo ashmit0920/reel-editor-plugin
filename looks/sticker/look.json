@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "meta": {
+    "id": "sticker",
+    "name": "Sticker",
+    "mood": "Playful and warm",
+    "best_for": [
+      "lifestyle",
+      "vlogs",
+      "food",
+      "travel",
+      "everyday tips"
+    ],
+    "description": "Captions on soft cream pills that pop in, one key word in coral, a butter-yellow sticker for the opening line and handwritten notes for titles.",
+    "preview_frame": "middle",
+    "order": 2
+  },
+  "type": {
+    "display": {
+      "family": "Fredoka",
+      "weight": 700,
+      "style": "normal"
+    },
+    "body": {
+      "family": "Fredoka",
+      "weight": 600,
+      "style": "normal"
+    },
+    "caption_size": 64,
+    "caption_min_size": 48,
+    "title_size": 74,
+    "case": "none",
+    "tracking": "0",
+    "char_width": {
+      "body": 0.51,
+      "display": 0.52
+    },
+    "label": {
+      "family": "Caveat",
+      "weight": 700,
+      "style": "normal"
+    }
+  },
+  "fonts": [
+    {
+      "family": "Fredoka",
+      "weight": 600,
+      "style": "normal"
+    },
+    {
+      "family": "Fredoka",
+      "weight": 700,
+      "style": "normal"
+    },
+    {
+      "family": "Caveat",
+      "weight": 700,
+      "style": "normal"
+    }
+  ],
+  "palette": {
+    "background": "#FFF8EC",
+    "text": "#2B1D14",
+    "ink": "#2B1D14",
+    "accent": "#E8502F",
+    "highlight": "#E8502F",
+    "caption_bar": "#FFF8EC",
+    "backing": "#FFF8EC",
+    "shadow": "rgba(43, 29, 20, 0.22)",
+    "sticker": "#FFC94A"
+  },
+  "captions": {
+    "words_per_group": {
+      "min": 2,
+      "max": 4
+    },
+    "max_chars": 22,
+    "max_lines": 2,
+    "zones": [
+      "lower",
+      "lower-high",
+      "upper"
+    ],
+    "entrance": "pop-group",
+    "exit": "fade",
+    "emphasis": "colour",
+    "emphasis_rule": "plan-then-sparse",
+    "strip_punctuation": true,
+    "lead_in": 0.06,
+    "hold": 0.22,
+    "emphasis_motion": "pop",
+    "surface": {
+      "pad_w": 60,
+      "pad_h": 26
+    }
+  },
+  "titles": {
+    "hook": {
+      "style": "sticker",
+      "zones": [
+        "upper",
+        "lower-high",
+        "lower",
+        "middle"
+      ],
+      "max_words": 7,
+      "duration": 2.4,
+      "start": 0.15
+    },
+    "section": {
+      "style": "sticker-note",
+      "zones": [
+        "upper",
+        "lower-high",
+        "lower"
+      ],
+      "max_words": 5,
+      "duration": 1.8,
+      "surface": true
+    },
+    "end": {
+      "style": "pill",
+      "zones": [
+        "lower-high",
+        "lower",
+        "middle",
+        "upper"
+      ],
+      "default_text": "save this one",
+      "duration": 2.2
+    }
+  },
+  "pacing": {
+    "default_cut_mode": "natural",
+    "silence_threshold_ms": 400,
+    "filler_policy": "clear",
+    "target_cut_rate_per_min": 16,
+    "zoom_frequency": "medium",
+    "beat_zoom_every_s": 7
+  },
+  "motion": {
+    "ease_in": "back.out(1.7)",
+    "ease_out": "power2.in",
+    "push_in": 0.02,
+    "cut_zoom": 1.05,
+    "punch_scale": 1.07,
+    "punch_in_s": 0.32,
+    "punch_out_s": 0.45,
+    "transition": "none",
+    "title_in_s": 0.45,
+    "title_out_s": 0.3,
+    "word_in_s": 0.28,
+    "punch_ease": "back.out(1.6)",
+    "title_entrance": "pop"
+  },
+  "sound": {
+    "sfx": {
+      "hook": "pop",
+      "title": "pop",
+      "emphasis": "click",
+      "cut": null,
+      "end": "pop"
+    },
+    "sfx_volume": 0.3,
+    "music": "pluck-bright",
+    "music_volume": 0.26,
+    "music_fade_s": 1.2
+  },
+  "safe_zone": null
+}

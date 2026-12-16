@@ -21,23 +21,75 @@ export function listLooks() {
       if (!existsSync(file)) continue;
       try {
         const look = readJson(file);
-        looks.push({ id, name: look.meta?.name ?? id, mood: look.meta?.mood ?? "", best_for: look.meta?.best_for ?? [], builtin, dir: join(dir, id) });
+        looks.push({ id, name: look.meta?.name ?? id, mood: look.meta?.mood ?? "", best_for: look.meta?.best_for ?? [], builtin, dir: join(dir, id), order: look.meta?.order ?? 99, ...(look.meta?.based_on ? { based_on: look.meta.based_on } : {}) });
       } catch {
         // A broken look file is skipped, never fatal.
       }
     }
   }
-  return { looks };
+  // Built-in looks in their set order, then the person's own, newest name order.
+  looks.sort((a, b) => Number(a.builtin === false) - Number(b.builtin === false) || a.order - b.order || a.name.localeCompare(b.name));
+  return { looks: looks.map(({ order, ...rest }) => rest) };
 }
 
 const REQUIRED = ["meta", "type", "palette", "captions", "titles", "pacing", "motion", "sound"];
 
+// ---- Fonts: one shared catalogue (fonts/), so a look names a family and weight and every look,
+// built-in or made by the person, uses the same bundled, licensed files. ---------------------
+let catalogCache = null;
+export function fontCatalog() {
+  catalogCache ??= readJson(pluginPath("fonts", "catalog.json"));
+  return catalogCache;
+}
+
+/** The catalogue face for a family, weight and style, or null. */
+export function catalogFace(family, weight = 400, style = "normal") {
+  const fam = fontCatalog().families.find((f) => f.family.toLowerCase() === String(family).toLowerCase());
+  const face = fam?.faces.find((x) => x.weight === Number(weight) && x.style === (style || "normal"));
+  return face ? { fam, face } : null;
+}
+
+/** The type roles a look sets text in: display, body and (optional) label. */
+export const TYPE_ROLES = ["display", "body", "label"];
+
+/** The CSS name a family is declared under in every reel, so the engine never looks for it online. */
+export const faceName = (family) => `RS ${family}`;
+
+/**
+ * Every font file a look needs, resolved to a path on disk: from the look's own assets when it
+ * lists `files`, otherwise from the catalogue. Fonts not listed in `fonts` but used by a type
+ * role are added from the catalogue.
+ */
+export function lookFonts(look, dir = null) {
+  const wanted = [...(look.fonts || [])];
+  for (const role of TYPE_ROLES) {
+    const r = look.type?.[role];
+    if (r?.family && !wanted.some((f) => f.family === r.family && Number(f.weight ?? 400) === Number(r.weight ?? 400) && (f.style || "normal") === (r.style || "normal"))) wanted.push({ family: r.family, weight: r.weight ?? 400, style: r.style || "normal" });
+  }
+  const out = [];
+  const missing = [];
+  for (const f of wanted) {
+    const weight = Number(f.weight ?? 400);
+    const style = f.style || "normal";
+    if (f.files && dir) {
+      out.push({ family: f.family, face: f.face || faceName(f.family), weight, style, files: Object.fromEntries(Object.entries(f.files).map(([k, v]) => [k, join(dir, "assets", v)])), license: f.license ? join(dir, "assets", f.license) : null });
+      continue;
+    }
+    const hit = catalogFace(f.family, weight, style);
+    if (!hit) {
+      missing.push(`${f.family} ${weight} ${style}`);
+      continue;
+    }
+    out.push({ family: hit.fam.family, face: faceName(hit.fam.family), weight, style, files: Object.fromEntries(Object.entries(hit.face.files).map(([k, v]) => [k, pluginPath("fonts", v)])), license: pluginPath("fonts", hit.fam.license), char_width: hit.face.char_width });
+  }
+  return { fonts: out, missing };
+}
+
 export function validateLook(look, dir = null) {
   const problems = [];
-  for (const f of look.fonts || []) {
-    if (!f.family || !f.face || !f.files || !Object.keys(f.files).length) problems.push(`font ${f.family || "?"} needs family, face and files`);
-    if (dir) for (const file of Object.values(f.files || {})) if (!existsSync(join(dir, "assets", file))) problems.push(`font file missing: ${file}`);
-  }
+  const { fonts, missing } = lookFonts(look, dir);
+  for (const m of missing) problems.push(`font not in the catalogue: ${m}`);
+  for (const f of fonts) for (const file of Object.values(f.files)) if (!existsSync(file)) problems.push(`font file missing: ${file}`);
   for (const k of REQUIRED) if (!look[k]) problems.push(`missing ${k}`);
   const wpg = look.captions?.words_per_group;
   if (wpg && (wpg.min < 1 || wpg.max < wpg.min || wpg.max > 8)) problems.push("captions.words_per_group out of range");

@@ -101,20 +101,90 @@ function padExpr(chords, step = 4, harmonic = 0.22) {
   return `0.07*(${layerA}+${layerB})`;
 }
 
+// ---- Rhythmic beds: layers of formulas (drums, plucks, bass), each with its own filter. ----------
+const bpmStep = (bpm) => 60 / bpm;
+/** `expr(tau)` restarted every `period` seconds, offset by `offset`. */
+const every = (period, offset, expr) => expr(`mod(t+${period * 4}-${offset},${period})`);
+/** A pick between values by step index: v[floor(mod(t,len*step)/step)]. */
+function sequence(values, step, fn) {
+  const len = values.length;
+  const idx = `floor(mod(t,${round(len * step, 4)})/${round(step, 4)})`;
+  let e = fn(values.at(-1));
+  for (let i = len - 2; i >= 0; i--) e = `if(lt(${idx},${i + 1}),${fn(values[i])},${e})`;
+  return e;
+}
+const kick = (tau, depth = 110, decay = 9) => `sin(2*PI*(48*${tau}+${depth}*(1-exp(-32*${tau}))/32))*exp(-${tau}*${decay})`;
+
+function beatLayers(name) {
+  if (name === "pulse-minimal") {
+    // 96 bpm: a soft kick on every beat, a quiet tick on the off-beats, a dark sustained chord.
+    const b = bpmStep(96);
+    const drone = [[110.0, 164.81, 196.0, 261.63], [98.0, 146.83, 174.61, 233.08]];
+    return [
+      { expr: every(b, 0, (tau) => `0.9*${kick(tau, 70, 11)}`), af: "lowpass=f=900" },
+      { expr: every(b, b / 2, (tau) => `0.15*${noise}*exp(-${tau}*90)`), af: "highpass=f=6000" },
+      { expr: `0.05*(${sequence(drone, b * 8, (ch) => ch.map((f) => `sin(2*PI*${f}*t)`).join("+"))})*(0.75+0.25*sin(2*PI*t/${round(b * 8, 4)}))`, af: "lowpass=f=1200" },
+    ];
+  }
+  if (name === "beat-drive") {
+    // 112 bpm: four-on-the-floor kick, claps on 2 and 4, off-beat hats, a pumping bass line.
+    const b = bpmStep(112);
+    const roots = [110.0, 87.31, 130.81, 98.0]; // A, F, C, G: a bar each
+    return [
+      { expr: every(b, 0, (tau) => `1.0*${kick(tau, 130, 8)}`), af: "lowpass=f=1500" },
+      { expr: every(b * 2, b, (tau) => `0.55*${noise}*(exp(-${tau}*30)+0.5*exp(-max(0,${tau}-0.012)*40)*gte(${tau},0.012))`), af: "bandpass=f=1500:width_type=q:w=0.8" },
+      { expr: every(b, b / 2, (tau) => `0.32*${noise}*exp(-${tau}*55)`), af: "highpass=f=7000" },
+      { expr: `0.42*${sequence(roots, b * 4, (f) => `sin(2*PI*${f}*t)+0.3*sin(4*PI*${f}*t)`)}*(1-0.8*exp(-mod(t,${round(b, 4)})*7))`, af: "lowpass=f=420" },
+    ];
+  }
+  if (name === "pluck-bright") {
+    // 104 bpm: plucked eighth-note arpeggios over C, G, Am, F, a soft kick on 1 and 3, a shaker.
+    const b = bpmStep(104);
+    const e = b / 2;
+    const arps = [
+      [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 392.0, 523.25],
+      [246.94, 293.66, 392.0, 493.88, 392.0, 293.66, 392.0, 493.88],
+      [220.0, 261.63, 329.63, 440.0, 329.63, 261.63, 329.63, 440.0],
+      [174.61, 220.0, 261.63, 349.23, 261.63, 220.0, 261.63, 349.23],
+    ].flat();
+    const tau = `mod(t,${round(e, 4)})`;
+    return [
+      { expr: `0.5*${sequence(arps, e, (f) => `(sin(2*PI*${f}*t)+0.35*sin(4*PI*${f}*t)+0.12*sin(6*PI*${f}*t))`)}*exp(-${tau}*9)*min(1,${tau}/0.003)`, af: "lowpass=f=4200,aecho=0.8:0.4:240:0.25" },
+      { expr: every(b * 2, 0, (t2) => `0.7*${kick(t2, 80, 12)}`), af: "lowpass=f=800" },
+      { expr: every(e, 0, (t2) => `0.07*${noise}*exp(-${t2}*45)`), af: "highpass=f=5000" },
+    ];
+  }
+  return null;
+}
+
+/** Every music bed by name: the chord pads and the rhythmic beds. */
+export const MUSIC_NAMES = () => [...Object.keys(MUSIC), ...BEATS];
+const BEATS = ["pulse-minimal", "beat-drive", "pluck-bright"];
+for (const name of BEATS) MUSIC[name] = { beat: true };
+
 /** A music bed exactly `duration` seconds long, written to `out`. */
 export async function musicFile(name, duration, out, { fade = 1.5 } = {}) {
-  const chords = MUSIC[name];
-  if (!chords) throw new Error(`Unknown music bed ${name}`);
+  const def = MUSIC[name];
+  if (!def) throw new Error(`Unknown music bed ${name}`);
   const d = round(duration, 3);
   const cache = join(soundCacheDir(), `${name}.v${VERSION}.${Math.round(d * 1000)}.wav`);
   if (!existsSync(cache)) {
-    await ffmpeg([
-      "-v", "error",
-      "-f", "lavfi", "-i", `aevalsrc=exprs='${padExpr(chords)}':s=${RATE}:d=${d}`,
-      "-af", `lowpass=f=1500,aecho=0.8:0.6:180|340:0.3|0.18,loudnorm=I=${MUSIC_LUFS}:TP=-3:LRA=7,aresample=${RATE},afade=t=in:st=0:d=${fade},afade=t=out:st=${round(Math.max(0, d - fade), 3)}:d=${fade}`,
-      "-ac", "2", "-ar", String(RATE), "-c:a", "pcm_s16le",
-      cache,
-    ]);
+    const tail = `loudnorm=I=${MUSIC_LUFS}:TP=-3:LRA=7,aresample=${RATE},afade=t=in:st=0:d=${fade},afade=t=out:st=${round(Math.max(0, d - fade), 3)}:d=${fade}`;
+    if (def.beat) {
+      const layers = beatLayers(name);
+      const inputs = layers.flatMap((l) => ["-f", "lavfi", "-i", `aevalsrc=exprs='${l.expr}':s=${RATE}:d=${d}`]);
+      const chains = layers.map((l, i) => `[${i}:a]${l.af}[l${i}]`);
+      const mix = `${layers.map((_, i) => `[l${i}]`).join("")}amix=inputs=${layers.length}:normalize=0,${tail}[out]`;
+      await ffmpeg(["-v", "error", ...inputs, "-filter_complex", [...chains, mix].join(";"), "-map", "[out]", "-ac", "2", "-ar", String(RATE), "-c:a", "pcm_s16le", cache]);
+    } else {
+      await ffmpeg([
+        "-v", "error",
+        "-f", "lavfi", "-i", `aevalsrc=exprs='${padExpr(def)}':s=${RATE}:d=${d}`,
+        "-af", `lowpass=f=1500,aecho=0.8:0.6:180|340:0.3|0.18,${tail}`,
+        "-ac", "2", "-ar", String(RATE), "-c:a", "pcm_s16le",
+        cache,
+      ]);
+    }
   }
   copyFileSync(cache, out);
   return { path: out, duration: d };

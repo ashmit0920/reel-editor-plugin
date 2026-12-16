@@ -1,0 +1,127 @@
+/* Marquee: loud and scroll-stopping. Variables (--rs-*) are filled in from look.json by the
+   composer. Huge condensed capitals with a dark outline, a yellow highlighter behind the word
+   that matters. */
+
+.rs-cap-line {
+  font-family: var(--rs-body), sans-serif;
+  font-weight: 400;
+  font-size: var(--rs-cap-size);
+  line-height: 1.02;
+  letter-spacing: var(--rs-tracking);
+  color: var(--rs-text);
+  -webkit-text-stroke: 0.11em #111111;
+  paint-order: stroke fill;
+  text-shadow: 0 0.06em 0 #111111, 0 0.1em 0.3em rgba(0, 0, 0, 0.55);
+}
+
+.rs-w {
+  display: inline-block;
+  margin: 0 0.06em;
+}
+
+/* The highlighted word: dark text on a yellow bar that swipes in behind it. */
+.rs-em {
+  position: relative;
+  isolation: isolate;
+  color: var(--rs-ink);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  padding: 0 0.12em;
+}
+
+.rs-swipe {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0.06em;
+  bottom: 0.02em;
+  z-index: -1;
+  background: var(--rs-highlight);
+  transform-origin: left center;
+  rotate: -1.5deg;
+  box-shadow: 0 0.06em 0 #111111;
+}
+
+/* Without the swipe element (a preview, say), the word still gets its bar. */
+.rs-em:not(:has(.rs-swipe)) {
+  background: var(--rs-highlight);
+}
+
+/* Opening line: black capitals on a slanted yellow block. */
+.rs-hook-card {
+  background: var(--rs-highlight);
+  padding: 18px 34px 22px;
+  max-width: 900px;
+  rotate: -2deg;
+  box-shadow: 0 10px 0 #111111, 0 24px 50px rgba(0, 0, 0, 0.4);
+}
+
+.rs-hook-text {
+  font-family: var(--rs-display), sans-serif;
+  font-weight: 400;
+  font-size: var(--rs-title-size);
+  line-height: 1.0;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--rs-ink);
+  text-align: center;
+}
+
+/* Section title: a small yellow chip over outlined capitals. */
+.rs-section-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.rs-section-label {
+  font-family: var(--rs-label), sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rs-ink);
+  background: var(--rs-highlight);
+  padding: 6px 16px 7px;
+}
+
+.rs-section-text {
+  font-family: var(--rs-display), sans-serif;
+  font-size: calc(var(--rs-title-size) * 0.95);
+  line-height: 1.0;
+  text-transform: uppercase;
+  color: var(--rs-text);
+  -webkit-text-stroke: 0.1em #111111;
+  paint-order: stroke fill;
+  text-shadow: 0 0.06em 0 #111111;
+  text-align: center;
+}
+
+/* End card: a yellow block. */
+.rs-end-pill {
+  background: var(--rs-highlight);
+  padding: 12px 30px 16px;
+  font-family: var(--rs-display), sans-serif;
+  font-size: 58px;
+  line-height: 1.0;
+  text-transform: uppercase;
+  color: var(--rs-ink);
+  rotate: 1.5deg;
+  box-shadow: 0 8px 0 #111111;
+}
+
+/* Backing: given by the checker to text over a bright or busy picture. */
+.rs-backed .rs-cap-line {
+  background: var(--rs-backing);
+  border-radius: 10px;
+  padding: 4px 22px 8px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.rs-backed .rs-section-inner {
+  background: var(--rs-backing);
+  border-radius: 12px;
+  padding: 16px 26px 20px;
+}

@@ -5,12 +5,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { contrastRatio, hexLum, loadFrames, regionLum } from "../../scripts/lib/contrast.mjs";
-import { loadLook, validateLook } from "../../scripts/lib/look.mjs";
+import { fontCatalog, listLooks, loadLook, lookFonts, validateLook } from "../../scripts/lib/look.mjs";
 import { safeRect } from "../../scripts/lib/layout.mjs";
 import { TimeMap } from "../../scripts/lib/timemap.mjs";
-import { loadConfig, run } from "../../scripts/lib/util.mjs";
+import { loadConfig, pluginPath, run } from "../../scripts/lib/util.mjs";
 import { engineDir } from "../../scripts/lib/hf.mjs";
-import { fontFaces, localGsap } from "../../scripts/stages/compose.mjs";
+import { copyFonts, fontFaces, localGsap } from "../../scripts/stages/compose.mjs";
 import { nextFix, worstContrast } from "../../scripts/stages/qa.mjs";
 import { tempDir } from "./helpers.mjs";
 
@@ -93,26 +93,49 @@ describe("contrast measure", () => {
 });
 
 describe("works offline", () => {
-  it("bundles every font a look uses, with its licence", () => {
-    const { look, dir } = loadLook("linen");
-    assert.deepEqual(validateLook(look, dir), []);
-    const families = new Set(look.fonts.map((f) => f.family));
-    assert.ok(families.has(look.type.display.family) && families.has(look.type.body.family));
-    for (const f of look.fonts) {
-      for (const file of Object.values(f.files)) assert.ok(existsSync(join(dir, "assets", file)), file);
-      assert.match(readFileSync(join(dir, "assets", f.license), "utf8"), /SIL OPEN FONT LICENSE/i);
+  it("bundles every font every look uses, with its licence", () => {
+    for (const { id } of listLooks().looks) {
+      const { look, dir } = loadLook(id);
+      assert.deepEqual(validateLook(look, dir), [], id);
+      const { fonts } = lookFonts(look, dir);
+      for (const role of ["display", "body", "label"]) {
+        if (!look.type[role]) continue;
+        assert.ok(fonts.some((f) => f.family === look.type[role].family && f.weight === Number(look.type[role].weight ?? 400)), `${id} ${role}`);
+      }
+      for (const f of fonts) {
+        for (const file of Object.values(f.files)) assert.ok(existsSync(file), file);
+        assert.match(readFileSync(f.license, "utf8"), /SIL OPEN FONT LICENSE/i);
+      }
     }
-    assert.ok(validateLook({ ...look, fonts: [{ family: "X", face: "X", files: { latin: "fonts/nope.woff2" } }] }, dir).some((p) => p.includes("missing")));
+    const { look, dir } = loadLook("linen");
+    assert.ok(validateLook({ ...look, fonts: [{ family: "Nope Sans", weight: 400 }] }, dir).some((p) => p.includes("not in the catalogue")));
+  });
+
+  it("has a licence and both subsets for every face in the catalogue", () => {
+    for (const fam of fontCatalog().families) {
+      assert.match(readFileSync(pluginPath("fonts", fam.license), "utf8"), /SIL OPEN FONT LICENSE Version 1\.1/, fam.family);
+      for (const face of fam.faces) {
+        for (const sub of ["latin", "latin-ext"]) assert.ok(existsSync(pluginPath("fonts", face.files[sub])), `${fam.family} ${face.weight} ${sub}`);
+        assert.ok(face.char_width.lower > 0.2 && face.char_width.upper > 0.2);
+      }
+    }
   });
 
   it("declares the bundled fonts under their own names, so nothing is fetched", () => {
-    const { look } = loadLook("linen");
-    const css = fontFaces(look);
+    const { look, dir } = loadLook("linen");
+    const css = fontFaces(look, "assets/fonts", dir);
     assert.equal((css.match(/@font-face/g) || []).length, 4);
-    assert.match(css, /font-family: 'Linen Inter'/);
-    assert.match(css, /url\('assets\/look\/fonts\/inter-latin-500-normal\.woff2'\)/);
+    assert.match(css, /font-family: 'RS Inter'/);
+    assert.match(css, /url\('assets\/fonts\/inter-latin-500-normal\.woff2'\)/);
     assert.match(css, /unicode-range: U\+0000-00FF/);
     assert.doesNotMatch(css, /googleapis|https?:/);
+    const t = tempDir();
+    try {
+      copyFonts(look, dir, t.dir);
+      assert.ok(existsSync(join(t.dir, "inter-latin-500-normal.woff2")) && existsSync(join(t.dir, "eb-garamond-latin-ext-400-italic.woff2")));
+    } finally {
+      t.cleanup();
+    }
   });
 
   const engineInstalled = existsSync(join(engineDir(), "node_modules", "hyperframes", "package.json"));

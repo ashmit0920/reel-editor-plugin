@@ -21,12 +21,19 @@ font or sound that is not listed here.
 
 | Family | Used by | Licence | Source |
 |---|---|---|---|
-| Inter | Linen (captions, labels) | SIL Open Font Licence 1.1 | Bundled: `looks/linen/assets/fonts/inter-latin{,-ext}-500-normal.woff2`, from `@fontsource/inter` 5.3.2 (Google Fonts build). Licence text: `looks/linen/assets/fonts/OFL-Inter.txt`. |
-| EB Garamond | Linen (opening line, titles, highlighted words) | SIL Open Font Licence 1.1 | Bundled: `looks/linen/assets/fonts/eb-garamond-latin{,-ext}-400-italic.woff2`, from `@fontsource/eb-garamond` 5.3.1 (Google Fonts build). Licence text: `looks/linen/assets/fonts/OFL-EB-Garamond.txt`. |
+| Inter | Linen (captions), Marquee (labels) | SIL Open Font Licence 1.1 | Bundled: `fonts/inter/inter-latin{,-ext}-500-normal.woff2`, `fonts/inter/inter-latin{,-ext}-800-normal.woff2`, from `@fontsource/inter` 5.3.2 (Google Fonts build). Licence text: `fonts/inter/OFL.txt`. |
+| EB Garamond | Linen (opening line, titles, highlighted words) | SIL Open Font Licence 1.1 | Bundled: `fonts/eb-garamond/eb-garamond-latin{,-ext}-400-italic.woff2`, from `@fontsource/eb-garamond` 5.3.1 (Google Fonts build). Licence text: `fonts/eb-garamond/OFL.txt`. |
+| Playfair Display | Look builder (bold serif) | SIL Open Font Licence 1.1 | Bundled: `fonts/playfair-display/playfair-display-latin{,-ext}-700-normal.woff2`, from `@fontsource/playfair-display` 5.3.1 (Google Fonts build). Licence text: `fonts/playfair-display/OFL.txt`. |
+| Fredoka | Sticker (captions, opening line) | SIL Open Font Licence 1.1 | Bundled: `fonts/fredoka/fredoka-latin{,-ext}-600-normal.woff2`, `fonts/fredoka/fredoka-latin{,-ext}-700-normal.woff2`, from `@fontsource/fredoka` 5.3.1 (Google Fonts build). Licence text: `fonts/fredoka/OFL.txt`. |
+| Caveat | Sticker (handwritten accents) | SIL Open Font Licence 1.1 | Bundled: `fonts/caveat/caveat-latin{,-ext}-700-normal.woff2`, from `@fontsource/caveat` 5.3.1 (Google Fonts build). Licence text: `fonts/caveat/OFL.txt`. |
+| Space Grotesk | Mono (captions, titles) | SIL Open Font Licence 1.1 | Bundled: `fonts/space-grotesk/space-grotesk-latin{,-ext}-500-normal.woff2`, `fonts/space-grotesk/space-grotesk-latin{,-ext}-700-normal.woff2`, from `@fontsource/space-grotesk` 5.3.1 (Google Fonts build). Licence text: `fonts/space-grotesk/OFL.txt`. |
+| IBM Plex Mono | Mono (labels) | SIL Open Font Licence 1.1 | Bundled: `fonts/ibm-plex-mono/ibm-plex-mono-latin{,-ext}-500-normal.woff2`, from `@fontsource/ibm-plex-mono` 5.3.2 (Google Fonts build). Licence text: `fonts/ibm-plex-mono/OFL.txt`. |
+| Anton | Marquee (captions, titles) | SIL Open Font Licence 1.1 | Bundled: `fonts/anton/anton-latin{,-ext}-400-normal.woff2`, from `@fontsource/anton` 5.3.1 (Google Fonts build). Licence text: `fonts/anton/OFL.txt`. |
 
-Fonts are bundled with each look (only the weights and styles it uses, Latin and Latin Extended)
-and declared with `@font-face` under a look-specific name ("Linen Inter"), so the engine never
-fetches them: a first reel works offline and makes no request to Google. The OFL allows bundling
+Fonts live in one shared catalogue (`fonts/`, listed in `fonts/catalog.json`: only the weights
+and styles the looks and the look builder use, Latin and Latin Extended). Each reel gets copies of
+the files its look needs, declared with `@font-face` under our own name ("RS Inter"), so the
+engine never fetches them: a reel works offline and makes no request to Google. The OFL allows bundling
 and embedding; the fonts are not sold on their own and keep their names and licence texts.
 
 ## Sounds and music
@@ -47,6 +54,9 @@ nothing here needs a licence beyond this project's own.
 | hit | sound | low sine thump with noise |
 | pad-warm | music | Fmaj7, Am7, Dm9, Bbmaj7 pad, two crossfaded layers |
 | pad-bright | music | Cadd9, G6, Am7, Fmaj9 pad, two crossfaded layers |
+| pulse-minimal | music | 96 bpm: soft sine kick, off-beat noise tick, dark sustained chords |
+| beat-drive | music | 112 bpm: sine kick on every beat, noise claps on 2 and 4, off-beat hats, pumping bass on A, F, C, G |
+| pluck-bright | music | 104 bpm: plucked eighth-note arpeggios on C, G, Am, F, soft kick, light shaker |
 
 ## Test footage (not shipped)
 

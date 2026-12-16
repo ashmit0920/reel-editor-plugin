@@ -11,7 +11,8 @@
       "slow storytelling"
     ],
     "description": "Soft lowercase captions that rise in word by word, an elegant italic serif for the words that matter, a cream hook card and gentle push-ins.",
-    "preview_frame": "middle"
+    "preview_frame": "middle",
+    "order": 1
   },
   "type": {
     "display": {
@@ -37,25 +38,13 @@
   "fonts": [
     {
       "family": "Inter",
-      "face": "Linen Inter",
       "weight": 500,
-      "style": "normal",
-      "files": {
-        "latin": "fonts/inter-latin-500-normal.woff2",
-        "latin-ext": "fonts/inter-latin-ext-500-normal.woff2"
-      },
-      "license": "fonts/OFL-Inter.txt"
+      "style": "normal"
     },
     {
       "family": "EB Garamond",
-      "face": "Linen EB Garamond",
       "weight": 400,
-      "style": "italic",
-      "files": {
-        "latin": "fonts/eb-garamond-latin-400-italic.woff2",
-        "latin-ext": "fonts/eb-garamond-latin-ext-400-italic.woff2"
-      },
-      "license": "fonts/OFL-EB-Garamond.txt"
+      "style": "italic"
     }
   ],
   "palette": {
@@ -141,7 +130,8 @@
     "transition": "none",
     "title_in_s": 0.55,
     "title_out_s": 0.4,
-    "word_in_s": 0.3
+    "word_in_s": 0.3,
+    "title_entrance": "rise"
   },
   "sound": {
     "sfx": {

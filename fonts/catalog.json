@@ -1,0 +1,217 @@
+{
+  "$about": "Fonts every look can use. All SIL Open Font Licence 1.1, Latin and Latin Extended subsets, from the Google Fonts builds published by Fontsource. char_width: average advance per character as a share of the font size, for lowercase and uppercase running text (measured in Chromium).",
+  "families": [
+    {
+      "id": "inter",
+      "family": "Inter",
+      "category": "sans",
+      "description": "Clean neutral sans",
+      "source": "@fontsource/inter 5.3.2",
+      "license": "inter/OFL.txt",
+      "faces": [
+        {
+          "weight": 500,
+          "style": "normal",
+          "files": {
+            "latin": "inter/inter-latin-500-normal.woff2",
+            "latin-ext": "inter/inter-latin-ext-500-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.474,
+            "upper": 0.599
+          }
+        },
+        {
+          "weight": 800,
+          "style": "normal",
+          "files": {
+            "latin": "inter/inter-latin-800-normal.woff2",
+            "latin-ext": "inter/inter-latin-ext-800-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.49,
+            "upper": 0.605
+          }
+        }
+      ]
+    },
+    {
+      "id": "eb-garamond",
+      "family": "EB Garamond",
+      "category": "serif-italic",
+      "description": "Light, elegant old-style italic",
+      "source": "@fontsource/eb-garamond 5.3.1",
+      "license": "eb-garamond/OFL.txt",
+      "faces": [
+        {
+          "weight": 400,
+          "style": "italic",
+          "files": {
+            "latin": "eb-garamond/eb-garamond-latin-400-italic.woff2",
+            "latin-ext": "eb-garamond/eb-garamond-latin-ext-400-italic.woff2"
+          },
+          "char_width": {
+            "lower": 0.363,
+            "upper": 0.57
+          }
+        }
+      ]
+    },
+    {
+      "id": "playfair-display",
+      "family": "Playfair Display",
+      "category": "serif-bold",
+      "description": "High-contrast bold display serif",
+      "source": "@fontsource/playfair-display 5.3.1",
+      "license": "playfair-display/OFL.txt",
+      "faces": [
+        {
+          "weight": 700,
+          "style": "normal",
+          "files": {
+            "latin": "playfair-display/playfair-display-latin-700-normal.woff2",
+            "latin-ext": "playfair-display/playfair-display-latin-ext-700-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.455,
+            "upper": 0.599
+          }
+        }
+      ]
+    },
+    {
+      "id": "fredoka",
+      "family": "Fredoka",
+      "category": "rounded",
+      "description": "Soft rounded sans",
+      "source": "@fontsource/fredoka 5.3.1",
+      "license": "fredoka/OFL.txt",
+      "faces": [
+        {
+          "weight": 600,
+          "style": "normal",
+          "files": {
+            "latin": "fredoka/fredoka-latin-600-normal.woff2",
+            "latin-ext": "fredoka/fredoka-latin-ext-600-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.453,
+            "upper": 0.562
+          }
+        },
+        {
+          "weight": 700,
+          "style": "normal",
+          "files": {
+            "latin": "fredoka/fredoka-latin-700-normal.woff2",
+            "latin-ext": "fredoka/fredoka-latin-ext-700-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.456,
+            "upper": 0.557
+          }
+        }
+      ]
+    },
+    {
+      "id": "caveat",
+      "family": "Caveat",
+      "category": "hand",
+      "description": "Casual handwriting",
+      "source": "@fontsource/caveat 5.3.1",
+      "license": "caveat/OFL.txt",
+      "faces": [
+        {
+          "weight": 700,
+          "style": "normal",
+          "files": {
+            "latin": "caveat/caveat-latin-700-normal.woff2",
+            "latin-ext": "caveat/caveat-latin-ext-700-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.347,
+            "upper": 0.467
+          }
+        }
+      ]
+    },
+    {
+      "id": "space-grotesk",
+      "family": "Space Grotesk",
+      "category": "grotesk",
+      "description": "Geometric grotesk with character",
+      "source": "@fontsource/space-grotesk 5.3.1",
+      "license": "space-grotesk/OFL.txt",
+      "faces": [
+        {
+          "weight": 500,
+          "style": "normal",
+          "files": {
+            "latin": "space-grotesk/space-grotesk-latin-500-normal.woff2",
+            "latin-ext": "space-grotesk/space-grotesk-latin-ext-500-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.493,
+            "upper": 0.543
+          }
+        },
+        {
+          "weight": 700,
+          "style": "normal",
+          "files": {
+            "latin": "space-grotesk/space-grotesk-latin-700-normal.woff2",
+            "latin-ext": "space-grotesk/space-grotesk-latin-ext-700-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.493,
+            "upper": 0.544
+          }
+        }
+      ]
+    },
+    {
+      "id": "ibm-plex-mono",
+      "family": "IBM Plex Mono",
+      "category": "mono",
+      "description": "Monospace, for labels",
+      "source": "@fontsource/ibm-plex-mono 5.3.2",
+      "license": "ibm-plex-mono/OFL.txt",
+      "faces": [
+        {
+          "weight": 500,
+          "style": "normal",
+          "files": {
+            "latin": "ibm-plex-mono/ibm-plex-mono-latin-500-normal.woff2",
+            "latin-ext": "ibm-plex-mono/ibm-plex-mono-latin-ext-500-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.6,
+            "upper": 0.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "anton",
+      "family": "Anton",
+      "category": "condensed",
+      "description": "Heavy condensed, for loud caps",
+      "source": "@fontsource/anton 5.3.1",
+      "license": "anton/OFL.txt",
+      "faces": [
+        {
+          "weight": 400,
+          "style": "normal",
+          "files": {
+            "latin": "anton/anton-latin-400-normal.woff2",
+            "latin-ext": "anton/anton-latin-ext-400-normal.woff2"
+          },
+          "char_width": {
+            "lower": 0.404,
+            "upper": 0.416
+          }
+        }
+      ]
+    }
+  ]
+}
