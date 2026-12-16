@@ -57,7 +57,9 @@ export async function lookPreviews(projectDir) {
   const words = readJson(project.file("transcript.json")).words;
   const plan = existsSync(project.file("plan.json")) ? readJson(project.file("plan.json")) : null;
   const margin = loadConfig("engine").qa.face_margin * W;
-  const zones = face ? [{ t: 0, x: face.x - margin, y: face.y - margin, w: face.w + 2 * margin, h: face.h + 2 * margin }] : [];
+  // The speaker's face at that moment, and anyone else in shot then.
+  const near = (faces.others || []).filter((o) => Math.abs(o.t - t) <= 0.3);
+  const zones = [...(face ? [face] : []), ...near].map((f) => ({ t: 0, x: f.x - margin, y: f.y - margin, w: f.w + 2 * margin, h: f.h + 2 * margin }));
   const safe = safeRect(project.meta.safe_profile);
 
   const faceCss = [];
@@ -84,7 +86,7 @@ export async function lookPreviews(projectDir) {
       <div class="rs-title" style="position:absolute;left:${hook.box.x}px;width:${hook.box.w}px;top:${hook.box.y}px;height:${hook.box.h}px;display:flex;align-items:center;justify-content:center;text-align:center">
         <div class="rs-hook-card"${hook.scale !== 1 ? ` style="zoom:${hook.scale}"` : ""}><div class="rs-hook-text">${esc(sample.hook)}</div></div>
       </div>
-      <div class="rs-cap" style="position:absolute;left:${safe.x0}px;width:${safe.x1 - safe.x0}px;top:${cap.box.y}px;height:${cap.box.h}px;display:flex;align-items:center;justify-content:center;text-align:center">
+      <div class="rs-cap" style="position:absolute;left:${cap.box.x + cap.box.w / 2 - (safe.x1 - safe.x0) / 2}px;width:${safe.x1 - safe.x0}px;top:${cap.box.y}px;height:${cap.box.h}px;display:flex;align-items:center;justify-content:center;text-align:center">
         <div class="rs-cap-line">${spans}</div>
       </div>
       <div style="position:absolute;left:40px;top:60px;padding:10px 26px;border-radius:999px;background:rgba(0,0,0,0.55);color:#fff;font:600 34px/1.2 system-ui,sans-serif">${esc(look.meta.name)}</div>

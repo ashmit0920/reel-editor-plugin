@@ -32,6 +32,10 @@ Sources for derived clips are kept in `sources/` and are not run directly.
 
 ## Notes
 
+- Clips 1, 3, 4 and 9 carry text burned in by their makers (captions, name straps, social
+  cards). Reel Studio does not see burned-in text yet, so its captions can sit near or over it;
+  raw phone footage rarely has any.
+
 - Wikimedia limits how often it serves files to busy networks; if `fetch.sh` reports a Commons
   file as not fetched, run it again later. Everything already fetched is kept.
 - Strong accents beyond #8, a dim room shot for real, and a real phone portrait in English are

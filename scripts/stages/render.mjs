@@ -25,13 +25,24 @@ export async function finishAudio(file, { I, TP, duration }) {
   if (!m) return null;
   const inI = Number(m.input_i);
   const inTP = Number(m.input_tp);
-  if (Math.abs(inI - I) <= 0.5 && inTP <= TP + 0.05) return { changed: false, lufs: inI, true_peak: inTP };
+  if (Math.abs(inI - I) <= 0.5 && inTP <= TP) return { changed: false, lufs: inI, true_peak: inTP };
   const tmp = file.replace(/\.mp4$/, ".audio.mp4");
-  const filter = `loudnorm=I=${I}:TP=${TP}:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000${duration ? `,atrim=end_sample=${Math.round(duration * 48000)}` : ""}`;
-  await ffmpeg(["-i", file, "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy", "-af", filter, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", tmp]);
-  renameSync(tmp, file);
-  const after = await measureLoudness(file, { I, TP });
-  return { changed: true, lufs: Number(after?.input_i), true_peak: Number(after?.input_tp) };
+  const trim = duration ? `,atrim=end_sample=${Math.round(duration * 48000)}` : "";
+  const pass = async (af) => {
+    await ffmpeg(["-i", file, "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy", "-af", af, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", tmp]);
+    renameSync(tmp, file);
+    return measureLoudness(file, { I, TP });
+  };
+  // Encoding to AAC adds inter-sample peaks (up to about 1 dB on dense music), so aim under the ceiling.
+  const ceiling = round(TP - 1, 2);
+  let after = await pass(`loudnorm=I=${I}:TP=${ceiling}:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000${trim}`);
+  let passes = 1;
+  if (after && Number(after.input_tp) > TP + 0.4) {
+    // Still hot after encoding: turn everything down by the excess (a fraction of a dB of loudness).
+    after = await pass(`volume=${round(TP - 0.2 - Number(after.input_tp), 2)}dB`);
+    passes = 2;
+  }
+  return { changed: true, passes, lufs: Number(after?.input_i), true_peak: Number(after?.input_tp) };
 }
 
 export async function render(projectDir, { quality = "final" } = {}) {

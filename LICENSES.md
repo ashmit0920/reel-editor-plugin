@@ -12,7 +12,8 @@ font or sound that is not listed here.
 | GSAP (`gsap` 3.15.0), the copy HyperFrames ships inside its own package (`dist/vendor/npm/gsap@3.15.0`) | 3.15.0 | GSAP Standard "no charge" licence (gsap.com/standard-license) | Animation timing inside the layout. Each reel's folder gets a copy from the engine already installed on the person's computer, so no reel loads it from the internet (it falls back to cdn.jsdelivr.net only if that copy is missing). Not in this repository. **Open question for review:** confirm the licence terms fit a paid product. |
 | Parakeet TDT 0.6B v3 (int8, via sherpa-onnx), downloaded by `hyperframes models install parakeet` | v3 | CC BY 4.0 (NVIDIA) | On-device speech-to-text. Not redistributed. |
 | whisper.cpp `small.en` (fallback), downloaded by HyperFrames | — | MIT (code), MIT (OpenAI model weights) | Fallback speech-to-text. Not redistributed. |
-| OpenCV Haar face cascades (opencv.js 4.10.0), downloaded by HyperFrames | 4.10.0 | Apache-2.0 | Face boxes for framing and the face check. Not redistributed. |
+| opencv.js 4.10.0 and its Haar face cascades, downloaded by HyperFrames | 4.10.0 | Apache-2.0 | Runs the face model below; the cascades are the fallback face finder. Not redistributed. |
+| YuNet face detection model (`face_detection_yunet_2023mar.onnx`, from github.com/opencv/opencv_zoo) by Shiqi Yu | 2023mar | MIT | **Bundled:** `models/yunet/face_detection_yunet_2023mar.onnx` (232 KB, sha256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`), licence text in `models/yunet/LICENSE`. Finds faces for framing and the face check. |
 | FFmpeg | system install | LGPL-2.1+ / GPL-2.0+ depending on build | Installed separately by the person (Homebrew, winget or their own); not redistributed. |
 | Chrome / Chrome for Testing, via the engine's browser setup | — | Chrome terms / BSD (Chromium) | Draws each frame. Not redistributed. |
 
@@ -49,5 +50,8 @@ nothing here needs a licence beyond this project's own.
 
 ## Test footage (not shipped)
 
-`tests/clips/fetch.sh` downloads test clips; none are committed. See `tests/clips/README.md`
-for each clip's licence and attribution (the first is CC BY-SA 3.0, from Wikimedia Commons).
+`tests/clips/fetch.sh` downloads the twelve test clips and `tests/clips/derive.mjs` makes the
+edge cases from them; none are committed or distributed, and reels made from them stay on the
+test machine. Sources: the NASA Image and Video Library (used under NASA's media guidelines; no
+endorsement implied) and Wikimedia Commons (CC BY-SA 3.0 and CC BY 3.0, credited per clip). See
+`tests/clips/README.md` for each clip's source, licence and what was changed.

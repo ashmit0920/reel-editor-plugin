@@ -5,45 +5,58 @@ import { cpus } from "node:os";
 import { hf } from "../lib/hf.mjs";
 import { ffmpeg, measureLoudness, probe } from "../lib/media.mjs";
 import { Project } from "../lib/project.mjs";
-import { clamp, ensureDir, loadConfig, log, median, round, UserError, writeJson } from "../lib/util.mjs";
+import { trackFaces } from "../lib/faces.mjs";
+import { clamp, ensureDir, loadConfig, log, median, parseLastJson, pluginPath, round, run, UserError, writeJson } from "../lib/util.mjs";
 
 const even = (x) => Math.max(2, Math.round(x / 2) * 2);
 
 /**
- * Face boxes over a video, as pixels of a `width`x`height` frame. Sampling is split across
- * CPU cores; run it on the small analysis copy, as detection cost is per sampled frame.
+ * Faces over a video, as pixels of a `width`x`height` frame, sampled every `every` seconds and
+ * split across CPU cores; run it on the small analysis copy, as the cost is per sampled frame.
+ * Every face found is kept, minus the ones that flicker (see lib/faces.mjs): `boxes` is the
+ * speaker's face per sample and `others` anyone else in shot.
  */
 export async function measureFaces(video, { every = 0.5, duration, width, height, workers = Math.max(1, Math.min(4, cpus().length)) }) {
   const total = Math.max(2, Math.floor(duration / every) + 1);
   const per = Math.ceil(total / workers);
-  const jobs = [];
+  const parts = [];
   for (let k = 0; k < workers; k++) {
     const first = k * per;
     const last = Math.min(total - 1, first + per - 1);
     if (first > last) break;
-    const start = round(first * every, 3);
-    const end = round(Math.min(duration - 0.05, last * every), 3);
-    const samples = last - first + 1;
-    const args = ["measure", "face", video, "--start", String(start), "--end", String(Math.max(end, start + 0.01)), "--samples", String(Math.max(1, samples))];
-    jobs.push(hf(args, { json: true, check: false }).then((r) => r.data));
+    parts.push({ start: round(first * every, 3), count: last - first + 1 });
   }
-  const results = await Promise.all(jobs);
-  const boxes = [];
-  let sampled = 0;
-  for (const data of results) {
-    sampled += data?.frames_sampled ?? 0;
-    for (const b of data?.boxes || []) {
-      boxes.push({
-        t: b.t,
-        x: round(b.box[0] * width, 1),
-        y: round(b.box[1] * height, 1),
-        w: round(b.box[2] * width, 1),
-        h: round(b.box[3] * height, 1),
-      });
-    }
+  const worker = pluginPath("scripts", "lib", "face-worker.mjs");
+  const results = await Promise.all(parts.map((p) =>
+    run(process.execPath, [worker, video, String(p.start), String(p.count), String(every), String(width), String(height)], { check: false })
+      .then((r) => (r.code === 0 ? parseLastJson(r.stdout) : null))
+      .catch(() => null),
+  ));
+  let samples;
+  let detector;
+  if (results.every(Boolean)) {
+    detector = results[0].detector;
+    samples = results.flatMap((r) => r.samples);
+  } else {
+    // Without the engine's detector to hand, its face command: the tallest face per frame.
+    detector = "engine-command";
+    const old = await Promise.all(parts.map((p) => {
+      const end = round(Math.min(duration - 0.05, p.start + (p.count - 1) * every), 3);
+      const args = ["measure", "face", video, "--start", String(p.start), "--end", String(Math.max(end, p.start + 0.01)), "--samples", String(p.count)];
+      return hf(args, { json: true, check: false }).then((r) => r.data);
+    }));
+    samples = old.flatMap((d) => (d?.boxes || []).map((b) => ({ t: b.t, boxes: [b.box] })));
   }
-  boxes.sort((a, b) => a.t - b.t);
-  return { sampled, found: boxes.length, every, boxes };
+  const px = (b) => ({
+    x: round(b[0] * width, 1),
+    y: round(b[1] * height, 1),
+    w: round(b[2] * width, 1),
+    h: round(b[3] * height, 1),
+    ...(b[4] !== undefined ? { score: b[4] } : {}),
+  });
+  const seen = samples.map((s) => ({ t: s.t, boxes: s.boxes.map(px) })).sort((a, b) => a.t - b.t);
+  const { boxes, others, dropped } = trackFaces(seen);
+  return { sampled: seen.length, found: boxes.length, every, detector, boxes, others, dropped };
 }
 
 /** Where to crop a frame of `w`x`h` to 9:16 so the face stays in shot. */

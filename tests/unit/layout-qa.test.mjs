@@ -116,6 +116,32 @@ describe("fixes", () => {
     assert.equal(f3.scale, 0.88);
   });
 
+  it("treats extra room as a preference when space is tight", () => {
+    // The face covers everything but a 110 px strip at the bottom of the safe area.
+    const zones = [{ t: 0, x: 0, y: 0, w: 1080, h: safe.y1 - 110 }];
+    const size = () => ({ width: 400, height: 60, exact: true });
+    const spot = place({ prefs: ["lower"], start: 0, end: 1, size, zones, safe, occupied: [], override: { clearance: 36 } });
+    assert.equal(spot.clear, true, "fits once the extra room is let go");
+    assert.ok(spot.box.y >= safe.y1 - 110);
+  });
+
+  it("slides text sideways only when no centred spot is clear", () => {
+    // Two people: one face on the right half of every row of the safe area, so every centred
+    // spot touches it, but the left side is free.
+    const zones = [{ t: 0, x: 600, y: 0, w: 480, h: 1920 }];
+    const size = () => ({ width: 400, height: 80, exact: true });
+    const spot = place({ prefs: ["lower"], start: 0, end: 1, size, zones, safe, occupied: [] });
+    assert.equal(spot.clear, true);
+    assert.ok(spot.box.x + spot.box.w <= 600 - 2, "kept left of the face");
+    assert.ok(inside(spot.box, safe), "still inside the safe area");
+    // With a centred spot free, it stays centred.
+    const centred = place({ prefs: ["lower"], start: 0, end: 1, size, zones: [{ t: 0, x: 600, y: 0, w: 480, h: 900 }], safe, occupied: [] });
+    assert.equal(centred.box.x + centred.box.w / 2, 540);
+    // And not at all when asked not to.
+    const fixed = place({ prefs: ["lower"], start: 0, end: 1, size, zones, safe, occupied: [], slide: false });
+    assert.equal(fixed.clear, false);
+  });
+
   it("makes the title give way when it overlaps a caption", () => {
     const results = [
       { id: "cap-1", type: "caption", box: { x: 0, y: 0, w: 100, h: 50 }, problems: [] },

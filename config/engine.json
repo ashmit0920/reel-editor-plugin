@@ -19,8 +19,8 @@
     "sample_every_s": 0.5,
     "max_fix_rounds": 3,
     "face_margin": 0.04,
-    "$min_contrast": "Captions and titles drawn over the picture must stand out at least this much (text against the brightest 20% behind it, WCAG ratio, with the look's shadow not counted). Below it they get the look's backing.",
-    "min_contrast": 2.0
+    "$min_contrast": "Captions and titles drawn over the picture must stand out at least this much (text against the brightest 20% behind it, WCAG ratio, with the look's shadow not counted). Below it they get the look's backing. 2.5: white text with Linen's shadow read well from about 2.7 up on the test clips and poorly at 2.0.",
+    "min_contrast": 2.5
   },
   "render": {
     "$comment": "workers 'cores' = one Chrome per core, leaving one free, at most max_workers. 'looks' is CRF 16, visually lossless; 'delivery' is larger for little visible gain.",

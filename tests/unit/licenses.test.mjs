@@ -36,6 +36,13 @@ describe("licences", () => {
     }
   });
 
+  it("lists the bundled face model with its licence", () => {
+    const line = licences.split("\n").find((l) => l.includes("face_detection_yunet_2023mar.onnx"));
+    assert.ok(line, "YuNet not in LICENSES.md");
+    assert.match(line, /\| MIT \|/);
+    assert.ok(existsSync(pluginPath("models", "yunet", "LICENSE")));
+  });
+
   it("credits the engine under Apache-2.0 at the pinned version", () => {
     const pin = loadConfig("engine").hyperframes;
     assert.ok(existsSync(pluginPath("NOTICE")));

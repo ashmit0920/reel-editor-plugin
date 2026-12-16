@@ -50,7 +50,9 @@ get nasa-asknasa-sun.mp4 "$(nasa NHQ_2020_0106_AskNASA)"
 
 # ---- Sources for derived clips (tests/clips/sources/, not run directly) --------------------
 # Portrait 720x1280 public-service message in Portuguese.
-get sources/drauzio-portrait.webm "https://upload.wikimedia.org/wikipedia/commons/7/76/Dr_Dr%C3%A1uzio_ressalta_a_import%C3%A2ncia_das_vacinas_para_nossas_crian%C3%A7as_e_jovens_-_Governo_do_Brasil.webm"
+# (The 720p rendition Commons makes is the original's own size and is served more reliably.)
+DRAUZIO="Dr_Dr%C3%A1uzio_ressalta_a_import%C3%A2ncia_das_vacinas_para_nossas_crian%C3%A7as_e_jovens_-_Governo_do_Brasil.webm"
+get sources/drauzio-portrait.webm "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/76/$DRAUZIO/$DRAUZIO.720p.vp9.webm"
 excerpt sources/asknasa-artemis.mp4 "$(nasa "NHQ_2019_0923_AskNASA - What is Artemis")" 0 75
 excerpt sources/asknasa-ep105.mp4 "$(nasa "NHQ_2019_1007_AskNASA EP105 Lindsay Aitchison")" 0 100
 excerpt sources/news-conference.mp4 "$(nasa NASA_Astronauts_Wilmore_and_Williams_News_Conference_240913_2057077)" 600 92
