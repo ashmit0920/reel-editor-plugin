@@ -1,0 +1,14 @@
+<style>
+  .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .t { max-width: 720px; }
+  svg { margin: 14px auto 0; }
+</style>
+<div class="t d bare">{{text}}</div>
+<svg width="170" height="130" viewBox="0 0 170 130" fill="none" stroke="var(--fx-pop)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path class="dr a" pathLength="1" d="M18 12 C70 0 128 22 108 56 C92 84 52 66 70 42 C92 14 150 50 122 114" /><path class="dr b" pathLength="1" d="M92 96 L121 116 L142 88" /></svg>
+<script>
+  tl.fromTo(q(".t"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0);
+  tl.fromTo(q(".a"), { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 0.3);
+  tl.fromTo(q(".a"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, 0.3);
+  tl.fromTo(q(".b"), { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 0.88);
+  tl.fromTo(q(".b"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.18, ease: "power2.out" }, 0.88);
+</script>

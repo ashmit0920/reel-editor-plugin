@@ -1,0 +1,24 @@
+{
+  "name": "Checklist",
+  "group": "coaches",
+  "order": 6,
+  "role": "callout",
+  "about": "Two or three short items tick themselves off, one by one.",
+  "seconds": 3.6,
+  "text": {
+    "help": "two or three items: a | b | c",
+    "example": "hook first | one idea | clear ending",
+    "max_words": 12,
+    "parts": [
+      2,
+      3
+    ]
+  },
+  "size": {
+    "stack": "parts",
+    "font": 52,
+    "pad_w": 190,
+    "pad_h": 100,
+    "line": 1.5
+  }
+}

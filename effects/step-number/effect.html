@@ -1,0 +1,10 @@
+<style>
+  .row { gap: 30px; }
+  .no { font-size: 150px; line-height: 0.95; color: var(--fx-pop); }
+  .t { font-size: 60px; text-align: left; max-width: 560px; }
+</style>
+<div class="row bare"><div class="no d">{{1}}</div><div class="t d">{{2}}</div></div>
+<script>
+  tl.fromTo(q(".no"), { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.7)" }, 0);
+  tl.fromTo(q(".t"), { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.2);
+</script>

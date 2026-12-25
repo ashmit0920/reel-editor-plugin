@@ -1,0 +1,8 @@
+<style>
+  .tr { position: absolute; left: 0; top: 0; width: 1080px; height: 14px; background: rgba(0, 0, 0, 0.35); }
+  .fl { position: absolute; left: 0; top: 0; width: 1080px; height: 14px; background: var(--fx-accent); transform-origin: 0 50%; }
+</style>
+<div class="tr"></div><div class="fl"></div>
+<script>
+  tl.fromTo(q(".fl"), { scaleX: 0 }, { scaleX: 1, duration: D, ease: "none" }, 0);
+</script>

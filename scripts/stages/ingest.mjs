@@ -1,10 +1,18 @@
 // Stage 1, Ingest: copy the clip into a new project folder and probe it.
 // The original file is only ever read; its checksum is recorded before and after.
-import { constants, copyFileSync, existsSync, statSync } from "node:fs";
+import { constants, copyFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 import { probe } from "../lib/media.mjs";
 import { initWorkspace, Project, VIDEO_EXT, workspaceRoot } from "../lib/project.mjs";
 import { ensureDir, sha256File, slugify, today, UserError } from "../lib/util.mjs";
+
+/** `base`, or `base-2`, `base-3`… when a reel of any date already uses it. */
+export function uniqueSlug(projects, base) {
+  const taken = new Set((existsSync(projects) ? readdirSync(projects) : []).map((d) => d.replace(/^\d{4}-\d{2}-\d{2}-/, "")));
+  let slug = base;
+  for (let i = 2; taken.has(slug); i++) slug = `${base}-${i}`;
+  return slug;
+}
 
 export async function ingest(file, { name, root = workspaceRoot() } = {}) {
   const original = resolve(file);
@@ -22,9 +30,11 @@ export async function ingest(file, { name, root = workspaceRoot() } = {}) {
   if (info.duration > 600) throw new UserError("That clip is over 10 minutes, so trim it to the part you want first.", { code: "too_long" });
   if (!info.has_audio) throw new UserError("That clip has no sound, so there's nothing to caption.", { code: "no_audio" });
 
-  const slug = slugify(name || basename(original, extname(original)));
-  let dir = join(root, "Projects", `${today()}-${slug}`);
-  for (let i = 2; existsSync(dir); i++) dir = join(root, "Projects", `${today()}-${slug}-${i}`);
+  // The slug names the finished files in Exports, so it is unique across every reel: two clips
+  // called IMG_0001 never overwrite each other's video.
+  const base = slugify(name || basename(original, extname(original)));
+  const slug = uniqueSlug(join(root, "Projects"), base);
+  const dir = join(root, "Projects", `${today()}-${slug}`);
   ensureDir(join(dir, "source"));
   ensureDir(join(dir, "logs"));
   const copy = join(dir, "source", basename(original));

@@ -1,0 +1,10 @@
+<style>
+  .rc { background: #FBF6EA; color: #2A211A; border-radius: 14px; padding: 0 0 18px; text-align: left; overflow: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28); min-width: 480px; }
+  .h { height: 40px; background: var(--fx-accent); margin-bottom: 12px; }
+  .p { display: block; font-size: 50px; line-height: 1.6; margin: 0 40px; border-bottom: 3px solid rgba(42, 33, 26, 0.18); }
+</style>
+<div class="rc"><div class="h"></div><div class="d">{{parts}}</div></div>
+<script>
+  tl.fromTo(q(".rc"), { opacity: 0, rotation: -5, y: 60 }, { opacity: 1, rotation: -1.2, y: 0, duration: 0.4, ease: "back.out(1.5)" }, 0);
+  tl.fromTo(q(".p"), { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power1.out", stagger: 0.45 }, 0.3);
+</script>

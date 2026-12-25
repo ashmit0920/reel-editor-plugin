@@ -1,0 +1,9 @@
+<style>
+  .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  svg { position: absolute; left: 0; top: 0; }
+</style>
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" fill="none" stroke="var(--fx-bare)" stroke-width="7" stroke-linecap="round" opacity="0.92"><path class="dr" pathLength="1" d="M40 200 V40 H200" /><path class="dr" pathLength="1" d="M880 40 H1040 V200" /><path class="dr" pathLength="1" d="M1040 1720 V1880 H880" /><path class="dr" pathLength="1" d="M200 1880 H40 V1720" /></svg>
+<script>
+  tl.fromTo(q(".dr"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", stagger: 0.06 }, 0);
+  tl.fromTo(q("svg"), { opacity: 0.92 }, { opacity: 0, duration: 0.3, ease: "none", immediateRender: false }, D - 0.3);
+</script>

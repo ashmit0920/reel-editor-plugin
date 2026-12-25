@@ -2,6 +2,7 @@
 // Claude writes plan.json with its judgement; draftPlan gives a sensible starting point and
 // checkPlan enforces the rules so a bad plan never reaches the render.
 import { copyFileSync, existsSync } from "node:fs";
+import { checkEffect, FULL_FRAME, hookEndOf, loadEffect } from "../lib/effects.mjs";
 import { applyTweak, loadLook } from "../lib/look.mjs";
 import { Project } from "../lib/project.mjs";
 import { SFX } from "../lib/sound.mjs";
@@ -140,7 +141,7 @@ export function checkPlan(projectDir) {
   }
   titleTimes.sort((a, b) => a - b);
   for (let i = 1; i < titleTimes.length; i++) if (titleTimes[i] - titleTimes[i - 1] < 4) warnings.push("two titles are less than 4 s apart");
-  const hookEnd = (look.titles.hook.start || 0) + look.titles.hook.duration;
+  const hookEnd = hookEndOf(plan, look);
   if (plan.hook?.show && titleTimes.some((t) => t < hookEnd + 0.5)) problems.push("a title starts while the hook is still on screen");
   for (const id of plan.highlights || []) if (!kept.has(id)) problems.push(`highlight ${id} is not a word that stays in the cut`);
   for (const [i, z] of (plan.zooms || []).entries()) if (!kept.has(z.at)) problems.push(`zooms[${i}].at (${z.at}) is not a word that stays in the cut`);
@@ -148,6 +149,22 @@ export function checkPlan(projectDir) {
     if (!kept.has(s.at)) problems.push(`sfx[${i}].at (${s.at}) is not a word that stays in the cut`);
     if (!SFX[s.sound]) problems.push(`sfx[${i}].sound "${s.sound}" is not in the sound kit (${Object.keys(SFX).join(", ")})`);
   }
+  const effects = (plan.effects || []).map((entry) => ({ entry, e: loadEffect(entry?.id) }));
+  for (const [i, { entry, e }] of effects.entries()) {
+    // Without words of its own, an opening or closing effect shows the plan's line, so that has to fit.
+    const own = e?.role === "hook" ? plan.hook?.text : e?.role === "end" ? plan.end_card?.text : null;
+    problems.push(...checkEffect({ ...entry, text: entry?.text || own || entry?.text }, e, `effects[${i}]`));
+    if (!e || ["hook", "end"].includes(e.role)) continue;
+    if (!entry.at && !FULL_FRAME.has(e.role)) problems.push(`effects[${i}].at is needed: the word it starts on`);
+    else if (!entry.at && e.role === "transition") problems.push(`effects[${i}].at is needed: the word the new part starts on`);
+    else if (entry.at && !kept.has(entry.at)) problems.push(`effects[${i}].at (${entry.at}) is not a word that stays in the cut`);
+    else if (!FULL_FRAME.has(e.role) && plan.hook?.show && kept.get(entry.at).start < hookEnd) problems.push(`effects[${i}] starts while the hook is still on screen`);
+  }
+  for (const role of ["hook", "end"]) if (effects.filter((x) => x.e?.role === role).length > 1) problems.push(`only one ${role} effect fits in a reel`);
+  if (effects.some((x) => x.e?.role === "hook") && !plan.hook?.show) problems.push("a hook effect needs hook.show to be true");
+  const timed = effects.filter((x) => x.e && x.entry.at && kept.has(x.entry.at) && !FULL_FRAME.has(x.e.role)).map((x) => ({ s: kept.get(x.entry.at).start, d: x.entry.seconds ?? x.e.seconds, id: x.e.id })).sort((a, b) => a.s - b.s);
+  for (let i = 1; i < timed.length; i++) if (timed[i].s < timed[i - 1].s + timed[i - 1].d) warnings.push(`${timed[i].id} starts while ${timed[i - 1].id} is still on screen`);
+  if (effects.length > Math.max(3, Math.ceil(edl.duration / 8))) warnings.push("more than one effect every 8 s will feel busy");
   for (const [id, text] of Object.entries(plan.caption_fixes || {})) {
     if (!all.has(id)) problems.push(`caption_fixes: ${id} is not a transcript word`);
     // "" hides a word from the captions (it is still heard); otherwise 1 to 3 words.
@@ -176,6 +193,12 @@ export function planMarkdown(plan, look, edl, kept, meta) {
     lines.push("");
     lines.push("**Titles:**");
     for (const t of plan.titles) lines.push(`- ${mmss(kept.get(t.at)?.start ?? 0)} “${t.text}”`);
+  }
+  const fx = (plan.effects || []).map((x) => ({ x, e: loadEffect(x.id) })).filter((o) => o.e);
+  if (fx.length) {
+    lines.push("");
+    lines.push("**Effects:**");
+    for (const { x, e } of fx) lines.push(`- ${e.role === "hook" ? "Opening" : e.role === "end" ? "Ending" : x.at ? mmss(kept.get(x.at)?.start ?? 0) : "Throughout"}: ${e.name}${x.text ? ` “${x.text.replace(/\s*\|\s*/g, ", ")}”` : ""}`);
   }
   const hl = (plan.highlights || []).map((id) => kept.get(id)?.text).filter(Boolean);
   if (hl.length) lines.push("", `**Highlighted words:** ${hl.map((t) => t.replace(/[.,!?;:]/g, "")).join(", ")}`);

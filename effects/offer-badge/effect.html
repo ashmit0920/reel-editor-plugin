@@ -1,0 +1,11 @@
+<style>
+  .bd { position: relative; width: 330px; height: 330px; }
+  .bd svg { position: absolute; left: 0; top: 0; }
+  .t { position: absolute; left: 40px; top: 0; width: 250px; height: 330px; display: flex; align-items: center; justify-content: center; font-size: 74px; line-height: 1; color: var(--fx-on-accent); }
+</style>
+<div class="bd"><svg class="s" width="330" height="330" viewBox="-165 -165 330 330"><g fill="var(--fx-accent)"><circle r="138" /><circle cx="138" r="24" /><circle cx="119.5" cy="69" r="24" /><circle cx="69" cy="119.5" r="24" /><circle cy="138" r="24" /><circle cx="-69" cy="119.5" r="24" /><circle cx="-119.5" cy="69" r="24" /><circle cx="-138" r="24" /><circle cx="-119.5" cy="-69" r="24" /><circle cx="-69" cy="-119.5" r="24" /><circle cy="-138" r="24" /><circle cx="69" cy="-119.5" r="24" /><circle cx="119.5" cy="-69" r="24" /></g><circle r="122" fill="none" stroke="var(--fx-on-accent)" stroke-width="4" stroke-dasharray="4 14" stroke-linecap="round" /></svg><div class="t d">{{text}}</div></div>
+<script>
+  tl.fromTo(q(".s"), { scale: 0, rotation: -160, transformOrigin: "50% 50%" }, { scale: 1, rotation: 0, transformOrigin: "50% 50%", duration: 0.55, ease: "back.out(1.4)" }, 0);
+  tl.fromTo(q(".s"), { rotation: 0 }, { rotation: 20, duration: D - 0.6, ease: "none", immediateRender: false }, 0.6);
+  tl.fromTo(q(".t"), { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.9)" }, 0.3);
+</script>

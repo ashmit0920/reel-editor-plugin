@@ -21,6 +21,8 @@ export const INCLUDE = [
   "skills",
   "scripts",
   "looks",
+  "effects",
+  "studio",
   "fonts",
   "models",
   "config",

@@ -3,7 +3,7 @@
 **Does my video leave my computer?**
 No. Cutting, captions, speech-to-text and making the video all happen on your computer. Claude
 sees the words you said (to pick the best cut and the title) and small still pictures from your
-clip (to show you the looks), the same way it sees anything you share in a chat.
+clip (to show you the looks) or from the files you ask it to sort, the same way it sees anything you share in a chat.
 
 **Does Reel Studio collect usage data?**
 Reel Studio itself sends nothing. The open-source video engine it's built on has optional
@@ -42,3 +42,14 @@ After setup, yes. Making reels needs no internet connection, though Claude itsel
 **What's the sample clip?**
 A short public-domain clip from NASA of an astronaut talking to camera, so you can try Reel
 Studio before you film anything.
+
+**What does the footage sorter do to my files?**
+It renames them and moves them into folders, only after you approve the table, and it keeps a list
+so everything can be put back. It never deletes, replaces or edits a file.
+
+**Can someone else open the studio page?**
+No. It answers only your own computer, and only the page Claude opened for you.
+
+**Can I use the effects in reels I'm paid to make?**
+The effects were drawn for Reel Studio and use its own bundled fonts, so nothing in them belongs to
+someone else.

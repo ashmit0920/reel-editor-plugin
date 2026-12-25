@@ -1,0 +1,9 @@
+<style>
+  .t { max-width: 740px; }
+  .p { font-size: 50px; line-height: 1.1; padding: 12px 34px 18px; margin: 10px; border-radius: 999px; background: var(--fx-card); color: var(--fx-on-card); }
+  .p1, .p2 { background: var(--fx-accent); color: var(--fx-on-accent); }
+</style>
+<div class="t d">{{parts}}</div>
+<script>
+  [-5, 4, -3, 6].forEach((r, i) => { if (document.querySelector(q(".p" + i))) tl.fromTo(q(".p" + i), { opacity: 0, y: -90, rotation: r * 5 }, { opacity: 1, y: 0, rotation: r, duration: 0.5, ease: "bounce.out" }, i * 0.16); });
+</script>

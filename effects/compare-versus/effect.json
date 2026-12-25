@@ -1,0 +1,22 @@
+{
+  "name": "This or that",
+  "group": "youtube",
+  "order": 9,
+  "role": "hook",
+  "about": "Two choices face each other with a versus between them.",
+  "seconds": 2.8,
+  "text": {
+    "help": "first | second",
+    "example": "phone camera | real camera",
+    "max_words": 6,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "stack": "parts",
+    "pad_w": 120,
+    "pad_h": 130
+  }
+}

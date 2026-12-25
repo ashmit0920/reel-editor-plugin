@@ -1,0 +1,17 @@
+{
+  "name": "Takeaway",
+  "group": "coaches",
+  "order": 10,
+  "role": "title",
+  "about": "A labelled card for the one thing to remember.",
+  "seconds": 2.8,
+  "text": {
+    "help": "the one thing to remember",
+    "example": "say it in one breath",
+    "max_words": 9
+  },
+  "size": {
+    "pad_w": 0,
+    "pad_h": 210
+  }
+}

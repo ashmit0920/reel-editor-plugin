@@ -1,0 +1,14 @@
+<style>
+  .pin { position: relative; width: 96px; height: 124px; }
+  .rg { width: 90px; height: 20px; border-radius: 50%; border: 5px solid var(--fx-bare); margin-top: -12px; }
+  .col { gap: 8px; }
+  .card { padding: 16px 42px 24px; }
+  .a { font-size: 38px; }
+  .z { font-size: 66px; }
+</style>
+<div class="col"><svg class="pin" viewBox="0 0 48 62"><path fill="var(--fx-accent)" d="M24 61 C24 61 46 36 46 23 A22 22 0 1 0 2 23 C2 36 24 61 24 61 Z" /><circle cx="24" cy="23" r="9" fill="var(--fx-on-accent)" /></svg><div class="rg"></div><div class="card"><div class="a b">{{1}}</div><div class="z d">{{2}}</div></div></div>
+<script>
+  tl.fromTo(q(".pin"), { opacity: 0, y: -160 }, { opacity: 1, y: 0, duration: 0.5, ease: "bounce.out" }, 0);
+  tl.fromTo(q(".rg"), { opacity: 0, scale: 0.2 }, { opacity: 0.9, scale: 1, duration: 0.4, ease: "power2.out" }, 0.25);
+  tl.fromTo(q(".card"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.5);
+</script>

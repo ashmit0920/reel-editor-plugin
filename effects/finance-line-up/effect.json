@@ -1,0 +1,21 @@
+{
+  "name": "Rising line",
+  "group": "niches",
+  "order": 5,
+  "role": "callout",
+  "about": "Money: a line climbs across a small chart to your figure.",
+  "seconds": 3,
+  "text": {
+    "help": "figure | what it is",
+    "example": "+18% | since March",
+    "max_words": 6,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 700,
+    "h": 380
+  }
+}

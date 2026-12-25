@@ -1,0 +1,13 @@
+{
+  "name": "Three, two, one",
+  "group": "youtube",
+  "order": 7,
+  "role": "callout",
+  "about": "A quick three, two, one in a circle that empties each time.",
+  "seconds": 2.4,
+  "size": {
+    "w": 280,
+    "h": 280
+  },
+  "wordless": true
+}

@@ -1,0 +1,14 @@
+<style>
+  .wrap { width: 720px; display: flex; flex-direction: column; gap: 18px; }
+  .bar { position: relative; height: 104px; border-radius: 18px; background: rgba(20, 19, 18, 0.72); overflow: hidden; }
+  .f { position: absolute; left: 0; top: 0; width: 100%; height: 104px; background: var(--fx-card); transform-origin: 0 50%; }
+  .lb { position: absolute; left: 14px; top: 14px; height: 76px; line-height: 70px; padding: 0 24px; border-radius: 12px; font-size: 46px; background: #161514; color: #F5F2EC; }
+</style>
+<div class="wrap"><div class="bar"><div class="f f1"></div><div class="lb d l1">{{1}}</div></div><div class="bar"><div class="f f2"></div><div class="lb d l2">{{2}}</div></div></div>
+<script>
+  const num = (s) => Number((document.querySelector(q(s)).textContent.match(/[\d.]+/) || [50])[0]);
+  const a = num(".l1"), b = num(".l2"), top = Math.max(a, b, 1), all = a + b > 0 ? Math.max(a + b, top) : 100;
+  tl.fromTo(q(".bar"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", stagger: 0.12 }, 0);
+  tl.fromTo(q(".f1"), { scaleX: 0 }, { scaleX: a / all, duration: 0.8, ease: "power3.out" }, 0.4);
+  tl.fromTo(q(".f2"), { scaleX: 0 }, { scaleX: b / all, duration: 0.8, ease: "power3.out" }, 0.55);
+</script>

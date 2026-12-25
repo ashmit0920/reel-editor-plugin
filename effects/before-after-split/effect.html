@@ -1,0 +1,13 @@
+<style>
+  .wrap { display: flex; width: 780px; border-radius: 22px; overflow: hidden; }
+  .h { width: 390px; min-height: 230px; padding: 28px 26px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .l { font-size: 30px; opacity: 0.85; }
+  .t { font-size: 56px; }
+  .a { background: #2B2A28; color: #F2EEE6; }
+  .z { background: var(--fx-card); color: var(--fx-on-card); }
+</style>
+<div class="wrap"><div class="h a"><div class="l b">before</div><div class="t d">{{1}}</div></div><div class="h z"><div class="l b">after</div><div class="t d">{{2}}</div></div></div>
+<script>
+  tl.fromTo(q(".a"), { opacity: 0, x: -200 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0);
+  tl.fromTo(q(".z"), { opacity: 0, x: 200 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.55);
+</script>

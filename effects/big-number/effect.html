@@ -1,0 +1,11 @@
+<style>
+  .no { font-size: 170px; line-height: 1.1; }
+  .l { font-size: 44px; }
+</style>
+<div class="col bare"><div class="no d pop">{{digits}}</div><div class="l b">{{2}}</div></div>
+<script>
+  document.querySelectorAll(q(".od-s")).forEach((el, i) => {
+    tl.fromTo(el, { yPercent: 0 }, { yPercent: -10 * Number(el.dataset.to), duration: 0.9 + i * 0.12, ease: "power3.out" }, 0);
+  });
+  tl.fromTo(q(".l"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.5);
+</script>

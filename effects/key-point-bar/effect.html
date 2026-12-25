@@ -1,0 +1,10 @@
+<style>
+  .wrap { position: relative; padding: 18px 0 18px 46px; overflow: hidden; }
+  .bar { position: absolute; left: 0; top: 0; width: 14px; height: 100%; border-radius: 7px; background: var(--fx-pop); transform-origin: 50% 0; }
+  .t { text-align: left; max-width: 700px; }
+</style>
+<div class="wrap"><div class="bar"></div><div class="t d bare">{{text}}</div></div>
+<script>
+  tl.fromTo(q(".bar"), { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "power3.out" }, 0);
+  tl.fromTo(q(".t"), { opacity: 0, x: -70 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 0.18);
+</script>

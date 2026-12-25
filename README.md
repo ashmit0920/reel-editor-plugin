@@ -4,8 +4,8 @@ A Claude plugin that turns a raw talking-head clip into a finished, captioned 10
 buttons instead of prompts. Built on the open-source [HyperFrames](https://github.com/heygen-com/hyperframes)
 engine (Apache-2.0); everything is made on the person's own computer.
 
-**Status: Milestone 4 (installer and polish) — in review.** See
-[docs/milestone-4-report.md](docs/milestone-4-report.md), [docs/milestone-3-report.md](docs/milestone-3-report.md),
+**Status: Milestone 5 (v1.1 bonuses) — in review.** See
+[docs/milestone-5-report.md](docs/milestone-5-report.md), [docs/milestone-4-report.md](docs/milestone-4-report.md), [docs/milestone-3-report.md](docs/milestone-3-report.md),
 [docs/milestone-2-report.md](docs/milestone-2-report.md) and, for the engine spike,
 [docs/spike-report.md](docs/spike-report.md).
 
@@ -37,6 +37,12 @@ Inbox clip ─ ingest ─ normalise ─ transcribe ─ cut list ─ look preview
            ─▶ [Done / Shorter / Bigger captions / More changes] ─▶ [Save as my look] [Next clip]
 ```
 
+Also in v1.1: **many clips in one look** (`skills/batch`), an **effects board** of 60 pieces
+inserted by tag (`effects/`), a **footage sorter** that moves nothing until approved and can undo
+everything (`skills/footage-sorter`), **help and reel review** grounded in `docs/user`
+(`skills/help`), and a **studio page** on 127.0.0.1 (`studio/`). What each does, for people:
+[docs/user/features.md](docs/user/features.md).
+
 ## Layout
 
 ```
@@ -45,10 +51,15 @@ skills/
   reel-studio/        the studio flow (SKILL.md) + references: cuts, plan, copy
   install/            first-time setup and repair
   look-builder/       the person's own looks: from their reels, a reel they like, or saved changes
+  batch/              many clips in one look
+  footage-sorter/     look at, name and file a folder of footage, with undo
+  help/               answers from docs/user; reviews a finished reel
 scripts/
   rs.mjs              one command line for every step; prints one JSON object
   rs, rs.cmd          launchers that find our own Node first (macOS/Linux, Windows)
   bootstrap.sh/.ps1   fetch the pinned Node into ~/.reel-studio/runtime when there is none
+  build-effects.mjs   makes effect previews, effects/manifest.json and effects/board.html
+  studio-server.mjs   the studio page's server (127.0.0.1, one-time key)
   build-package.mjs   makes dist/reel-studio.zip and checks Cowork's limits
   stages/             ingest, normalise, transcribe, cuts, plan, compose, preview, qa,
                       render (+deliver), look-previews, looks (save as my look),
@@ -59,6 +70,8 @@ scripts/
 config/               engine.json (pinned engine, targets), safe-zones.json (per platform),
                       runtime.json (pinned Node and FFmpeg downloads with SHA-256s)
 samples/              the sample clip people can try first (credited in its README)
+effects/              <id>/effect.json, effect.html, preview.mp4, preview.jpg; board.html
+studio/               the studio page; tokens.css is shared with the effects board
 looks/                linen, sticker, mono, marquee: look.json + look.css each
 fonts/                8 OFL families from Fontsource, shared by every look (catalog.json)
 models/yunet/         face-finding model (MIT), run on the engine's OpenCV
@@ -83,7 +96,10 @@ npm test                              # unit tests, about a second
 bash tests/run.sh                     # unit + every clip in every look (hours); LOOKS="mono" for one
 node scripts/rs.mjs auto "<clip>" --look sticker   # the whole studio, unattended (rules-based plan)
 node tests/e2e/run.mjs --look mono    # every test clip in one look
+node tests/e2e/batch.mjs              # 10 short clips through one real batch (about 10 min)
 node tests/e2e/clean-install.mjs      # the install flow on a pretend clean computer (1 min)
+node scripts/build-effects.mjs        # after changing an effect: previews, manifest, board
+node tests/e2e/effect-sizes.cjs       # do effects fit the room they ask for, in every look
 node scripts/build-package.mjs        # dist/reel-studio.zip
 ```
 

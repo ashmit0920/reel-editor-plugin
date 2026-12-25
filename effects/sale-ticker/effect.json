@@ -1,0 +1,17 @@
+{
+  "name": "Ticker band",
+  "group": "brands",
+  "order": 9,
+  "role": "callout",
+  "about": "A coloured band with your words running along it.",
+  "seconds": 3,
+  "text": {
+    "help": "a few words",
+    "example": "last day today",
+    "max_words": 5
+  },
+  "size": {
+    "w": 800,
+    "h": 110
+  }
+}

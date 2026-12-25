@@ -1,0 +1,20 @@
+{
+  "name": "Word stack",
+  "group": "creators",
+  "order": 3,
+  "role": "hook",
+  "about": "Words land one under another, each a different size, like a poster.",
+  "seconds": 2.8,
+  "text": {
+    "help": "two to five short words",
+    "example": "post it anyway",
+    "max_words": 5
+  },
+  "size": {
+    "stack": "words",
+    "pad_w": 0,
+    "pad_h": 0,
+    "line": 1.12
+  },
+  "bare": true
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Typed line",
+  "group": "youtube",
+  "order": 11,
+  "role": "title",
+  "about": "A line types itself out with a blinking cursor.",
+  "seconds": 2.8,
+  "text": {
+    "help": "a short line",
+    "example": "here's what I'd do",
+    "max_words": 7
+  },
+  "size": {
+    "pad_w": 0,
+    "pad_h": 0
+  },
+  "bare": true
+}

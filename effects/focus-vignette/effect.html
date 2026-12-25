@@ -1,0 +1,8 @@
+<style>
+  .v { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: radial-gradient(ellipse 62% 52% at 50% 42%, transparent 40%, rgba(8, 6, 4, 0.78) 100%); }
+</style>
+<div class="v"></div>
+<script>
+  tl.fromTo(q(".v"), { opacity: 0 }, { opacity: 1, duration: 0.6, ease: "power2.out" }, 0);
+  tl.fromTo(q(".v"), { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power2.in", immediateRender: false }, D - 0.5);
+</script>

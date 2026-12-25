@@ -1,0 +1,9 @@
+<style>
+  .t { max-width: 780px; line-height: 1.42; }
+  .w { position: relative; padding: 0 0.22em; margin: 0.04em 0.05em; background: var(--fx-card); color: var(--fx-on-card); }
+  .w1 { background: var(--fx-accent); color: var(--fx-on-accent); }
+</style>
+<div class="t d">{{words}}</div>
+<script>
+  tl.fromTo(q(".w"), { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.28, ease: "power2.out", stagger: 0.11 }, 0);
+</script>

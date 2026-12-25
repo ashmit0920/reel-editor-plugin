@@ -1,0 +1,18 @@
+{
+  "name": "Reaction burst",
+  "group": "creators",
+  "order": 8,
+  "role": "callout",
+  "about": "One loud word with lines bursting out from behind it.",
+  "seconds": 1.6,
+  "text": {
+    "help": "one or two words",
+    "example": "wait, what?",
+    "max_words": 2
+  },
+  "size": {
+    "pad_w": 270,
+    "pad_h": 230
+  },
+  "bare": true
+}

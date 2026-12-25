@@ -1,0 +1,10 @@
+<style>
+  .cal { width: 300px; border-radius: 26px; overflow: hidden; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); perspective: 900px; background: #F7F3EA; }
+  .h { font-size: 44px; line-height: 84px; }
+  .n { font-size: 170px; line-height: 220px; color: #1C1B1A; background: #F7F3EA; transform-origin: 50% 0; }
+</style>
+<div class="cal"><div class="h b accent">{{1}}</div><div class="n d">{{2}}</div></div>
+<script>
+  tl.fromTo(q(".cal"), { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.9)" }, 0);
+  tl.fromTo(q(".n"), { rotationX: -100, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.6, ease: "bounce.out" }, 0.3);
+</script>

@@ -1,0 +1,23 @@
+{
+  "name": "Paper tape",
+  "group": "creators",
+  "order": 4,
+  "role": "hook",
+  "about": "Your line on two torn strips of tape, stuck on slightly crooked.",
+  "seconds": 2.6,
+  "text": {
+    "help": "your line in two parts: first | second",
+    "example": "the camera is fine | your light isn't",
+    "max_words": 10,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "stack": "parts",
+    "pad_w": 110,
+    "pad_h": 80,
+    "line": 1.3
+  }
+}

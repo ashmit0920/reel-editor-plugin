@@ -1,0 +1,21 @@
+{
+  "name": "Product label",
+  "group": "brands",
+  "order": 3,
+  "role": "callout",
+  "about": "A pointer line with the product's name and one detail.",
+  "seconds": 2.8,
+  "text": {
+    "help": "name | one detail",
+    "example": "oat hand cream | 48 hours soft",
+    "max_words": 8,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 600,
+    "h": 160
+  }
+}

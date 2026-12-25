@@ -1,0 +1,9 @@
+{
+  "name": "Unboxing doors",
+  "group": "brands",
+  "order": 7,
+  "role": "transition",
+  "about": "Two panels meet in the middle, then open on the next shot.",
+  "seconds": 0.9,
+  "sound": "whoosh"
+}

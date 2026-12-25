@@ -1,0 +1,9 @@
+{
+  "name": "Soft flash",
+  "group": "creators",
+  "order": 10,
+  "role": "transition",
+  "about": "A quick warm flash to cover the join between two parts.",
+  "seconds": 0.4,
+  "sound": "click"
+}

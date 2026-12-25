@@ -50,6 +50,10 @@ project's `logs/` folder; never paste logs, stack traces or paths of internal fi
 | `deliver` | MP4, subtitles (SRT), cover image and post text, copied to `~/Reel Studio/Exports` | 1 s |
 | `tweak <name>` | Quick change to this reel's look: `bigger-captions`, `smaller-captions`, `warmer-colours`, `cooler-colours`, `new-highlight`, `calmer`, `livelier`, `less-sound`, `more-sound` | instant |
 | `save-look --name "<name>"` | Saves this reel's look, with its quick changes, as the person's own look | instant |
+| `effects [<group or id>]` | The effects board: what each effect is and the words it takes (see [references/effects.md](references/effects.md)) | instant |
+| `review` | Checks a finished video against its look's checklist; saves six stills | 5 s |
+| `studio [stop]` | Opens the studio page on this computer; returns its `url` | instant |
+| `next-action` | What the person last pressed on the studio page, once | instant |
 | `open "<file or folder>"` | Opens it on the person's computer | instant |
 | `status` | Which steps are done and what's next | instant |
 
@@ -63,6 +67,8 @@ updated, so I'm making a quick test video first." and run `doctor --test-render`
 going on. Keep `speed.say` to set expectations before the first long step.
 
 ### 1. Pick the clip
+With three or more new clips, offer **One reel** / **All of them in one look** (the batch skill).
+
 Run `inbox`. If there are no new clips, say: "Drop a clip into the Inbox folder in Reel Studio and
 I'll take it from there." Offer **I've added a clip** / **Open the Inbox folder** (`open` it) /
 **Try the sample clip** / **Not now**. The sample: run `sample`, then use the clip it returns. If there are clips, ask which one (newest first, up to 4; name them by file name and
@@ -105,7 +111,9 @@ Tight whenever Natural is still over 75 s; put the recommended one first. Run `c
 
 ### 5. Plan — the person approves
 Write `plan.json` in the project folder with your judgement, following
-[references/plan.md](references/plan.md) exactly. Run `plan`. If `problems` is not empty, fix
+[references/plan.md](references/plan.md) exactly. If they pasted "use effect: …" or asked for
+something that moves, add it as in [references/effects.md](references/effects.md); otherwise use no
+effects, or one where it clearly helps. Run `plan`. If `problems` is not empty, fix
 `plan.json` and run it again; never show problems to the person. Run `preview` ("Laying it
 out…").
 
@@ -134,6 +142,7 @@ Give the suggested post text from the plan. Ask:
 **Done** / **Shorter** / **Bigger captions** / **More changes**.
 - More changes → **Different opening line** / **Swap look** / **Change the style** /
   **Sound or a word**.
+  - They paste "use effect: …" → add it ([references/effects.md](references/effects.md)).
   - Change the style → **Warmer colours** / **Cooler colours** / **New highlight colour** /
     **Calmer pace** (Livelier pace under Other when the look is already calm).
   - Sound or a word → **Less sound** / **More sound** / **No music** / **Fix a word**.
@@ -160,6 +169,31 @@ Give the suggested post text from the plan. Ask:
   **Less sound** / **More sound**: `tweak warmer-colours|cooler-colours|new-highlight|calmer|less-sound|more-sound`
   → `qa` → `render` → `deliver`. A calmer or livelier pace changes zooms only, never the cut.
 - **No music**: `"music": false` in `plan.json` → `plan` → `qa` → `render` → `deliver`.
+
+## The studio page (optional)
+
+A page in their browser that shows their reels, each look on their own video, the plan, the finished
+video and the effects board. Offer it once, when someone would rather look than read ("Would you
+like to see this in your browser?": **Open the studio page** / **Stay here**), or when they ask. Run
+`studio`, then `open` its `url`. If this session has no browser to open, skip it: everything on the
+page can be done here.
+
+Its buttons leave a note and copy a sentence. When the person comes back ("done", "go on", or they
+paste the sentence), run `next-action` and do what it says, with the same steps as the button here:
+
+| `kind` | Do |
+|---|---|
+| `make-reel` | step 1 with its `clip` |
+| `make-batch` | the batch skill |
+| `continue` | `status`, then the next step |
+| `pick-look` / `pick-cut` | `look <look>` / `cut --mode <mode>`, then on to the next step |
+| `approve-plan` | step 6 |
+| `change` | the change with that name, below |
+| `save-look` | step 8 |
+| `use-effect` | [references/effects.md](references/effects.md) |
+
+`action: null` means nothing was pressed: ask what they'd like. If the reel isn't the one you were
+on, say which one you're changing. A note counts as their choice for these things only.
 
 ## Rules
 - Never change or move anything in the person's Inbox; the studio works on copies.

@@ -1,0 +1,12 @@
+<style>
+  .row { gap: 0; align-items: stretch; }
+  .dt { width: 200px; padding: 18px 0 22px; border-radius: 20px 0 0 20px; }
+  .n { font-size: 110px; line-height: 1; }
+  .m { font-size: 42px; }
+  .w8 { width: 500px; display: flex; align-items: center; justify-content: center; border-radius: 0 20px 20px 0; padding: 20px 34px; font-size: 58px; line-height: 1.05; background: var(--fx-card); color: var(--fx-on-card); }
+</style>
+<div class="row"><div class="dt accent"><div class="n d">{{1}}</div><div class="m b">{{2}}</div></div><div class="w8 d">{{3}}</div></div>
+<script>
+  tl.fromTo(q(".dt"), { opacity: 0, y: -90 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, 0);
+  tl.fromTo(q(".w8"), { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: "power3.inOut" }, 0.3);
+</script>

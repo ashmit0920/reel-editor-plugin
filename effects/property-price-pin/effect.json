@@ -1,0 +1,21 @@
+{
+  "name": "Map pin",
+  "group": "niches",
+  "order": 3,
+  "role": "callout",
+  "about": "Property: a map pin drops in with the place and the price.",
+  "seconds": 2.8,
+  "text": {
+    "help": "place | price",
+    "example": "Hackney | £525,000",
+    "max_words": 6,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 400,
+    "h": 310
+  }
+}

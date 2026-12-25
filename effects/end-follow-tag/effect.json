@@ -1,0 +1,18 @@
+{
+  "name": "Follow tag",
+  "group": "creators",
+  "order": 12,
+  "role": "end",
+  "about": "A closing tag whose plus sign turns into a tick.",
+  "seconds": 2.4,
+  "text": {
+    "help": "a short closing line",
+    "example": "follow for part two",
+    "max_words": 5
+  },
+  "size": {
+    "font": 48,
+    "pad_w": 110,
+    "pad_h": 60
+  }
+}

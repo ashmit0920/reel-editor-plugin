@@ -1,0 +1,12 @@
+<style>
+  .card { width: 720px; text-align: left; }
+  .no { font-size: 92px; }
+  .tr { height: 34px; border-radius: 17px; background: rgba(128, 128, 128, 0.35); overflow: hidden; margin: 14px 0 16px; }
+  .fl { height: 34px; border-radius: 17px; background: var(--fx-on-card); transform-origin: 0 50%; width: 100%; }
+  .l { font-size: 40px; }
+</style>
+<div class="card"><div class="no d">{{1}}</div><div class="tr"><div class="fl"></div></div><div class="l b">{{2}}</div></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0);
+  tl.fromTo(q(".fl"), { scaleX: 0 }, { scaleX: PCT / 100, duration: 0.9, ease: "power3.out" }, 0.25);
+</script>

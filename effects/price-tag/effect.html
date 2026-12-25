@@ -1,0 +1,11 @@
+<style>
+  .wrap { position: relative; transform-origin: 50% 0; padding-top: 70px; }
+  .st { position: absolute; left: 50%; top: 0; width: 5px; height: 92px; margin-left: -2px; background: var(--fx-bare); }
+  .tg { padding: 62px 56px 38px; clip-path: polygon(24% 0, 76% 0, 100% 26%, 100% 100%, 0 100%, 0 26%); background: var(--fx-card); color: var(--fx-on-card); font-size: 100px; line-height: 1; }
+  .ho { position: absolute; left: 50%; top: 88px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: #161514; }
+</style>
+<div class="wrap"><div class="tg d">{{text}}</div><div class="st"></div><div class="ho"></div></div>
+<script>
+  tl.fromTo(q(".wrap"), { opacity: 0, y: -140 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0);
+  tl.fromTo(q(".wrap"), { rotation: 16 }, { rotation: 0, duration: 1.7, ease: "elastic.out(1.1, 0.28)" }, 0.15);
+</script>

@@ -1,0 +1,18 @@
+{
+  "name": "Key point",
+  "group": "coaches",
+  "order": 2,
+  "role": "title",
+  "about": "A colour bar grows down the side and your point slides out from it.",
+  "seconds": 2.4,
+  "text": {
+    "help": "one short point",
+    "example": "clarity beats confidence",
+    "max_words": 7
+  },
+  "size": {
+    "pad_w": 110,
+    "pad_h": 60
+  },
+  "bare": true
+}

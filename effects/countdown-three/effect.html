@@ -1,0 +1,15 @@
+<style>
+  .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .o { position: relative; width: 260px; height: 260px; }
+  .o svg { position: absolute; left: 0; top: 0; transform: rotate(-90deg); }
+  .n { position: absolute; left: 0; top: 0; width: 260px; line-height: 256px; font-size: 150px; }
+</style>
+<div class="o bare"><svg width="260" height="260" viewBox="0 0 260 260" fill="rgba(0,0,0,0.45)" stroke="var(--fx-pop)" stroke-width="14"><circle class="dr" pathLength="1" cx="130" cy="130" r="118" /></svg><div class="n n3 d">3</div><div class="n n2 d">2</div><div class="n n1 d">1</div></div>
+<script>
+  const s = D / 3;
+  [3, 2, 1].forEach((k, i) => {
+    tl.fromTo(q(".n" + k), { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "power3.out" }, i * s);
+    if (i < 2) tl.set(q(".n" + k), { opacity: 0 }, (i + 1) * s);
+    tl.fromTo(q(".dr"), { strokeDashoffset: 0 }, { strokeDashoffset: 1, duration: s - 0.02, ease: "none", immediateRender: i === 0 }, i * s);
+  });
+</script>

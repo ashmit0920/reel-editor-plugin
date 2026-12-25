@@ -13,6 +13,7 @@ and refuses anything that breaks these rules.
   "highlights": ["w26", "w54", "w77"],
   "zooms": [ { "at": "w54", "kind": "punch" } ],
   "sfx": [],
+  "effects": [],
   "music": true,
   "end_card": { "text": "save this for later", "show": true },
   "caption_fixes": { "w103": "downsides", "w104": "" },
@@ -38,6 +39,7 @@ and refuses anything that breaks these rules.
 - **sfx**: extra sound cues `{ "at": id, "sound": name }`; the look already adds sounds for the
   opening, titles and ending, so usually leave this empty. Sounds: chime, chime-low, tick, click,
   pop, whoosh, riser, hit.
+- **effects**: pieces from the effects board, see [effects.md](effects.md). Usually empty or one.
 - **music**: true for a quiet bed under the voice (the look's own music); false for voice only.
 - **end_card**: a short closing line (Linen default "save this for later"). `show: false` to skip.
 - **caption_fixes**: `{ id: "text" }` to correct a misheard word (at most 3 words), or `""` to

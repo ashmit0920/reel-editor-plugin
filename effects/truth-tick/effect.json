@@ -1,0 +1,17 @@
+{
+  "name": "Truth, ticked",
+  "group": "coaches",
+  "order": 5,
+  "role": "title",
+  "about": "The right idea with a tick that draws itself.",
+  "seconds": 2.2,
+  "text": {
+    "help": "the right idea",
+    "example": "you need better light",
+    "max_words": 6
+  },
+  "size": {
+    "pad_w": 210,
+    "pad_h": 70
+  }
+}

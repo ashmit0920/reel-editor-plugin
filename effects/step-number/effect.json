@@ -1,0 +1,23 @@
+{
+  "name": "Step number",
+  "group": "coaches",
+  "order": 1,
+  "role": "title",
+  "about": "A big step number with what to do beside it.",
+  "seconds": 2.4,
+  "text": {
+    "help": "number | what to do",
+    "example": "1 | write the first line",
+    "max_words": 7,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "pad_w": 0,
+    "pad_h": 80,
+    "font": 60
+  },
+  "bare": true
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Slanted wipe",
+  "group": "youtube",
+  "order": 8,
+  "role": "transition",
+  "about": "Three slanted panels sweep across to change the subject.",
+  "seconds": 0.7,
+  "sound": "whoosh"
+}

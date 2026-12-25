@@ -27,7 +27,7 @@ describe("one-file package", () => {
   it("opens with INSTALL.md and has one plugin manifest at the top", () => {
     assert.equal(zip.entries[0].name, "INSTALL.md");
     assert.deepEqual(zip.entries.filter((e) => e.name.endsWith("plugin.json")).map((e) => e.name), [".claude-plugin/plugin.json"]);
-    for (const need of ["skills/install/SKILL.md", "skills/reel-studio/SKILL.md", "scripts/rs", "scripts/rs.cmd", "scripts/bootstrap.sh", "scripts/bootstrap.ps1", "config/runtime.json", "samples/sample-clip.mp4", "docs/user/install-windows.md", "docs/user/troubleshooting.md", "LICENSES.md", "NOTICE"]) {
+    for (const need of ["skills/install/SKILL.md", "skills/reel-studio/SKILL.md", "skills/batch/SKILL.md", "skills/footage-sorter/SKILL.md", "skills/help/SKILL.md", "effects/board.html", "effects/manifest.json", "effects/lower-third/effect.html", "effects/lower-third/preview.mp4", "studio/index.html", "studio/tokens.css", "docs/user/features.md", "scripts/rs", "scripts/rs.cmd", "scripts/bootstrap.sh", "scripts/bootstrap.ps1", "config/runtime.json", "samples/sample-clip.mp4", "docs/user/install-windows.md", "docs/user/troubleshooting.md", "LICENSES.md", "NOTICE"]) {
       assert.ok(zip.entries.some((e) => e.name === need), need);
     }
   });

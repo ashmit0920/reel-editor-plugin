@@ -1,0 +1,12 @@
+<style>
+  .g { position: absolute; border-radius: 50%; }
+  .g1 { left: -520px; top: -300px; width: 1000px; height: 1300px; background: radial-gradient(closest-side, rgba(255, 196, 150, 0.5), rgba(255, 196, 150, 0)); }
+  .g2 { left: 640px; top: 1050px; width: 900px; height: 1200px; background: radial-gradient(closest-side, rgba(255, 160, 170, 0.42), rgba(255, 160, 170, 0)); }
+</style>
+<div class="g g1"></div><div class="g g2"></div>
+<script>
+  tl.fromTo(q(".g"), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "sine.inOut" }, 0);
+  tl.fromTo(q(".g1"), { x: 0, y: 0 }, { x: 160, y: 120, duration: D, ease: "sine.inOut" }, 0);
+  tl.fromTo(q(".g2"), { x: 0, y: 0 }, { x: -140, y: -100, duration: D, ease: "sine.inOut" }, 0);
+  tl.fromTo(q(".g"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "sine.inOut", immediateRender: false }, D - 0.7);
+</script>

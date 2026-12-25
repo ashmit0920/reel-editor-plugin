@@ -1,0 +1,13 @@
+<style>
+  .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .row { gap: 28px; }
+  .o { flex: none; width: 92px; height: 92px; border-radius: 50%; background: var(--fx-on-card); display: flex; align-items: center; justify-content: center; }
+  .t { text-align: left; max-width: 560px; }
+</style>
+<div class="card row"><div class="o"><svg width="56" height="56" viewBox="0 0 44 44" fill="none" stroke="var(--fx-card)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="M7 23 L18 34 L37 11" /></svg></div><div class="t d">{{text}}</div></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0);
+  tl.fromTo(q(".o"), { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.9)" }, 0.25);
+  tl.fromTo(q(".dr"), { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 0.5);
+  tl.fromTo(q(".dr"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.35, ease: "power2.out" }, 0.5);
+</script>

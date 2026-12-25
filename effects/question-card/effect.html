@@ -1,0 +1,10 @@
+<style>
+  .card { position: relative; padding: 74px 46px 40px; margin-top: 50px; }
+  .q { position: absolute; left: 50%; top: -54px; margin-left: -56px; width: 112px; height: 112px; border-radius: 50%; font-size: 76px; line-height: 112px; }
+  .t { max-width: 700px; }
+</style>
+<div class="card"><div class="q d accent">?</div><div class="t d">{{text}}</div></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+  tl.fromTo(q(".q"), { scale: 0, rotation: -60 }, { scale: 1, rotation: 0, duration: 0.55, ease: "elastic.out(1, 0.55)" }, 0.25);
+</script>

@@ -1,0 +1,15 @@
+<style>
+  .card { text-align: left; padding: 30px 48px 34px 40px; }
+  .p { display: block; position: relative; padding-left: 78px; font-size: 52px; line-height: 1.5; }
+  .p::before { content: ""; position: absolute; left: 0; top: 0.32em; width: 44px; height: 44px; border-radius: 12px; border: 5px solid var(--fx-on-card); }
+  .p::after { content: ""; position: absolute; left: 11px; top: 0.5em; width: 28px; height: 14px; border-left: 8px solid var(--fx-on-card); border-bottom: 8px solid var(--fx-on-card); transform: rotate(-45deg) scale(var(--k, 0)); }
+  .wrap { position: relative; }
+</style>
+<div class="wrap card"><div class="d">{{parts}}</div></div>
+<script>
+  tl.fromTo(q(".wrap"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0);
+  document.querySelectorAll(q(".p")).forEach((el, i) => {
+    tl.fromTo(el, { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.25, ease: "power2.out" }, 0.15 + i * 0.7);
+    tl.fromTo(el, { "--k": 0 }, { "--k": 1, duration: 0.24, ease: "back.out(2.5)" }, 0.5 + i * 0.7);
+  });
+</script>

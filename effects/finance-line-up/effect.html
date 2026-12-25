@@ -1,0 +1,14 @@
+<style>
+  .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .card { width: 680px; text-align: left; padding: 28px 40px 34px; }
+  .n { font-size: 92px; line-height: 1; }
+  .l { font-size: 38px; }
+  svg { margin-top: 16px; }
+</style>
+<div class="card"><div class="n d">{{1}}</div><div class="l b">{{2}}</div><svg width="600" height="150" viewBox="0 0 600 150" fill="none"><path d="M0 146 H600" stroke="var(--fx-on-card)" stroke-opacity="0.3" stroke-width="4" /><path class="dr" pathLength="1" d="M6 128 L90 108 L160 118 L250 82 L330 92 L430 48 L500 56 L584 14" stroke="var(--fx-on-card)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" /><circle class="dt" cx="584" cy="14" r="14" fill="var(--fx-on-card)" /></svg></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0);
+  tl.fromTo(q(".dr"), { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 0.35);
+  tl.fromTo(q(".dr"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: "power1.inOut" }, 0.35);
+  tl.fromTo(q(".dt"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, transformOrigin: "50% 50%", duration: 0.3, ease: "back.out(3)" }, 1.4);
+</script>

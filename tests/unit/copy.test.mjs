@@ -56,6 +56,14 @@ describe("buttons at every decision point", () => {
     }
   });
 
+  for (const name of ["batch", "footage-sorter", "help"]) {
+    it(`offers buttons at every step of ${name}`, () => {
+      const md = read("skills", name, "SKILL.md");
+      assert.match(md, /^---\nname: /);
+      for (const para of md.split("\n\n")) if (/\b[Aa]sk:/.test(para)) assert.ok((para.match(/\*\*[^*]+\*\*/g) || []).length >= 2, `no buttons: ${para.slice(0, 80)}`);
+    });
+  }
+
   it("never asks the person to download from a link, and guards other creators' work", () => {
     const builder = read("skills", "look-builder", "SKILL.md");
     assert.match(builder, /don't download videos from links/);
@@ -68,7 +76,7 @@ describe("buttons at every decision point", () => {
 });
 
 describe("no jargon in what the person reads", () => {
-  for (const file of [["skills", "reel-studio", "SKILL.md"], ["skills", "install", "SKILL.md"], ["skills", "look-builder", "SKILL.md"], ["skills", "reel-studio", "references", "copy.md"]]) {
+  for (const file of [["skills", "reel-studio", "SKILL.md"], ["skills", "install", "SKILL.md"], ["skills", "look-builder", "SKILL.md"], ["skills", "batch", "SKILL.md"], ["skills", "footage-sorter", "SKILL.md"], ["skills", "help", "SKILL.md"], ["docs", "user", "features.md"], ["skills", "reel-studio", "references", "copy.md"]]) {
     it(`${file.join("/")}`, () => {
       let md = read(...file);
       // The copy guide's "Don't say" column names the jargon on purpose.
@@ -78,6 +86,12 @@ describe("no jargon in what the person reads", () => {
       for (const text of userFacing(md)) assert.doesNotMatch(allowed ? text.replace(allowed, "") : text, JARGON, `"${text}"`);
     });
   }
+
+  it("on the studio page and the effects board", () => {
+    const said = ["app.js", "board.js"].flatMap((f) => [...read("studio", f).matchAll(/"([^"\n]*)"/g)].map((m) => m[1])).filter((t) => t.includes(" "));
+    assert.ok(said.length > 30);
+    for (const t of [...said, ...JSON.parse(read("effects", "manifest.json")).effects.flatMap((e) => [e.name, e.about])]) assert.doesNotMatch(t, JARGON, t);
+  });
 
   it("in the plan card", async () => {
     const look = await linenLook();

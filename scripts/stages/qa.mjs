@@ -4,6 +4,7 @@
 import { cpus } from "node:os";
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { effectBlock, effectVars } from "../lib/effects.mjs";
 import { hf } from "../lib/hf.mjs";
 import { contrastRatio, hexLum, loadFrames, regionLum } from "../lib/contrast.mjs";
 import { faceZones, inside, medianFace, overlapArea, scaleAt, worstFaceOverlap } from "../lib/layout.mjs";
@@ -27,6 +28,8 @@ function settledAt(el, look) {
     const last = Math.max(...el.words.map((w) => w.start));
     return round(Math.min(el.end - 0.05, Math.max(el.start + Math.min(0.35, span / 2), last + (look?.motion?.word_in_s ?? 0.3))), 3);
   }
+  // Effects bring their parts in one after another; by three quarters through, all are there.
+  if (el.effect) return round(el.start + span * 0.75, 3);
   return round(Math.min(el.end - 0.1, el.start + Math.min(0.9, span / 2)), 3);
 }
 
@@ -128,7 +131,7 @@ export function textOverlaps(results, elements) {
 }
 
 // Text drawn straight over the picture; cards and pills carry their own background.
-const BARE = (el) => el.type === "caption" || el.kind === "section";
+const BARE = (el) => el.type === "caption" || el.kind === "section" || !!el.bare;
 
 async function round1(project, look, only, ctx = {}) {
   const comp = project.file("comp");
@@ -158,16 +161,18 @@ async function round1(project, look, only, ctx = {}) {
         // The engine names an element by its id when it has one, else by its class.
         const sels = TITLE_SELECTORS[el.kind] || [];
         const own = frame.elements.filter((x) => String(x.selector).startsWith(`#${el.id}`));
-        const hits = own.length ? own : frame.elements.filter((x) => sels.includes(x.selector));
+        // An effect's words are named after it; its shapes are added from its design.
+        const hits = el.effect ? frame.elements.filter((x) => String(x.selector).startsWith(`#${el.id}-`)) : own.length ? own : frame.elements.filter((x) => sels.includes(x.selector));
         box = union(hits.map((h) => toPx(h.box, frame)));
-        const pad = own.length ? { x: 0, y: 0 } : CARD_PAD[el.kind] || { x: 0, y: 0 };
-        if (box) box = { x: box.x - pad.x, y: box.y - pad.y, w: box.w + 2 * pad.x, h: box.h + 2 * pad.y };
+        const pad = el.effect || own.length ? { x: 0, y: 0 } : CARD_PAD[el.kind] || { x: 0, y: 0 };
+        if (box && el.effect) box = effectBlock(box, el.box);
+        else if (box) box = { x: box.x - pad.x, y: box.y - pad.y, w: box.w + 2 * pad.x, h: box.h + 2 * pad.y };
       }
     }
     const problems = checkElement(el, box, reel);
     let contrast = null;
     if (minContrast && BARE(el) && !el.backed) {
-      contrast = worstContrast(el, box, reel, ctx.clip, map, look.palette.text);
+      contrast = worstContrast(el, box, reel, ctx.clip, map, el.effect ? effectVars(look).match(/--fx-bare:([^;]+)/)[1] : look.palette.text);
       if (contrast && contrast.ratio < minContrast) problems.push({ kind: "contrast", detail: `text stands out ${contrast.ratio}:1 from the picture at ${contrast.at}s`, ...contrast });
     }
     results.push({ id: el.id, type: el.type, kind: el.kind, zone: el.zone, at, box, problems, contrast, backed: !!el.backed, text: el.text ?? el.words?.map((w) => w.text).join(" "), scale: el.scale ?? 1 });
@@ -272,7 +277,8 @@ export async function qa(projectDir, { fix = true } = {}) {
   const steppedAside = {
     close_ups: reel.captions.filter((c) => c.hidden && c.yields_to === "close-up").length,
     opening_line: reel.captions.filter((c) => c.yields_to && c.yields_to !== "close-up").length,
-    titles_left_off: reel.titles.filter((t) => t.hidden).map((t) => t.kind),
+    titles_left_off: reel.titles.filter((t) => t.hidden && t.kind !== "effect").map((t) => t.kind),
+    effects_left_off: reel.titles.filter((t) => t.hidden && t.effect).map((t) => t.effect),
     titles_shortened: reel.titles.filter((t) => t.shortened_from).map((t) => t.kind),
   };
   return { passed: report.passed, checked: report.checked, rounds: report.rounds, stepped_aside: steppedAside, failing: failing.map((f) => ({ id: f.id, problems: f.problems })) };

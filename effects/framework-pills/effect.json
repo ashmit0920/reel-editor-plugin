@@ -1,0 +1,24 @@
+{
+  "name": "Linked steps",
+  "group": "coaches",
+  "order": 9,
+  "role": "callout",
+  "about": "Two or three ideas in pills, joined by a line that runs down through them.",
+  "seconds": 3.2,
+  "text": {
+    "help": "two or three ideas: a | b | c",
+    "example": "notice | name it | next step",
+    "max_words": 9,
+    "parts": [
+      2,
+      3
+    ]
+  },
+  "size": {
+    "stack": "parts",
+    "font": 50,
+    "pad_w": 120,
+    "pad_h": 40,
+    "line": 2.1
+  }
+}

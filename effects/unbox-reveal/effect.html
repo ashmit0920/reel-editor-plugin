@@ -1,0 +1,17 @@
+<style>
+  .d1, .d2 { position: absolute; left: 0; width: 1080px; height: 962px; background: var(--fx-card); }
+  .d1 { top: 0; }
+  .d2 { top: 958px; }
+  .sm { position: absolute; left: 0; top: 952px; width: 1080px; height: 16px; background: var(--fx-accent); }
+</style>
+<div class="d1"></div><div class="d2"></div><div class="sm"></div>
+<script>
+  const c = D * 0.44;
+  tl.fromTo(q(".d1"), { yPercent: -101 }, { yPercent: 0, duration: c, ease: "power3.in" }, 0);
+  tl.fromTo(q(".d2"), { yPercent: 101 }, { yPercent: 0, duration: c, ease: "power3.in" }, 0);
+  tl.fromTo(q(".sm"), { scaleX: 0 }, { scaleX: 0, duration: c, ease: "none" }, 0);
+  tl.fromTo(q(".sm"), { scaleX: 0 }, { scaleX: 1, duration: D * 0.1, ease: "none", immediateRender: false }, c);
+  tl.set(q(".sm"), { opacity: 0 }, D * 0.56);
+  tl.fromTo(q(".d1"), { yPercent: 0 }, { yPercent: -101, duration: c - 0.01, ease: "power3.out", immediateRender: false }, D * 0.56);
+  tl.fromTo(q(".d2"), { yPercent: 0 }, { yPercent: 101, duration: c - 0.01, ease: "power3.out", immediateRender: false }, D * 0.56);
+</script>

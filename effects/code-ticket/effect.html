@@ -1,0 +1,11 @@
+<style>
+  .row { gap: 0; }
+  .a, .z { height: 190px; display: flex; align-items: center; justify-content: center; }
+  .a { width: 270px; font-size: 54px; line-height: 1; padding: 0 24px; border-radius: 22px 0 0 22px; border-right: 7px dashed var(--fx-on-card); background: var(--fx-card); color: var(--fx-on-card); }
+  .z { width: 450px; font-size: 74px; border-radius: 0 22px 22px 0; background: var(--fx-card); color: var(--fx-on-card); letter-spacing: 0.04em; }
+</style>
+<div class="row"><div class="a d">{{1}}</div><div class="z d">{{raw2}}</div></div>
+<script>
+  tl.fromTo(q(".row"), { opacity: 0, y: 60, rotation: 4 }, { opacity: 1, y: 0, rotation: 0, duration: 0.4, ease: "back.out(1.6)" }, 0);
+  tl.fromTo(q(".a"), { x: 0, rotation: 0, transformOrigin: "100% 100%" }, { x: -14, rotation: -5, duration: 0.35, ease: "power2.out" }, 0.8);
+</script>

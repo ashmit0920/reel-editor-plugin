@@ -1,0 +1,9 @@
+<style>
+  .ln { width: 520px; height: 4px; background: var(--fx-pop); }
+  .t { letter-spacing: 0.08em; max-width: 780px; }
+</style>
+<div class="col bare"><div class="ln"></div><div class="t d">{{text}}</div><div class="ln"></div></div>
+<script>
+  tl.fromTo(q(".ln"), { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power3.inOut" }, 0);
+  tl.fromTo(q(".t"), { opacity: 0, scaleX: 0.86 }, { opacity: 1, scaleX: 1, duration: 0.9, ease: "power2.out" }, 0.25);
+</script>

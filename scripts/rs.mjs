@@ -4,7 +4,7 @@
 // Every command prints one JSON object on stdout: { ok: true, ... } or
 // { ok: false, error: "<one plain sentence>", try_again: true }. Details go to <project>/logs/.
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -33,7 +33,7 @@ const COMMANDS = {
   study: async (o) => (await import("./stages/builder.mjs")).study(o.positionals),
   "look-options": async () => (await import("./stages/builder.mjs")).builderOptions(),
   "make-look": async (o) => {
-    const spec = o.values.spec ? JSON.parse(o.values.spec) : o.values["spec-file"] ? JSON.parse((await import("node:fs")).readFileSync(o.values["spec-file"], "utf8")) : null;
+    const spec = jsonOf(o, "spec");
     return (await import("./stages/builder.mjs")).makeLook(need(spec, "a description of the look"));
   },
   "save-look": async (o) => (await import("./stages/looks.mjs")).saveLook(projectDir(o), need(o.values.name || o.positionals[0], "a name for the look")),
@@ -54,6 +54,29 @@ const COMMANDS = {
     name: o.values.name,
     quality: o.values.quality || "final",
   }),
+  batch: async (o) => (await import("./stages/batch.mjs")).batch(o.positionals, {
+    look: o.values.look,
+    mode: o.values.mode || null,
+    endText: o.values["end-text"] ?? null,
+    quality: o.values.quality || "final",
+    retry: Boolean(o.values.retry),
+  }),
+  effects: async (o) => {
+    const { listEffects, effectSummary, EFFECT_GROUPS } = await import("./lib/effects.mjs");
+    const group = o.positionals[0];
+    const id = String(group || "").replace(/^use effect:\s*/i, "");
+    const all = listEffects();
+    const found = !group ? all : all.filter((e) => e.group === id || e.id === id);
+    if (!found.length) throw new UserError("I don't know that effect.", { code: "no_effect", hint: `groups: ${EFFECT_GROUPS.map((g) => g.id).join(", ")}` });
+    return { board: pluginPath("effects", "board.html"), effects: found.map(effectSummary) };
+  },
+  "sort-scan": async (o) => (await import("./stages/sorter.mjs")).sortScan(need(o.positionals[0], "a folder to sort"), { deep: Boolean(o.values.deep), folders: o.values.folders ? o.values.folders.split(",") : null }),
+  "sort-plan": async (o) => (await import("./stages/sorter.mjs")).sortPlan(need(o.positionals[0], "a sorting job"), jsonOf(o, "spec") ?? []),
+  "sort-apply": async (o) => (await import("./stages/sorter.mjs")).sortApply(need(o.positionals[0], "a sorting job"), { confirm: o.values.confirm }),
+  "sort-undo": async (o) => (await import("./stages/sorter.mjs")).sortUndo(need(o.positionals[0], "a sorting job")),
+  review: async (o) => (await import("./stages/review.mjs")).review(projectDir(o)),
+  studio: async (o) => (await import("./stages/studio.mjs")).studio(o.positionals[0] || "start"),
+  "next-action": async () => (await import("./stages/studio.mjs")).takeNextAction(),
   open: async (o) => {
     const target = need(o.positionals[0], "a file or folder to open");
     if (!existsSync(target)) throw new UserError("I couldn't find that file.", { code: "not_found" });
@@ -77,6 +100,12 @@ function addSample() {
   const added = !existsSync(target);
   if (added) copyFileSync(pluginPath("samples", "sample-clip.mp4"), target);
   return { workspace: root, clip: target, added };
+}
+
+/** JSON given on the command line or in a file: --spec '…' or --spec-file <path>. */
+function jsonOf(o, name) {
+  const file = o.values[`${name}-file`];
+  return o.values[name] ? JSON.parse(o.values[name]) : file ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
 function need(v, what) {
@@ -104,6 +133,11 @@ async function main() {
       judgement: { type: "string" },
       spec: { type: "string" },
       "spec-file": { type: "string" },
+      "end-text": { type: "string" },
+      folders: { type: "string" },
+      confirm: { type: "string" },
+      deep: { type: "boolean" },
+      retry: { type: "boolean" },
       draft: { type: "boolean" },
       force: { type: "boolean" },
       "no-fix": { type: "boolean" },

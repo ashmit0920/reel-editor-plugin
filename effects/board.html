@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reel Studio effects</title>
+    <link rel="stylesheet" href="../studio/tokens.css" />
+    <link rel="stylesheet" href="../studio/studio.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="lead">
+        <h1>Effects board</h1>
+        <p class="soft">60 moving pieces for your reels. Copy one and paste it to Claude while you're making a reel; it takes on the colours and lettering of your look.</p>
+      </div>
+      <div id="board"></div>
+    </main>
+    <script>
+// The effects board: cards by use, a looping preview, and a button that copies a short tag.
+// Works as a file opened on its own (effects/board.html) and inside the studio page.
+function effectCard(e, base, onCopy) {
+  const card = document.createElement("article");
+  card.className = "card";
+  const video = document.createElement("video");
+  Object.assign(video, { className: "frame", poster: base + e.still, muted: true, loop: true, playsInline: true, preload: "none" });
+  video.setAttribute("aria-label", `${e.name} preview`);
+  video.dataset.src = base + e.preview;
+  const pad = document.createElement("div");
+  pad.className = "pad";
+  const h = document.createElement("h3");
+  h.textContent = e.name;
+  const p = document.createElement("p");
+  p.className = "small soft";
+  p.textContent = e.about;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = "Copy";
+  b.setAttribute("aria-label", `Copy the tag for ${e.name}`);
+  b.addEventListener("click", () => onCopy(e, b));
+  pad.append(h, p, b);
+  card.append(video, pad);
+  return card;
+}
+
+/** Previews play only while they're on screen, and not at all for people who ask for less motion. */
+function playVisible(root) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const v of root.querySelectorAll("video[data-src]")) {
+      v.controls = true;
+      v.src = v.dataset.src;
+    }
+    return;
+  }
+  const seen = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) {
+        if (!target.src) target.src = target.dataset.src;
+        target.play().catch(() => {});
+      } else target.pause();
+    }
+  }, { rootMargin: "80px" });
+  for (const v of root.querySelectorAll("video[data-src]")) seen.observe(v);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const t = document.createElement("textarea");
+    t.value = text;
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.append(t);
+    t.select();
+    const ok = document.execCommand("copy");
+    t.remove();
+    return ok;
+  }
+}
+
+let timer;
+function toast(text) {
+  let t = document.querySelector(".toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.className = "toast";
+    t.setAttribute("role", "status");
+    document.body.append(t);
+  }
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(timer);
+  timer = setTimeout(() => t.classList.remove("show"), 4200);
+}
+
+function renderBoard(root, manifest, base, onCopy) {
+  root.replaceChildren();
+  const bar = document.createElement("div");
+  bar.className = "row";
+  const find = Object.assign(document.createElement("input"), { type: "search", placeholder: "Find an effect" });
+  find.setAttribute("aria-label", "Find an effect");
+  const buttons = [{ id: "", name: "All" }, ...manifest.groups].map((g) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = g.name;
+    b.dataset.group = g.id;
+    b.setAttribute("aria-pressed", String(g.id === ""));
+    b.addEventListener("click", () => {
+      for (const x of buttons) x.setAttribute("aria-pressed", String(x === b));
+      show();
+    });
+    return b;
+  });
+  bar.append(...buttons, find);
+  const none = Object.assign(document.createElement("p"), { className: "soft", hidden: true, textContent: "No effects match that. Try another word." });
+  const sections = manifest.groups.map((g) => {
+    const s = document.createElement("section");
+    s.className = "section";
+    s.dataset.group = g.id;
+    const h = document.createElement("h2");
+    h.textContent = g.name;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    for (const e of manifest.effects.filter((x) => x.group === g.id)) {
+      const c = effectCard(e, base, onCopy);
+      c.dataset.find = `${e.name} ${e.about} ${e.id}`.toLowerCase();
+      grid.append(c);
+    }
+    s.append(h, grid);
+    return s;
+  });
+  const show = () => {
+    const group = buttons.find((b) => b.getAttribute("aria-pressed") === "true").dataset.group;
+    const q = find.value.trim().toLowerCase();
+    let any = false;
+    for (const s of sections) {
+      let n = 0;
+      for (const c of s.querySelectorAll("article")) {
+        c.hidden = !(c.dataset.find.includes(q) && (!group || s.dataset.group === group));
+        c.style.display = c.hidden ? "none" : "";
+        if (!c.hidden) n++;
+      }
+      s.hidden = !n;
+      any ||= n > 0;
+    }
+    none.hidden = any;
+  };
+  find.addEventListener("input", show);
+  const holder = document.createElement("div");
+  holder.style.paddingTop = "var(--gap-3)";
+  holder.append(none, ...sections);
+  root.append(bar, holder);
+  playVisible(root);
+}
+
+const manifest = {"schema":1,"groups":[{"id":"creators","name":"Creators"},{"id":"coaches","name":"Coaches"},{"id":"youtube","name":"YouTube"},{"id":"brands","name":"Brands and UGC"},{"id":"niches","name":"Niches"}],"effects":[{"id":"hook-underline-swipe","name":"Underline swipe","group":"creators","role":"hook","about":"Your opening line rises in, then a brush stroke sweeps under it.","tag":"use effect: hook-underline-swipe","seconds":2.6,"text":{"help":"your opening line","example":"nobody tells you this part","max_words":9},"full_frame":false,"preview":"hook-underline-swipe/preview.mp4","still":"hook-underline-swipe/preview.jpg","stamp":"a415e1f25370"},{"id":"hook-marker-box","name":"Marker blocks","group":"creators","role":"hook","about":"Each word gets its own block of colour, wiped in like a highlighter.","tag":"use effect: hook-marker-box","seconds":2.6,"text":{"help":"your opening line","example":"stop editing at midnight","max_words":7},"full_frame":false,"preview":"hook-marker-box/preview.mp4","still":"hook-marker-box/preview.jpg","stamp":"5e82a02ed188"},{"id":"hook-word-stack","name":"Word stack","group":"creators","role":"hook","about":"Words land one under another, each a different size, like a poster.","tag":"use effect: hook-word-stack","seconds":2.8,"text":{"help":"two to five short words","example":"post it anyway","max_words":5},"full_frame":false,"preview":"hook-word-stack/preview.mp4","still":"hook-word-stack/preview.jpg","stamp":"765097d4fbad"},{"id":"hook-tape-strip","name":"Paper tape","group":"creators","role":"hook","about":"Your line on two torn strips of tape, stuck on slightly crooked.","tag":"use effect: hook-tape-strip","seconds":2.6,"text":{"help":"your line in two parts: first | second","example":"the camera is fine | your light isn't","max_words":10,"parts":[2,2]},"full_frame":false,"preview":"hook-tape-strip/preview.mp4","still":"hook-tape-strip/preview.jpg","stamp":"be642144b837"},{"id":"callout-arrow-loop","name":"Looping arrow","group":"creators","role":"callout","about":"A short note with a hand-drawn arrow that loops down towards you.","tag":"use effect: callout-arrow-loop","seconds":2.4,"text":{"help":"a short note","example":"this right here","max_words":5},"full_frame":false,"preview":"callout-arrow-loop/preview.mp4","still":"callout-arrow-loop/preview.jpg","stamp":"0dc7d554377d"},{"id":"circle-scribble","name":"Scribbled circle","group":"creators","role":"title","about":"A word or two with a marker circle scribbled round it.","tag":"use effect: circle-scribble","seconds":2.2,"text":{"help":"one to three words","example":"one habit","max_words":3},"full_frame":false,"preview":"circle-scribble/preview.mp4","still":"circle-scribble/preview.jpg","stamp":"50695a76335b"},{"id":"title-flip-cards","name":"Flip cards","group":"creators","role":"title","about":"Each word turns over on its own little card.","tag":"use effect: title-flip-cards","seconds":2.2,"text":{"help":"one to four words","example":"three quick wins","max_words":4},"full_frame":false,"preview":"title-flip-cards/preview.mp4","still":"title-flip-cards/preview.jpg","stamp":"5556e331ac52"},{"id":"reaction-burst","name":"Reaction burst","group":"creators","role":"callout","about":"One loud word with lines bursting out from behind it.","tag":"use effect: reaction-burst","seconds":1.6,"text":{"help":"one or two words","example":"wait, what?","max_words":2},"full_frame":false,"preview":"reaction-burst/preview.mp4","still":"reaction-burst/preview.jpg","stamp":"24603e33fe5d"},{"id":"corner-frame","name":"Corner frame","group":"creators","role":"overlay","about":"Four corner marks draw themselves round the picture, like a viewfinder.","tag":"use effect: corner-frame","seconds":3,"full_frame":true,"preview":"corner-frame/preview.mp4","still":"corner-frame/preview.jpg","stamp":"55ba00ec74d0"},{"id":"flash-cut","name":"Soft flash","group":"creators","role":"transition","about":"A quick warm flash to cover the join between two parts.","tag":"use effect: flash-cut","seconds":0.4,"full_frame":true,"preview":"flash-cut/preview.mp4","still":"flash-cut/preview.jpg","stamp":"163ede86a93b"},{"id":"film-edge","name":"Film edge","group":"creators","role":"overlay","about":"A dark rounded edge with frame marks, like a strip of film.","tag":"use effect: film-edge","seconds":3,"full_frame":true,"preview":"film-edge/preview.mp4","still":"film-edge/preview.jpg","stamp":"fb34cfb6ce2e"},{"id":"end-follow-tag","name":"Follow tag","group":"creators","role":"end","about":"A closing tag whose plus sign turns into a tick.","tag":"use effect: end-follow-tag","seconds":2.4,"text":{"help":"a short closing line","example":"follow for part two","max_words":5},"full_frame":false,"preview":"end-follow-tag/preview.mp4","still":"end-follow-tag/preview.jpg","stamp":"9b30ae455f4f"},{"id":"step-number","name":"Step number","group":"coaches","role":"title","about":"A big step number with what to do beside it.","tag":"use effect: step-number","seconds":2.4,"text":{"help":"number | what to do","example":"1 | write the first line","max_words":7,"parts":[2,2]},"full_frame":false,"preview":"step-number/preview.mp4","still":"step-number/preview.jpg","stamp":"c6e13e6e0c58"},{"id":"key-point-bar","name":"Key point","group":"coaches","role":"title","about":"A colour bar grows down the side and your point slides out from it.","tag":"use effect: key-point-bar","seconds":2.4,"text":{"help":"one short point","example":"clarity beats confidence","max_words":7},"full_frame":false,"preview":"key-point-bar/preview.mp4","still":"key-point-bar/preview.jpg","stamp":"e42392f1ef7e"},{"id":"quote-marks","name":"Big quote","group":"coaches","role":"title","about":"Oversized quote marks open, then the line appears between them.","tag":"use effect: quote-marks","seconds":3,"text":{"help":"a short quote","example":"you can't edit a blank page","max_words":10},"full_frame":false,"preview":"quote-marks/preview.mp4","still":"quote-marks/preview.jpg","stamp":"9dbea1967c4f"},{"id":"myth-cross","name":"Myth, crossed out","group":"coaches","role":"title","about":"The wrong idea appears, then gets struck through.","tag":"use effect: myth-cross","seconds":2.2,"text":{"help":"the wrong idea","example":"you need a better camera","max_words":6},"full_frame":false,"preview":"myth-cross/preview.mp4","still":"myth-cross/preview.jpg","stamp":"cf4ccd236d20"},{"id":"truth-tick","name":"Truth, ticked","group":"coaches","role":"title","about":"The right idea with a tick that draws itself.","tag":"use effect: truth-tick","seconds":2.2,"text":{"help":"the right idea","example":"you need better light","max_words":6},"full_frame":false,"preview":"truth-tick/preview.mp4","still":"truth-tick/preview.jpg","stamp":"b525c8f8d080"},{"id":"checklist-three","name":"Checklist","group":"coaches","role":"callout","about":"Two or three short items tick themselves off, one by one.","tag":"use effect: checklist-three","seconds":3.6,"text":{"help":"two or three items: a | b | c","example":"hook first | one idea | clear ending","max_words":12,"parts":[2,3]},"full_frame":false,"preview":"checklist-three/preview.mp4","still":"checklist-three/preview.jpg","stamp":"a53134ed01e5"},{"id":"question-card","name":"Question card","group":"coaches","role":"hook","about":"Your question on a card, with a question mark that rocks into place.","tag":"use effect: question-card","seconds":2.8,"text":{"help":"a question","example":"why does nobody finish your videos?","max_words":9},"full_frame":false,"preview":"question-card/preview.mp4","still":"question-card/preview.jpg","stamp":"04c8b5695907"},{"id":"before-after-split","name":"Before and after","group":"coaches","role":"callout","about":"Two halves slide together: how it was, and how it is now.","tag":"use effect: before-after-split","seconds":3,"text":{"help":"before | after","example":"4 hours a reel | 20 minutes","max_words":10,"parts":[2,2]},"full_frame":false,"preview":"before-after-split/preview.mp4","still":"before-after-split/preview.jpg","stamp":"1fb27340aa35"},{"id":"framework-pills","name":"Linked steps","group":"coaches","role":"callout","about":"Two or three ideas in pills, joined by a line that runs down through them.","tag":"use effect: framework-pills","seconds":3.2,"text":{"help":"two or three ideas: a | b | c","example":"notice | name it | next step","max_words":9,"parts":[2,3]},"full_frame":false,"preview":"framework-pills/preview.mp4","still":"framework-pills/preview.jpg","stamp":"e37cb8ad65ab"},{"id":"takeaway-card","name":"Takeaway","group":"coaches","role":"title","about":"A labelled card for the one thing to remember.","tag":"use effect: takeaway-card","seconds":2.8,"text":{"help":"the one thing to remember","example":"say it in one breath","max_words":9},"full_frame":false,"preview":"takeaway-card/preview.mp4","still":"takeaway-card/preview.jpg","stamp":"8fb5723706d5"},{"id":"focus-vignette","name":"Focus","group":"coaches","role":"overlay","about":"The edges of the picture dim, so people lean in for an important line.","tag":"use effect: focus-vignette","seconds":3,"full_frame":true,"preview":"focus-vignette/preview.mp4","still":"focus-vignette/preview.jpg","stamp":"c856c97e9737"},{"id":"end-save-bookmark","name":"Save it","group":"coaches","role":"end","about":"A bookmark fills with colour next to your closing line.","tag":"use effect: end-save-bookmark","seconds":2.4,"text":{"help":"a short closing line","example":"save this for Monday","max_words":5},"full_frame":false,"preview":"end-save-bookmark/preview.mp4","still":"end-save-bookmark/preview.jpg","stamp":"6f3e141f7578"},{"id":"chapter-card","name":"Chapter","group":"youtube","role":"title","about":"A chapter number, a thin line and the chapter's name.","tag":"use effect: chapter-card","seconds":2.4,"text":{"help":"number | chapter name","example":"02 | the setup","max_words":6,"parts":[2,2]},"full_frame":false,"preview":"chapter-card/preview.mp4","still":"chapter-card/preview.jpg","stamp":"93375510f5a0"},{"id":"progress-line","name":"Progress line","group":"youtube","role":"overlay","about":"A thin line along the top fills as the reel plays, from start to finish.","tag":"use effect: progress-line","seconds":null,"full_frame":true,"preview":"progress-line/preview.mp4","still":"progress-line/preview.jpg","stamp":"07875d8eb55e"},{"id":"lower-third","name":"Name line","group":"youtube","role":"callout","about":"Your name and what you do, on two sliding bars.","tag":"use effect: lower-third","seconds":3,"text":{"help":"name | what you do","example":"Sam Rivera | films small shops","max_words":9,"parts":[2,2]},"full_frame":false,"preview":"lower-third/preview.mp4","still":"lower-third/preview.jpg","stamp":"64f2f9ff61e6"},{"id":"big-number","name":"Rolling number","group":"youtube","role":"callout","about":"A number rolls up to its value like a counter, with a label under it.","tag":"use effect: big-number","seconds":2.6,"text":{"help":"number | what it counts","example":"1,240 | new followers","max_words":7,"parts":[2,2]},"full_frame":false,"preview":"big-number/preview.mp4","still":"big-number/preview.jpg","stamp":"a7154081a8c5"},{"id":"stat-bar","name":"Share bar","group":"youtube","role":"callout","about":"A bar fills to your percentage.","tag":"use effect: stat-bar","seconds":2.6,"text":{"help":"percentage | what it means","example":"72% | watch with no sound","max_words":8,"parts":[2,2]},"full_frame":false,"preview":"stat-bar/preview.mp4","still":"stat-bar/preview.jpg","stamp":"c9f61cc1ceef"},{"id":"subscribe-nudge","name":"Button press","group":"youtube","role":"end","about":"A button with your closing line that gets pressed.","tag":"use effect: subscribe-nudge","seconds":2.4,"text":{"help":"a short closing line","example":"subscribe for more","max_words":5},"full_frame":false,"preview":"subscribe-nudge/preview.mp4","still":"subscribe-nudge/preview.jpg","stamp":"88a5816e26de"},{"id":"countdown-three","name":"Three, two, one","group":"youtube","role":"callout","about":"A quick three, two, one in a circle that empties each time.","tag":"use effect: countdown-three","seconds":2.4,"full_frame":false,"preview":"countdown-three/preview.mp4","still":"countdown-three/preview.jpg","stamp":"aacf6e6fb3a5"},{"id":"whip-wipe","name":"Slanted wipe","group":"youtube","role":"transition","about":"Three slanted panels sweep across to change the subject.","tag":"use effect: whip-wipe","seconds":0.7,"full_frame":true,"preview":"whip-wipe/preview.mp4","still":"whip-wipe/preview.jpg","stamp":"8bb62070c72a"},{"id":"compare-versus","name":"This or that","group":"youtube","role":"hook","about":"Two choices face each other with a versus between them.","tag":"use effect: compare-versus","seconds":2.8,"text":{"help":"first | second","example":"phone camera | real camera","max_words":6,"parts":[2,2]},"full_frame":false,"preview":"compare-versus/preview.mp4","still":"compare-versus/preview.jpg","stamp":"5051cc0d9c8a"},{"id":"zoom-ring","name":"Ring open","group":"youtube","role":"transition","about":"A ring grows from the middle and carries the picture into the next part.","tag":"use effect: zoom-ring","seconds":0.6,"full_frame":true,"preview":"zoom-ring/preview.mp4","still":"zoom-ring/preview.jpg","stamp":"e2f34e3c3bf4"},{"id":"typewriter-line","name":"Typed line","group":"youtube","role":"title","about":"A line types itself out with a blinking cursor.","tag":"use effect: typewriter-line","seconds":2.8,"text":{"help":"a short line","example":"here's what I'd do","max_words":7},"full_frame":false,"preview":"typewriter-line/preview.mp4","still":"typewriter-line/preview.jpg","stamp":"e52c902b53b2"},{"id":"poll-bars","name":"Two-way poll","group":"youtube","role":"callout","about":"Two answers with bars that show who won.","tag":"use effect: poll-bars","seconds":3,"text":{"help":"answer and number | answer and number","example":"morning 64 | night 36","max_words":8,"parts":[2,2]},"full_frame":false,"preview":"poll-bars/preview.mp4","still":"poll-bars/preview.jpg","stamp":"0b13714261c0"},{"id":"price-tag","name":"Price tag","group":"brands","role":"callout","about":"A price tag drops in and swings on its string.","tag":"use effect: price-tag","seconds":2.4,"text":{"help":"the price","example":"£24","max_words":3},"full_frame":false,"preview":"price-tag/preview.mp4","still":"price-tag/preview.jpg","stamp":"42d4c4042014"},{"id":"offer-badge","name":"Offer badge","group":"brands","role":"callout","about":"A scalloped badge spins in and settles over the picture.","tag":"use effect: offer-badge","seconds":2.4,"text":{"help":"the offer in one to three words","example":"20% off","max_words":3},"full_frame":false,"preview":"offer-badge/preview.mp4","still":"offer-badge/preview.jpg","stamp":"ac7ac7fafec8"},{"id":"product-label","name":"Product label","group":"brands","role":"callout","about":"A pointer line with the product's name and one detail.","tag":"use effect: product-label","seconds":2.8,"text":{"help":"name | one detail","example":"oat hand cream | 48 hours soft","max_words":8,"parts":[2,2]},"full_frame":false,"preview":"product-label/preview.mp4","still":"product-label/preview.jpg","stamp":"c69701f93f1b"},{"id":"star-rating","name":"Five stars","group":"brands","role":"callout","about":"Five stars fill in one after another over a few words of praise.","tag":"use effect: star-rating","seconds":2.8,"text":{"help":"a few real words of praise","example":"best gift I bought all year","max_words":8},"full_frame":false,"preview":"star-rating/preview.mp4","still":"star-rating/preview.jpg","stamp":"7e9b3b6272d6"},{"id":"review-bubble","name":"Customer bubble","group":"brands","role":"callout","about":"A real customer's words in a message bubble, after three typing dots.","tag":"use effect: review-bubble","seconds":3.2,"text":{"help":"a real customer's words","example":"arrived in two days and it's perfect","max_words":11},"full_frame":false,"preview":"review-bubble/preview.mp4","still":"review-bubble/preview.jpg","stamp":"6fcbc0630e3a"},{"id":"ingredient-tags","name":"What's inside","group":"brands","role":"callout","about":"Two to four short labels scatter in, each at its own tilt.","tag":"use effect: ingredient-tags","seconds":3,"text":{"help":"two to four labels: a | b | c","example":"oat | shea | no perfume | vegan","max_words":10,"parts":[2,4]},"full_frame":false,"preview":"ingredient-tags/preview.mp4","still":"ingredient-tags/preview.jpg","stamp":"b1b404c58ea6"},{"id":"unbox-reveal","name":"Unboxing doors","group":"brands","role":"transition","about":"Two panels meet in the middle, then open on the next shot.","tag":"use effect: unbox-reveal","seconds":0.9,"full_frame":true,"preview":"unbox-reveal/preview.mp4","still":"unbox-reveal/preview.jpg","stamp":"79c5aa601130"},{"id":"brand-opener","name":"Brand opener","group":"brands","role":"hook","about":"A name spaces out between two fine lines, quiet and polished.","tag":"use effect: brand-opener","seconds":2.6,"text":{"help":"a name or a short line","example":"small batch studio","max_words":5},"full_frame":false,"preview":"brand-opener/preview.mp4","still":"brand-opener/preview.jpg","stamp":"acbc7bf964dd"},{"id":"sale-ticker","name":"Ticker band","group":"brands","role":"callout","about":"A coloured band with your words running along it.","tag":"use effect: sale-ticker","seconds":3,"text":{"help":"a few words","example":"last day today","max_words":5},"full_frame":false,"preview":"sale-ticker/preview.mp4","still":"sale-ticker/preview.jpg","stamp":"3510b1b38150"},{"id":"code-ticket","name":"Discount ticket","group":"brands","role":"callout","about":"A ticket with your code; the stub tears off a little.","tag":"use effect: code-ticket","seconds":2.8,"text":{"help":"what they get | the code","example":"10% off | HELLO10","max_words":6,"parts":[2,2]},"full_frame":false,"preview":"code-ticket/preview.mp4","still":"code-ticket/preview.jpg","stamp":"dd676d6af62c"},{"id":"day-counter","name":"Day leaf","group":"brands","role":"callout","about":"A calendar leaf flips down to show which day you're on.","tag":"use effect: day-counter","seconds":2.4,"text":{"help":"word | number","example":"day | 14","max_words":3,"parts":[2,2]},"full_frame":false,"preview":"day-counter/preview.mp4","still":"day-counter/preview.jpg","stamp":"6a68ff81fc5c"},{"id":"end-shop-now","name":"Shop button","group":"brands","role":"end","about":"A closing button with an arrow that keeps nudging forward.","tag":"use effect: end-shop-now","seconds":2.6,"text":{"help":"a short closing line","example":"link in bio","max_words":5},"full_frame":false,"preview":"end-shop-now/preview.mp4","still":"end-shop-now/preview.jpg","stamp":"9520b3c5136c"},{"id":"fitness-rep-counter","name":"Rep counter","group":"niches","role":"callout","about":"Fitness: a ring closes round your number of reps.","tag":"use effect: fitness-rep-counter","seconds":2.6,"text":{"help":"number | what","example":"12 | reps","max_words":3,"parts":[2,2]},"full_frame":false,"preview":"fitness-rep-counter/preview.mp4","still":"fitness-rep-counter/preview.jpg","stamp":"2678019f03b3"},{"id":"food-recipe-card","name":"Recipe line","group":"niches","role":"callout","about":"Food: ingredients and amounts on a recipe card, one line at a time.","tag":"use effect: food-recipe-card","seconds":3.2,"text":{"help":"two or three ingredients: a | b | c","example":"2 eggs | 100 g flour | pinch of salt","max_words":12,"parts":[2,3]},"full_frame":false,"preview":"food-recipe-card/preview.mp4","still":"food-recipe-card/preview.jpg","stamp":"b95618266ab6"},{"id":"property-price-pin","name":"Map pin","group":"niches","role":"callout","about":"Property: a map pin drops in with the place and the price.","tag":"use effect: property-price-pin","seconds":2.8,"text":{"help":"place | price","example":"Hackney | £525,000","max_words":6,"parts":[2,2]},"full_frame":false,"preview":"property-price-pin/preview.mp4","still":"property-price-pin/preview.jpg","stamp":"25928b9d52b4"},{"id":"travel-boarding-pass","name":"Boarding pass","group":"niches","role":"callout","about":"Travel: from one place to another, with a plane crossing between them.","tag":"use effect: travel-boarding-pass","seconds":3,"text":{"help":"from | to","example":"London | Lisbon","max_words":4,"parts":[2,2]},"full_frame":false,"preview":"travel-boarding-pass/preview.mp4","still":"travel-boarding-pass/preview.jpg","stamp":"fe6df4fb8e88"},{"id":"finance-line-up","name":"Rising line","group":"niches","role":"callout","about":"Money: a line climbs across a small chart to your figure.","tag":"use effect: finance-line-up","seconds":3,"text":{"help":"figure | what it is","example":"+18% | since March","max_words":6,"parts":[2,2]},"full_frame":false,"preview":"finance-line-up/preview.mp4","still":"finance-line-up/preview.jpg","stamp":"0ce3b01a13ad"},{"id":"beauty-soft-glow","name":"Soft glow","group":"niches","role":"overlay","about":"Beauty: warm light drifts slowly in from the edges.","tag":"use effect: beauty-soft-glow","seconds":4,"full_frame":true,"preview":"beauty-soft-glow/preview.mp4","still":"beauty-soft-glow/preview.jpg","stamp":"70f5b9b76eaa"},{"id":"tech-terminal","name":"Typed command","group":"niches","role":"callout","about":"Tech: a little window where your words are typed after a prompt.","tag":"use effect: tech-terminal","seconds":3,"text":{"help":"a short line","example":"make it simpler","max_words":6},"full_frame":false,"preview":"tech-terminal/preview.mp4","still":"tech-terminal/preview.jpg","stamp":"4daa07d77fc7"},{"id":"study-notebook","name":"Notebook page","group":"niches","role":"title","about":"Teaching: your point on a torn notebook page, underlined in pen.","tag":"use effect: study-notebook","seconds":2.8,"text":{"help":"one short point","example":"test yourself first","max_words":7},"full_frame":false,"preview":"study-notebook/preview.mp4","still":"study-notebook/preview.jpg","stamp":"e34f6a56f487"},{"id":"fashion-masthead","name":"Cover line","group":"niches","role":"hook","about":"Fashion: your line set like a magazine cover, with a small issue line above.","tag":"use effect: fashion-masthead","seconds":2.8,"text":{"help":"issue line | cover line","example":"the winter issue | wear it twice","max_words":9,"parts":[2,2]},"full_frame":false,"preview":"fashion-masthead/preview.mp4","still":"fashion-masthead/preview.jpg","stamp":"29bdffa4d02a"},{"id":"music-equaliser","name":"Now playing","group":"niches","role":"callout","about":"Music: a track line with bars that bounce.","tag":"use effect: music-equaliser","seconds":3.2,"text":{"help":"track | artist","example":"quiet hours | the attic tapes","max_words":8,"parts":[2,2]},"full_frame":false,"preview":"music-equaliser/preview.mp4","still":"music-equaliser/preview.jpg","stamp":"6e5bcc025893"},{"id":"game-level-up","name":"Level up","group":"niches","role":"callout","about":"Gaming: blocks fill a power bar, then your words pop.","tag":"use effect: game-level-up","seconds":2.6,"text":{"help":"one to three words","example":"level up","max_words":3},"full_frame":false,"preview":"game-level-up/preview.mp4","still":"game-level-up/preview.jpg","stamp":"db40b6719964"},{"id":"event-date-card","name":"Date card","group":"niches","role":"callout","about":"Events: the day and month on a card beside what's happening.","tag":"use effect: event-date-card","seconds":3,"text":{"help":"day | month | what's happening","example":"14 | Mar | open studio night","max_words":8,"parts":[3,3]},"full_frame":false,"preview":"event-date-card/preview.mp4","still":"event-date-card/preview.jpg","stamp":"f16177169b64"}]};
+renderBoard(document.getElementById("board"), manifest, "", async (e) => {
+  const ok = await copyText(e.tag);
+  toast(ok ? "Copied. Paste it to Claude: " + e.tag : "Type this to Claude: " + e.tag);
+});
+    </script>
+  </body>
+</html>

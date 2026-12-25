@@ -1,0 +1,21 @@
+{
+  "name": "Discount ticket",
+  "group": "brands",
+  "order": 10,
+  "role": "callout",
+  "about": "A ticket with your code; the stub tears off a little.",
+  "seconds": 2.8,
+  "text": {
+    "help": "what they get | the code",
+    "example": "10% off | HELLO10",
+    "max_words": 6,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 740,
+    "h": 210
+  }
+}

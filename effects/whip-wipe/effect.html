@@ -1,0 +1,10 @@
+<style>
+  .s { position: absolute; left: -900px; top: -100px; width: 820px; height: 2120px; transform: skewX(-14deg); }
+  .s1 { background: var(--fx-accent); }
+  .s2 { background: var(--fx-card); }
+  .s3 { background: #141312; }
+</style>
+<div class="s s1"></div><div class="s s2"></div><div class="s s3"></div>
+<script>
+  [".s1", ".s2", ".s3"].forEach((x, i) => tl.fromTo(q(x), { x: 0, skewX: -14 }, { x: 2700, skewX: -14, duration: D * 0.76, ease: "power2.inOut" }, i * D * 0.12));
+</script>

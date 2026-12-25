@@ -1,0 +1,17 @@
+{
+  "name": "Offer badge",
+  "group": "brands",
+  "order": 2,
+  "role": "callout",
+  "about": "A scalloped badge spins in and settles over the picture.",
+  "seconds": 2.4,
+  "text": {
+    "help": "the offer in one to three words",
+    "example": "20% off",
+    "max_words": 3
+  },
+  "size": {
+    "w": 340,
+    "h": 340
+  }
+}

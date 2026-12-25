@@ -1,0 +1,18 @@
+{
+  "name": "Button press",
+  "group": "youtube",
+  "order": 6,
+  "role": "end",
+  "about": "A button with your closing line that gets pressed.",
+  "seconds": 2.4,
+  "text": {
+    "help": "a short closing line",
+    "example": "subscribe for more",
+    "max_words": 5
+  },
+  "size": {
+    "font": 52,
+    "pad_w": 130,
+    "pad_h": 90
+  }
+}

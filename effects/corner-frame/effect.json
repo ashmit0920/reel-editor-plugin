@@ -1,0 +1,8 @@
+{
+  "name": "Corner frame",
+  "group": "creators",
+  "order": 9,
+  "role": "overlay",
+  "about": "Four corner marks draw themselves round the picture, like a viewfinder.",
+  "seconds": 3
+}

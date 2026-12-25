@@ -1,0 +1,18 @@
+{
+  "name": "Customer bubble",
+  "group": "brands",
+  "order": 5,
+  "role": "callout",
+  "about": "A real customer's words in a message bubble, after three typing dots.",
+  "seconds": 3.2,
+  "text": {
+    "help": "a real customer's words",
+    "example": "arrived in two days and it's perfect",
+    "max_words": 11
+  },
+  "size": {
+    "pad_w": 110,
+    "pad_h": 90,
+    "font": 50
+  }
+}

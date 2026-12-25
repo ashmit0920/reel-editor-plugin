@@ -1,0 +1,17 @@
+{
+  "name": "Price tag",
+  "group": "brands",
+  "order": 1,
+  "role": "callout",
+  "about": "A price tag drops in and swings on its string.",
+  "seconds": 2.4,
+  "text": {
+    "help": "the price",
+    "example": "£24",
+    "max_words": 3
+  },
+  "size": {
+    "w": 300,
+    "h": 270
+  }
+}

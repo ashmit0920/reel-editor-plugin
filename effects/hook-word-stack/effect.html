@@ -1,0 +1,10 @@
+<style>
+  .t { display: flex; flex-direction: column; align-items: flex-start; text-align: left; line-height: 0.98; }
+  .w { margin: 0; }
+  .w1 { font-size: 1.25em; color: var(--fx-pop); }
+  .w2 { font-size: 0.85em; }
+</style>
+<div class="t d bare">{{words}}</div>
+<script>
+  tl.fromTo(q(".w"), { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.32, ease: "power4.out", stagger: 0.16 }, 0);
+</script>

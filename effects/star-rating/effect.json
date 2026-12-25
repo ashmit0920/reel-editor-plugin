@@ -1,0 +1,20 @@
+{
+  "name": "Five stars",
+  "group": "brands",
+  "order": 4,
+  "role": "callout",
+  "about": "Five stars fill in one after another over a few words of praise.",
+  "seconds": 2.8,
+  "text": {
+    "help": "a few real words of praise",
+    "example": "best gift I bought all year",
+    "max_words": 8
+  },
+  "size": {
+    "pad_w": 0,
+    "pad_h": 100,
+    "font": 56,
+    "min_w": 440
+  },
+  "bare": true
+}

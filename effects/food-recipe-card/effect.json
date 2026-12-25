@@ -1,0 +1,24 @@
+{
+  "name": "Recipe line",
+  "group": "niches",
+  "order": 2,
+  "role": "callout",
+  "about": "Food: ingredients and amounts on a recipe card, one line at a time.",
+  "seconds": 3.2,
+  "text": {
+    "help": "two or three ingredients: a | b | c",
+    "example": "2 eggs | 100 g flour | pinch of salt",
+    "max_words": 12,
+    "parts": [
+      2,
+      3
+    ]
+  },
+  "size": {
+    "stack": "parts",
+    "font": 50,
+    "pad_w": 210,
+    "pad_h": 80,
+    "line": 1.62
+  }
+}

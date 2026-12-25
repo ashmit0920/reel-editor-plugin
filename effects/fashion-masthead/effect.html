@@ -1,0 +1,11 @@
+<style>
+  .i { font-size: 34px; letter-spacing: 0.2em; }
+  .t { font-size: 116px; line-height: 0.95; max-width: 780px; }
+  .fr { width: 100%; height: 3px; background: var(--fx-bare); }
+</style>
+<div class="col bare"><div class="i b">{{1}}</div><div class="fr"></div><div class="t d">{{2}}</div></div>
+<script>
+  tl.fromTo(q(".i"), { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, 0.3);
+  tl.fromTo(q(".fr"), { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power2.inOut" }, 0);
+  tl.fromTo(q(".t"), { opacity: 0, clipPath: "inset(0% 0% 100% 0%)", y: 40 }, { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.6, ease: "power3.out" }, 0.35);
+</script>

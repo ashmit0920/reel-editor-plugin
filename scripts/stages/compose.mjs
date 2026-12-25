@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, linkSync, readFileSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { displayText, groupWords, pickEmphasis, timeGroups } from "../lib/captions.mjs";
+import { effectFile, effectSize, FULL_FRAME, hookEndOf, loadEffect } from "../lib/effects.mjs";
 import { engineDir, hf } from "../lib/hf.mjs";
 import { loadLook, lookFonts } from "../lib/look.mjs";
 import { faceZones, facesInWindow, facesOnOutput, intersects, medianFace, safeRect, worstFaceOverlap, zoneRect } from "../lib/layout.mjs";
@@ -329,9 +330,14 @@ export async function compose(projectDir) {
   const contentIds = new Set(contentWords(words).map((w) => w.id));
   const emphasis = pickEmphasis(groups, cap.emphasis_rule, plan.highlights, (w) => contentIds.has(w.id));
 
+  // Effects asked for in the plan. An opening or closing one takes the place of the look's own.
+  const wanted = (plan.effects || []).map((entry, i) => ({ entry, e: loadEffect(entry.id), id: `fx-${i}` })).filter((x) => x.e);
+  const hookFx = wanted.find((x) => x.e.role === "hook");
+  const endFx = wanted.find((x) => x.e.role === "end");
+
   // Camera: the plan's zooms, then the look's own beats.
   const punches = (plan.zooms || []).map((z) => kept.get(z.at)).filter(Boolean).map((w) => ({ t: w.start, hold: Math.min(1.2, w.end - w.start + 0.4) }));
-  const hookEnd = plan.hook?.show ? (look.titles.hook.start ?? 0.15) + look.titles.hook.duration : 0;
+  const hookEnd = hookEndOf(plan, look);
   punches.push(...beatZooms(groups, emphasis, punches.map((p) => p.t), look.pacing?.beat_zoom_every_s, { start: hookEnd, duration: D }));
   punches.sort((a, b) => a.t - b.t);
   const pieces = cameraPieces(edl, look, punches);
@@ -404,10 +410,10 @@ export async function compose(projectDir) {
   const titleScales = [1, 0.85, 0.72];
   // A title shown for less than this would be gone before it could be read.
   const TITLE_MIN_S = 1.0;
-  const addTitle = (rec0, prefs, sizeAt, { captionsYield = false } = {}) => {
+  const addTitle = (rec0, prefs, sizeAt, { captionsYield = false, small = false } = {}) => {
     const fix = fixes.elements[rec0.id] || {};
     // Only bare text can be given a backing; cards and pills already have one.
-    const backed = rec0.kind === "section" && (!!fix.backing || !!look.titles.section.surface);
+    const backed = (rec0.kind === "section" && (!!fix.backing || !!look.titles.section.surface)) || (!!rec0.bare && !!fix.backing);
     const est = backed ? (sc) => { const e = sizeAt(sc); return { ...e, width: Math.min(zoneW, e.width + 56 * sc), height: e.height + 36 * sc }; } : sizeAt;
     const size = sized(est, measured[rec0.id], rec0.text, backed);
     const during = (end) => (o) => o.id.startsWith("cap-") && o.start < end && rec0.start < o.end;
@@ -422,7 +428,8 @@ export async function compose(projectDir) {
     const ends = [rec0.end];
     for (let e = round(rec0.end - 0.05, 3); e - rec0.start >= TITLE_MIN_S - 1e-6; e = round(e - 0.05, 3)) ends.push(e);
     let found = null;
-    const tries = captionsYield && !fix.scale ? [[false, [1]], [true, [1]], [false, titleScales], [true, titleScales]] : [[false, titleScales], ...(captionsYield ? [[true, titleScales]] : [])];
+    // An effect in the middle of the reel gets smaller before any caption makes way for it.
+    const tries = small ? [[false, titleScales], [true, titleScales]] : captionsYield && !fix.scale ? [[false, [1]], [true, [1]], [false, titleScales], [true, titleScales]] : [[false, titleScales], ...(captionsYield ? [[true, titleScales]] : [])];
     search: for (const end of ends) {
       for (const [yieldCaps, scales] of tries) {
         const spot = at(end, yieldCaps, scales);
@@ -462,8 +469,10 @@ export async function compose(projectDir) {
   const hookCfg = look.titles.hook;
   if (plan.hook?.show && plan.hook.text) {
     const start = hookCfg.start ?? 0.15;
-    const text = plan.hook.text;
-    addTitle({ id: "ttl-hook", kind: "hook", text, start, end: Math.min(D - 0.5, start + hookCfg.duration) }, hookCfg.zones, (sc) => {
+    const text = hookFx?.entry.text || plan.hook.text;
+    const e = hookFx?.e;
+    if (e) addTitle({ id: hookFx.id, kind: "hook", effect: e.id, bare: !!e.bare, text, label: hookFx.entry.label || "", start, end: Math.min(D - 0.5, start + (hookFx.entry.seconds ?? Math.max(e.seconds, hookCfg.duration))) }, e.zones || hookCfg.zones, effectSize(e, text, look, zoneW), { captionsYield: true });
+    else addTitle({ id: "ttl-hook", kind: "hook", text, start, end: Math.min(D - 0.5, start + hookCfg.duration) }, hookCfg.zones, (sc) => {
       const font = t.title_size * sc;
       const inner = zoneW - 92 * sc;
       const lines = Math.max(1, Math.ceil(textWidth(text, font, dispW) / inner));
@@ -480,7 +489,20 @@ export async function compose(projectDir) {
       return { width: Math.min(zoneW, textWidth(s.text, font, dispW) / lines + 40), height: lines * font * 1.1 + (s.label ? 44 * sc : 0) };
     });
   }
-  if (plan.end_card?.show && plan.end_card.text) {
+  for (const { entry, e, id } of wanted) {
+    if (e.role === "hook" || e.role === "end" || FULL_FRAME.has(e.role)) continue;
+    const w = kept.get(entry.at);
+    if (!w) continue;
+    const start = Math.max(0.1, w.start - 0.1);
+    const end = Math.min(D - 0.1, start + (entry.seconds ?? e.seconds));
+    if (end - start < 0.8) continue;
+    addTitle({ id, kind: "effect", effect: e.id, bare: !!e.bare, text: entry.text, label: entry.label || "", start, end }, e.zones || look.titles.section.zones, effectSize(e, entry.text, look, zoneW), { captionsYield: true, small: true });
+  }
+  if (endFx && (endFx.entry.text || plan.end_card?.text)) {
+    const e = endFx.e;
+    const text = endFx.entry.text || plan.end_card.text;
+    addTitle({ id: endFx.id, kind: "end", effect: e.id, bare: !!e.bare, text, label: endFx.entry.label || "", start: Math.max(0.5, D - (endFx.entry.seconds ?? Math.max(e.seconds, look.titles.end.duration))), end: D - 0.02 }, e.zones || look.titles.end.zones, effectSize(e, text, look, zoneW), { captionsYield: true, small: true });
+  } else if (plan.end_card?.show && plan.end_card.text) {
     const start = Math.max(0.5, D - look.titles.end.duration);
     addTitle({ id: "ttl-end", kind: "end", text: plan.end_card.text, start, end: D - 0.02 }, look.titles.end.zones, (sc) => ({
       width: Math.min(zoneW, textWidth(plan.end_card.text, 46 * sc, dispW) + 80 * sc),
@@ -492,10 +514,21 @@ export async function compose(projectDir) {
   const cues = [];
   const sx = look.sound.sfx || {};
   const shownTitles = titles.filter((x) => !x.hidden);
+  // Effects over the whole picture need no spot; they sit under the captions and titles.
+  const frames = wanted.filter((x) => FULL_FRAME.has(x.e.role)).map(({ entry, e, id }) => {
+    const w = entry.at ? kept.get(entry.at) : null;
+    if (entry.at && !w) return null;
+    const lead = e.role === "transition" ? (e.seconds || 0.5) / 2 : 0;
+    const start = Math.max(0, (w ? w.start : 0) - lead);
+    const end = Math.min(D, start + (entry.seconds ?? e.seconds ?? D));
+    return end - start > 0.1 ? { id, effect: e.id, role: e.role, start: round(start, 3), end: round(end, 3) } : null;
+  }).filter(Boolean);
   for (const ttl of shownTitles) {
     const name = ttl.kind === "hook" ? sx.hook : ttl.kind === "end" ? sx.end : sx.title;
     if (name) cues.push({ sound: name, t: ttl.start, why: ttl.id });
   }
+  // A look with no title sounds stays quiet through its transitions too.
+  if (sx.title || sx.cut) for (const f of frames) if (f.role === "transition") cues.push({ sound: loadEffect(f.effect).sound || "whoosh", t: f.start, why: f.id });
   const shown = captionRecords.filter((g) => !g.hidden);
   if (sx.emphasis) for (const g of shown) for (const w of g.words) if (w.em && w.start >= g.start) cues.push({ sound: sx.emphasis, t: w.start, why: w.id });
   if (sx.cut) {
@@ -525,6 +558,7 @@ export async function compose(projectDir) {
     audioTags.push(`    <audio id="music" src="assets/music.wav" data-start="0" data-duration="${n(D)}" data-track-index="${3 + Math.max(1, lanesEnd.length)}" data-volume="${look.sound.music_volume}"></audio>`);
   }
 
+  const band = zoneRect("lower", safe);
   // ---- index.html --------------------------------------------------------------------------
   const gsapSrc = localGsap(comp);
   const lookDir = project.meta.look_source && existsSync(project.meta.look_source) ? project.meta.look_source : loadLook(look.meta.id).dir;
@@ -532,6 +566,14 @@ export async function compose(projectDir) {
   rmSync(join(comp, "assets", "fonts"), { recursive: true, force: true });
   copyFonts(look, lookDir, join(comp, "assets", "fonts"));
   const camera = pieces.map((p) => `      tl.fromTo("#camera", { scale: ${p.s0} }, { scale: ${p.s1}, duration: ${n(p.t1 - p.t0)}, ease: "${p.ease}", immediateRender: false }, ${n(p.t0)});`);
+  const fxTitles = shownTitles.filter((x) => x.effect);
+  // Effects can overlap in time, so each has a track of its own, above the sound's.
+  const fxHost = (f) => `      <div id="${f.id}" data-composition-id="${f.id}" data-composition-src="compositions/${f.id}.html" data-start="${n(f.start)}" data-duration="${n(f.end - f.start)}" data-track-index="${40 + Number(f.id.slice(3))}" data-track-kind="graphics" data-width="${W}" data-height="${H}"></div>`;
+  const vars = cssVars(look, t.caption_size);
+  for (const f of [...frames, ...fxTitles]) {
+    const box = f.box ? { left: round(band.x + (f.box.x + f.box.w / 2 - (band.x + band.w / 2)), 1), width: band.w, y: round(f.box.y, 1), h: round(f.box.h, 1) } : null;
+    writeText(join(comp, "compositions", `${f.id}.html`), effectFile(loadEffect(f.effect), { compId: f.id, text: f.text, label: f.label, look, vars, seconds: round(f.end - f.start, 3), box, scale: f.scale ?? 1, backed: !!f.backed, width: W, height: H }));
+  }
   const index = `<!doctype html>
 <html lang="en">
   <head>
@@ -556,8 +598,10 @@ ${indent(fontFaces(look, "assets/fonts", lookDir), 6)}
           <video id="footage" class="clip" src="assets/edit.mp4" data-start="0" data-duration="${n(D)}" data-track-index="0" data-has-audio="true" playsinline></video>
         </div>
       </div>
+${frames.map((f) => fxHost(f)).join("\n")}
       <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="${n(D)}" data-track-index="1" data-track-kind="captions" data-width="${W}" data-height="${H}"></div>
       <div id="titles" data-composition-id="titles" data-composition-src="compositions/titles.html" data-start="0" data-duration="${n(D)}" data-track-index="2" data-track-kind="graphics" data-width="${W}" data-height="${H}"></div>
+${fxTitles.map((f) => fxHost(f)).join("\n")}
 ${audioTags.join("\n")}
     </div>
     <script>
@@ -573,7 +617,6 @@ ${camera.join("\n")}
   // ---- captions.html -----------------------------------------------------------------------
   const ease = look.motion.ease_in;
   const lookCss = readCss(project);
-  const band = zoneRect("lower", safe);
   // Text sits centred in a band the width of the slots; a block placed off-centre moves its band.
   const slid = (b) => {
     const dx = b.x + b.w / 2 - (band.x + band.w / 2);
@@ -615,7 +658,8 @@ ${capJs.map((l) => `    ${l}`).join("\n")}
   const mo = look.motion;
   const titleHtml = [];
   const titleJs = [];
-  for (const ttl of shownTitles) {
+  const ownTitles = shownTitles.filter((x) => !x.effect);
+  for (const ttl of ownTitles) {
     const s = `top:${n(ttl.box.y)}px;height:${n(ttl.box.h)}px;${slid(ttl.box)}`;
     const sc = ttl.scale !== 1 ? ` style="zoom:${ttl.scale}"` : "";
     if (ttl.kind === "hook") {
@@ -634,7 +678,7 @@ ${capJs.map((l) => `    ${l}`).join("\n")}
     .rs-title { position: absolute; left: ${n(band.x)}px; width: ${n(band.w)}px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: visible; }
 ${indent(lookCss, 4)}
   </style>
-  <div id="root" data-composition-id="titles" data-width="${W}" data-height="${H}"${shownTitles.length ? "" : " data-no-timeline"}>
+  <div id="root" data-composition-id="titles" data-width="${W}" data-height="${H}"${ownTitles.length ? "" : " data-no-timeline"}>
 ${titleHtml.join("\n")}
   </div>
   <script>
@@ -660,6 +704,7 @@ ${titleJs.map((l) => `    ${l}`).join("\n")}
     // Where to assume the face is when none was found near a moment; the checker uses the same.
     typical_face: typical,
     titles,
+    overlays: frames,
     captions: captionRecords.map(({ id, start, end, size, lines, scale, zone, box, clear, backed, hidden, speech_start, yields_to, words: ws }) => ({ id, start, end, size, lines, scale, zone, box, clear, backed, ...(hidden ? { hidden } : {}), ...(speech_start !== undefined ? { speech_start } : {}), ...(yields_to ? { yields_to } : {}), text: ws.map((w) => w.text).join(" "), words: ws.map((w) => ({ id: w.id, text: w.text, start: w.start, end: w.end, em: w.em })) })),
     cues,
     look: look.meta.id,
@@ -687,6 +732,8 @@ ${titleJs.map((l) => `    ${l}`).join("\n")}
     backed: [...titles, ...captionRecords].filter((x) => x.backed).map((x) => x.id),
     not_clear: [...titles, ...shown].filter((x) => !x.clear).map((x) => x.id),
     yielded: captionRecords.filter((x) => x.yields_to).map((x) => x.id),
+    effects: [...fxTitles, ...frames].map((x) => ({ id: x.effect, start: round(x.start, 2), end: round(x.end, 2) })),
+    effects_left_off: titles.filter((x) => x.effect && x.hidden).map((x) => x.effect),
     sounds: cues.length,
     lint: lint.data ? { ok: lint.data.ok, errors: errors.length } : null,
   };

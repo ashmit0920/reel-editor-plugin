@@ -1,0 +1,18 @@
+{
+  "name": "Marker blocks",
+  "group": "creators",
+  "order": 2,
+  "role": "hook",
+  "about": "Each word gets its own block of colour, wiped in like a highlighter.",
+  "seconds": 2.6,
+  "text": {
+    "help": "your opening line",
+    "example": "stop editing at midnight",
+    "max_words": 7
+  },
+  "size": {
+    "pad_w": 60,
+    "pad_h": 120,
+    "line": 1.45
+  }
+}

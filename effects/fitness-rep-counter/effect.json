@@ -1,0 +1,22 @@
+{
+  "name": "Rep counter",
+  "group": "niches",
+  "order": 1,
+  "role": "callout",
+  "about": "Fitness: a ring closes round your number of reps.",
+  "seconds": 2.6,
+  "text": {
+    "help": "number | what",
+    "example": "12 | reps",
+    "max_words": 3,
+    "parts": [
+      2,
+      2
+    ],
+    "number": true
+  },
+  "size": {
+    "w": 340,
+    "h": 350
+  }
+}

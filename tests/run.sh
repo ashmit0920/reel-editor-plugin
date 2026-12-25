@@ -21,4 +21,7 @@ for look in ${LOOKS:-linen sticker mono marquee}; do
   node tests/e2e/run.mjs --look "$look" || status=1
 done
 node tests/e2e/flow.mjs || status=1
+# v1.1: effects fit the room they ask for; ten short clips through one batch.
+node tests/e2e/effect-sizes.cjs || status=1
+node tests/e2e/batch.mjs || status=1
 exit $status

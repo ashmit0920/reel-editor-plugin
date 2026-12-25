@@ -1,0 +1,10 @@
+<style>
+  .card { padding: 0 0 36px; overflow: hidden; }
+  .l { font-size: 32px; padding: 14px 40px 16px; }
+  .t { max-width: 720px; padding: 28px 48px 0; }
+</style>
+<div class="card"><div class="l b accent">the takeaway</div><div class="t d">{{text}}</div></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, clipPath: "inset(0% 0% 100% 0% round 20px)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0% round 20px)", duration: 0.45, ease: "power3.inOut" }, 0);
+  tl.fromTo(q(".t"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0.35);
+</script>

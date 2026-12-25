@@ -1,0 +1,8 @@
+{
+  "name": "Film edge",
+  "group": "creators",
+  "order": 11,
+  "role": "overlay",
+  "about": "A dark rounded edge with frame marks, like a strip of film.",
+  "seconds": 3
+}

@@ -1,0 +1,10 @@
+<style>
+  .r { position: absolute; left: 540px; top: 800px; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%; }
+  .r1 { border: 34px solid var(--fx-accent); }
+  .r2 { border: 16px solid var(--fx-bare); }
+</style>
+<div class="r r1"></div><div class="r r2"></div>
+<script>
+  tl.fromTo(q(".r1"), { scale: 0, opacity: 1 }, { scale: 13, opacity: 1, duration: D * 0.85, ease: "power2.in" }, 0);
+  tl.fromTo(q(".r2"), { scale: 0, opacity: 1 }, { scale: 14, opacity: 1, duration: D * 0.85, ease: "power2.in" }, D * 0.14);
+</script>

@@ -1,0 +1,21 @@
+{
+  "name": "Before and after",
+  "group": "coaches",
+  "order": 8,
+  "role": "callout",
+  "about": "Two halves slide together: how it was, and how it is now.",
+  "seconds": 3,
+  "text": {
+    "help": "before | after",
+    "example": "4 hours a reel | 20 minutes",
+    "max_words": 10,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 780,
+    "h": 250
+  }
+}

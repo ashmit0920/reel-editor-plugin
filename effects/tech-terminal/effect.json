@@ -1,0 +1,20 @@
+{
+  "name": "Typed command",
+  "group": "niches",
+  "order": 7,
+  "role": "callout",
+  "about": "Tech: a little window where your words are typed after a prompt.",
+  "seconds": 3,
+  "text": {
+    "help": "a short line",
+    "example": "make it simpler",
+    "max_words": 6
+  },
+  "size": {
+    "font": 50,
+    "type": "body",
+    "pad_w": 100,
+    "pad_h": 130,
+    "min_w": 460
+  }
+}

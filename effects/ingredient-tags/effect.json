@@ -1,0 +1,23 @@
+{
+  "name": "What's inside",
+  "group": "brands",
+  "order": 6,
+  "role": "callout",
+  "about": "Two to four short labels scatter in, each at its own tilt.",
+  "seconds": 3,
+  "text": {
+    "help": "two to four labels: a | b | c",
+    "example": "oat | shea | no perfume | vegan",
+    "max_words": 10,
+    "parts": [
+      2,
+      4
+    ]
+  },
+  "size": {
+    "font": 50,
+    "pad_w": 220,
+    "pad_h": 110,
+    "line": 2
+  }
+}

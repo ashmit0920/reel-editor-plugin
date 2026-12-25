@@ -1,0 +1,19 @@
+{
+  "name": "Level up",
+  "group": "niches",
+  "order": 11,
+  "role": "callout",
+  "about": "Gaming: blocks fill a power bar, then your words pop.",
+  "seconds": 2.6,
+  "text": {
+    "help": "one to three words",
+    "example": "level up",
+    "max_words": 3
+  },
+  "size": {
+    "pad_w": 0,
+    "pad_h": 100,
+    "min_w": 480
+  },
+  "bare": true
+}

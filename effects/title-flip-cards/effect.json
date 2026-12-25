@@ -1,0 +1,18 @@
+{
+  "name": "Flip cards",
+  "group": "creators",
+  "order": 7,
+  "role": "title",
+  "about": "Each word turns over on its own little card.",
+  "seconds": 2.2,
+  "text": {
+    "help": "one to four words",
+    "example": "three quick wins",
+    "max_words": 4
+  },
+  "size": {
+    "pad_w": 130,
+    "pad_h": 10,
+    "line": 1.5
+  }
+}

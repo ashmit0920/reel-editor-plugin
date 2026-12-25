@@ -1,0 +1,17 @@
+{
+  "name": "Question card",
+  "group": "coaches",
+  "order": 7,
+  "role": "hook",
+  "about": "Your question on a card, with a question mark that rocks into place.",
+  "seconds": 2.8,
+  "text": {
+    "help": "a question",
+    "example": "why does nobody finish your videos?",
+    "max_words": 9
+  },
+  "size": {
+    "pad_w": 110,
+    "pad_h": 160
+  }
+}

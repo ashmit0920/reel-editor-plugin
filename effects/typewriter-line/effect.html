@@ -1,0 +1,12 @@
+<style>
+  .t { display: inline; }
+  .wrap { max-width: 760px; }
+  .cur { display: inline-block; width: 8px; height: 0.95em; margin-left: 10px; background: var(--fx-pop); vertical-align: -0.12em; }
+  .cw { white-space: nowrap; }
+</style>
+<div class="wrap d bare"><div class="t">{{chars}}</div><span class="cur"></span></div>
+<script>
+  const n = document.querySelectorAll(q(".c")).length;
+  tl.fromTo(q(".c"), { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", stagger: Math.min(0.06, 1.4 / Math.max(1, n)) }, 0.05);
+  for (let i = 0; i * 0.4 < D - 0.4; i++) tl.set(q(".cur"), { opacity: i % 2 ? 0 : 1 }, i * 0.4);
+</script>

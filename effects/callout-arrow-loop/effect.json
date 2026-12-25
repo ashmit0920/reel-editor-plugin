@@ -1,0 +1,18 @@
+{
+  "name": "Looping arrow",
+  "group": "creators",
+  "order": 5,
+  "role": "callout",
+  "about": "A short note with a hand-drawn arrow that loops down towards you.",
+  "seconds": 2.4,
+  "text": {
+    "help": "a short note",
+    "example": "this right here",
+    "max_words": 5
+  },
+  "size": {
+    "pad_w": 0,
+    "pad_h": 140
+  },
+  "bare": true
+}

@@ -1,0 +1,10 @@
+<style>
+  .wrap { display: flex; flex-direction: column; align-items: flex-start; }
+  .nm { padding: 14px 34px 18px; font-size: 62px; }
+  .rl { padding: 10px 34px 14px; font-size: 36px; background: #1C1B1A; color: #F5F2EC; }
+</style>
+<div class="wrap"><div class="nm d accent">{{1}}</div><div class="rl b">{{2}}</div></div>
+<script>
+  tl.fromTo(q(".nm"), { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power3.inOut" }, 0);
+  tl.fromTo(q(".rl"), { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power3.inOut" }, 0.2);
+</script>

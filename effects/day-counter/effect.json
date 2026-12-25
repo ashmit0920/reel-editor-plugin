@@ -1,0 +1,21 @@
+{
+  "name": "Day leaf",
+  "group": "brands",
+  "order": 11,
+  "role": "callout",
+  "about": "A calendar leaf flips down to show which day you're on.",
+  "seconds": 2.4,
+  "text": {
+    "help": "word | number",
+    "example": "day | 14",
+    "max_words": 3,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 320,
+    "h": 340
+  }
+}

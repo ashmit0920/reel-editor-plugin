@@ -1,0 +1,18 @@
+{
+  "name": "Brand opener",
+  "group": "brands",
+  "order": 8,
+  "role": "hook",
+  "about": "A name spaces out between two fine lines, quiet and polished.",
+  "seconds": 2.6,
+  "text": {
+    "help": "a name or a short line",
+    "example": "small batch studio",
+    "max_words": 5
+  },
+  "size": {
+    "pad_w": 150,
+    "pad_h": 40
+  },
+  "bare": true
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Two-way poll",
+  "group": "youtube",
+  "order": 12,
+  "role": "callout",
+  "about": "Two answers with bars that show who won.",
+  "seconds": 3,
+  "text": {
+    "help": "answer and number | answer and number",
+    "example": "morning 64 | night 36",
+    "max_words": 8,
+    "parts": [
+      2,
+      2
+    ],
+    "number": true
+  },
+  "size": {
+    "w": 740,
+    "h": 260
+  }
+}

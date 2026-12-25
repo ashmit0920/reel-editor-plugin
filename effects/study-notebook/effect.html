@@ -1,0 +1,12 @@
+<style>
+  .dr { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .pg { position: relative; padding: 52px 60px 50px 96px; color: #23303F; background: linear-gradient(90deg, transparent 66px, #E59A9A 66px 70px, transparent 70px), repeating-linear-gradient(180deg, #FBFAF4 0 50px, #C9D8E6 50px 53px); clip-path: polygon(0 0, 100% 0, 100% 94%, 92% 100%, 82% 95%, 70% 100%, 58% 95%, 46% 100%, 34% 95%, 22% 100%, 10% 95%, 0 100%); }
+  .t { max-width: 600px; text-align: left; }
+  svg { width: 100%; height: 26px; }
+</style>
+<div class="pg"><div class="t d">{{text}}</div><svg viewBox="0 0 400 26" preserveAspectRatio="none" fill="none" stroke="#D2483B" stroke-width="7" stroke-linecap="round"><path class="dr" pathLength="1" d="M6 12 C90 2 170 20 250 10 S360 8 394 16" /></svg></div>
+<script>
+  tl.fromTo(q(".pg"), { opacity: 0, y: 80, rotation: 5 }, { opacity: 1, y: 0, rotation: -1.5, duration: 0.45, ease: "power3.out" }, 0);
+  tl.fromTo(q(".dr"), { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none" }, 0.6);
+  tl.fromTo(q(".dr"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, 0.6);
+</script>

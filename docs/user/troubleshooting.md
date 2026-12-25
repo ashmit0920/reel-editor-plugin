@@ -69,3 +69,34 @@ folder in your home folder. If you contact support, attach that folder.
 
 Say "check Reel Studio". It runs the readiness check, makes a 10-second test video and tells you
 the one thing to fix.
+
+## Many clips at once
+
+| Code | What you see | What to do |
+|---|---|---|
+| `no_clips` | There are no new clips in your Inbox to work through. | Add clips to **Reel Studio › Inbox**. Clips that already became a reel don't count as new. |
+| `too_many_clips` | That's more than 50 clips… | Do them in two or more batches. |
+| `batch_running` | That batch is already running. | Let it finish; ask "how is my batch going?". |
+| `no_batch` | I couldn't find that batch. | Start a new one: say "make reels from all my clips". |
+| `not_prepared` | This clip needs preparing first. | Say "try the ones that failed again". |
+
+## Effects and the studio page
+
+| Code | What you see | What to do |
+|---|---|---|
+| `no_effect` | I don't know that effect. | Copy it again from the effects board, all of it. |
+| `studio_page_failed` | I couldn't open the studio page… | Try again. Everything on the page can also be done by asking Claude. |
+
+If the page says it has closed, ask Claude to open it again: it closes itself when it isn't used.
+
+## Sorting footage
+
+| Code | What you see | What to do |
+|---|---|---|
+| `nothing_to_sort` | There are no videos, pictures or sounds in that folder. | Check it's the right folder, or ask to include the folders inside it. |
+| `too_many_files` | That folder has more than 300 files… | Sort one of the folders inside it, or split it up. |
+| `sort_protected` | That folder is too broad to sort… / I leave Reel Studio's own folders as they are… | Pick the folder your footage is in. |
+| `bad_folder_name` | One of those folder names won't work on every computer… | Leave out signs such as / : * and ?. |
+| `not_approved`, `no_sort_plan` | The plan needs your OK before I move anything. | Look at the table and press **Looks good, sort them**. |
+| `already_sorted` | Those files have already been sorted. | Say "sort this folder" again to start afresh, or "put it all back". |
+| `nothing_to_undo`, `no_sort` | Nothing has been moved… | There's nothing to put back. |

@@ -1,0 +1,10 @@
+<style>
+  .bar { display: flex; gap: 8px; padding: 10px; border: 8px solid var(--fx-bare); background: rgba(0, 0, 0, 0.6); }
+  .k { width: 46px; height: 46px; background: var(--fx-pop); }
+</style>
+<div class="col bare"><div class="t d">{{text}}</div><div class="bar"><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div><div class="k"></div></div></div>
+<script>
+  tl.fromTo(q(".bar"), { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none" }, 0);
+  tl.fromTo(q(".k"), { opacity: 0 }, { opacity: 1, duration: 0.01, ease: "none", stagger: 0.09 }, 0.1);
+  tl.fromTo(q(".t"), { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: 0.24, ease: "steps(4)" }, 0.8);
+</script>

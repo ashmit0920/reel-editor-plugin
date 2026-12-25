@@ -1,0 +1,17 @@
+{
+  "name": "Myth, crossed out",
+  "group": "coaches",
+  "order": 4,
+  "role": "title",
+  "about": "The wrong idea appears, then gets struck through.",
+  "seconds": 2.2,
+  "text": {
+    "help": "the wrong idea",
+    "example": "you need a better camera",
+    "max_words": 6
+  },
+  "size": {
+    "pad_w": 110,
+    "pad_h": 110
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "Shop button",
+  "group": "brands",
+  "order": 12,
+  "role": "end",
+  "about": "A closing button with an arrow that keeps nudging forward.",
+  "seconds": 2.6,
+  "text": {
+    "help": "a short closing line",
+    "example": "link in bio",
+    "max_words": 5
+  },
+  "size": {
+    "font": 54,
+    "pad_w": 150,
+    "pad_h": 70
+  }
+}

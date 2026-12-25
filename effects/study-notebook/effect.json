@@ -1,0 +1,17 @@
+{
+  "name": "Notebook page",
+  "group": "niches",
+  "order": 8,
+  "role": "title",
+  "about": "Teaching: your point on a torn notebook page, underlined in pen.",
+  "seconds": 2.8,
+  "text": {
+    "help": "one short point",
+    "example": "test yourself first",
+    "max_words": 7
+  },
+  "size": {
+    "pad_w": 180,
+    "pad_h": 150
+  }
+}

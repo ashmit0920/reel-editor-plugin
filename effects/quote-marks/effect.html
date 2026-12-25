@@ -1,0 +1,10 @@
+<style>
+  .t { max-width: 700px; font-size: 62px; }
+  .m { font-size: 190px; line-height: 0.75; height: 90px; color: var(--fx-accent); } 
+</style>
+<div class="card"><div class="m d">“</div><div class="t d">{{words}}</div></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.9)" }, 0);
+  tl.fromTo(q(".m"), { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, 0.1);
+  tl.fromTo(q(".w"), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none", stagger: 0.07 }, 0.35);
+</script>

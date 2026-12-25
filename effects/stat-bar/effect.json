@@ -1,0 +1,22 @@
+{
+  "name": "Share bar",
+  "group": "youtube",
+  "order": 5,
+  "role": "callout",
+  "about": "A bar fills to your percentage.",
+  "seconds": 2.6,
+  "text": {
+    "help": "percentage | what it means",
+    "example": "72% | watch with no sound",
+    "max_words": 8,
+    "parts": [
+      2,
+      2
+    ],
+    "number": true
+  },
+  "size": {
+    "w": 720,
+    "h": 270
+  }
+}

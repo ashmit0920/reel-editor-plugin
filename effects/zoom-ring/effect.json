@@ -1,0 +1,9 @@
+{
+  "name": "Ring open",
+  "group": "youtube",
+  "order": 10,
+  "role": "transition",
+  "about": "A ring grows from the middle and carries the picture into the next part.",
+  "seconds": 0.6,
+  "sound": "whoosh"
+}

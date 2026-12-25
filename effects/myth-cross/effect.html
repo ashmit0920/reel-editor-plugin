@@ -1,0 +1,11 @@
+<style>
+  .tag { font-size: 32px; letter-spacing: 0.12em; padding: 6px 20px; border-radius: 999px; background: var(--fx-on-card); color: var(--fx-card); }
+  .t { position: relative; max-width: 700px; }
+  .x { position: absolute; left: -3%; top: 48%; width: 106%; height: 12px; border-radius: 6px; background: var(--fx-on-card); transform-origin: 0 50%; }
+</style>
+<div class="card col"><div class="tag b">myth</div><div class="t d">{{text}}<div class="x"></div></div></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0);
+  tl.fromTo(q(".x"), { scaleX: 0, rotation: -1.5 }, { scaleX: 1, rotation: -1.5, duration: 0.32, ease: "power4.inOut" }, 0.8);
+  tl.fromTo(q(".t"), { opacity: 1 }, { opacity: 0.7, duration: 0.2, ease: "none", immediateRender: false }, 1.1);
+</script>

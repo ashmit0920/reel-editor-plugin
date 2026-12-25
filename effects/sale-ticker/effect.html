@@ -1,0 +1,10 @@
+<style>
+  .band { position: relative; width: 800px; height: 100px; overflow: hidden; border-radius: 14px; }
+  .run { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 56px; line-height: 92px; }
+  .run span { padding: 0 28px; }
+</style>
+<div class="band accent"><div class="run d"><span>{{text}}</span><span>•</span><span>{{text}}</span><span>•</span><span>{{text}}</span><span>•</span><span>{{text}}</span><span>•</span><span>{{text}}</span><span>•</span><span>{{text}}</span><span>•</span><span>{{text}}</span><span>•</span><span>{{text}}</span><span>•</span></div></div>
+<script>
+  tl.fromTo(q(".band"), { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "power3.out" }, 0);
+  tl.fromTo(q(".run"), { x: 0 }, { x: -150 * D, duration: D, ease: "none" }, 0);
+</script>

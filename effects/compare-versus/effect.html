@@ -1,0 +1,13 @@
+<style>
+  .p { font-size: var(--fx-title); }
+  .x { padding: 18px 46px 24px; border-radius: 18px; max-width: 760px; }
+  .x2 { background: #1C1B1A; color: #F5F2EC; }
+  .vs { width: 96px; height: 96px; line-height: 90px; border-radius: 50%; background: var(--fx-bare); color: #161514; font-size: 40px; margin: -22px 0; z-index: 2; text-shadow: none; }
+  .col { gap: 0; }
+</style>
+<div class="col"><div class="x card d">{{1}}</div><div class="vs b">vs</div><div class="x x2 d">{{2}}</div></div>
+<script>
+  tl.fromTo(q(".card"), { opacity: 0, x: -160 }, { opacity: 1, x: 0, duration: 0.4, ease: "power4.out" }, 0);
+  tl.fromTo(q(".x2"), { opacity: 0, x: 160 }, { opacity: 1, x: 0, duration: 0.4, ease: "power4.out" }, 0.12);
+  tl.fromTo(q(".vs"), { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.35, ease: "back.out(2.4)" }, 0.4);
+</script>

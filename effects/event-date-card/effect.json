@@ -1,0 +1,21 @@
+{
+  "name": "Date card",
+  "group": "niches",
+  "order": 12,
+  "role": "callout",
+  "about": "Events: the day and month on a card beside what's happening.",
+  "seconds": 3,
+  "text": {
+    "help": "day | month | what's happening",
+    "example": "14 | Mar | open studio night",
+    "max_words": 8,
+    "parts": [
+      3,
+      3
+    ]
+  },
+  "size": {
+    "w": 740,
+    "h": 230
+  }
+}

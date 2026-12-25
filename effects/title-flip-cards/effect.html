@@ -1,0 +1,8 @@
+<style>
+  .t { max-width: 780px; perspective: 900px; }
+  .w { background: var(--fx-card); color: var(--fx-on-card); border-radius: 14px; padding: 10px 24px 14px; margin: 6px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25); }
+</style>
+<div class="t d">{{words}}</div>
+<script>
+  tl.fromTo(q(".w"), { opacity: 0, rotationX: -95 }, { opacity: 1, rotationX: 0, duration: 0.42, ease: "back.out(1.6)", stagger: 0.12 }, 0);
+</script>

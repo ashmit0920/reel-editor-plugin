@@ -1,0 +1,21 @@
+{
+  "name": "Now playing",
+  "group": "niches",
+  "order": 10,
+  "role": "callout",
+  "about": "Music: a track line with bars that bounce.",
+  "seconds": 3.2,
+  "text": {
+    "help": "track | artist",
+    "example": "quiet hours | the attic tapes",
+    "max_words": 8,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 520,
+    "h": 160
+  }
+}

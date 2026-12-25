@@ -1,0 +1,21 @@
+{
+  "name": "Boarding pass",
+  "group": "niches",
+  "order": 4,
+  "role": "callout",
+  "about": "Travel: from one place to another, with a plane crossing between them.",
+  "seconds": 3,
+  "text": {
+    "help": "from | to",
+    "example": "London | Lisbon",
+    "max_words": 4,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 780,
+    "h": 170
+  }
+}

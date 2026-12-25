@@ -1,0 +1,24 @@
+{
+  "name": "Cover line",
+  "group": "niches",
+  "order": 9,
+  "role": "hook",
+  "about": "Fashion: your line set like a magazine cover, with a small issue line above.",
+  "seconds": 2.8,
+  "text": {
+    "help": "issue line | cover line",
+    "example": "the winter issue | wear it twice",
+    "max_words": 9,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "stack": "parts",
+    "pad_w": 0,
+    "pad_h": 0,
+    "font": 100
+  },
+  "bare": true
+}

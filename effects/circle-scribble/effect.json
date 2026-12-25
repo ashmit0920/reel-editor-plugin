@@ -1,0 +1,18 @@
+{
+  "name": "Scribbled circle",
+  "group": "creators",
+  "order": 6,
+  "role": "title",
+  "about": "A word or two with a marker circle scribbled round it.",
+  "seconds": 2.2,
+  "text": {
+    "help": "one to three words",
+    "example": "one habit",
+    "max_words": 3
+  },
+  "size": {
+    "pad_w": 170,
+    "pad_h": 130
+  },
+  "bare": true
+}

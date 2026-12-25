@@ -1,0 +1,9 @@
+<style>
+  .st { display: flex; gap: 12px; justify-content: center; }
+  .t { font-size: 56px; max-width: 720px; }
+</style>
+<div class="col bare"><div class="st"><svg class="s" width="78" height="78" viewBox="0 0 24 24"><path fill="var(--fx-pop)" d="M12 1.8 L15 8.6 L22.4 9.3 L16.8 14.2 L18.5 21.5 L12 17.6 L5.5 21.5 L7.2 14.2 L1.6 9.3 L9 8.6 Z" /></svg><svg class="s" width="78" height="78" viewBox="0 0 24 24"><path fill="var(--fx-pop)" d="M12 1.8 L15 8.6 L22.4 9.3 L16.8 14.2 L18.5 21.5 L12 17.6 L5.5 21.5 L7.2 14.2 L1.6 9.3 L9 8.6 Z" /></svg><svg class="s" width="78" height="78" viewBox="0 0 24 24"><path fill="var(--fx-pop)" d="M12 1.8 L15 8.6 L22.4 9.3 L16.8 14.2 L18.5 21.5 L12 17.6 L5.5 21.5 L7.2 14.2 L1.6 9.3 L9 8.6 Z" /></svg><svg class="s" width="78" height="78" viewBox="0 0 24 24"><path fill="var(--fx-pop)" d="M12 1.8 L15 8.6 L22.4 9.3 L16.8 14.2 L18.5 21.5 L12 17.6 L5.5 21.5 L7.2 14.2 L1.6 9.3 L9 8.6 Z" /></svg><svg class="s" width="78" height="78" viewBox="0 0 24 24"><path fill="var(--fx-pop)" d="M12 1.8 L15 8.6 L22.4 9.3 L16.8 14.2 L18.5 21.5 L12 17.6 L5.5 21.5 L7.2 14.2 L1.6 9.3 L9 8.6 Z" /></svg></div><div class="t d">{{text}}</div></div>
+<script>
+  tl.fromTo(q(".s"), { opacity: 0, scale: 0.2, rotation: -50 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.3, ease: "back.out(2.4)", stagger: 0.12 }, 0);
+  tl.fromTo(q(".t"), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.65);
+</script>

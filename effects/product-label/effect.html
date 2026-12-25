@@ -1,0 +1,16 @@
+<style>
+  .row { gap: 0; }
+  .pt { position: relative; width: 110px; height: 60px; flex: none; }
+  .dt { position: absolute; left: 0; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: var(--fx-pop); }
+  .ln { position: absolute; left: 26px; top: 27px; width: 84px; height: 6px; background: var(--fx-pop); transform-origin: 0 50%; }
+  .card { text-align: left; padding: 22px 38px 28px; max-width: 580px; }
+  .n { font-size: 54px; }
+  .s { font-size: 36px; margin-top: 6px; }
+</style>
+<div class="row"><div class="pt"><div class="ln"></div><div class="dt"></div></div><div class="card"><div class="n d">{{1}}</div><div class="s b">{{2}}</div></div></div>
+<script>
+  tl.fromTo(q(".dt"), { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(1.9)" }, 0);
+  tl.fromTo(q(".ln"), { scaleX: 0 }, { scaleX: 1, duration: 0.25, ease: "power2.out" }, 0.18);
+  tl.fromTo(q(".card"), { opacity: 0, clipPath: "inset(0% 100% 0% 0% round 20px)" }, { opacity: 1, clipPath: "inset(0% 0% 0% 0% round 20px)", duration: 0.4, ease: "power3.inOut" }, 0.38);
+  tl.fromTo(q(".s"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.7);
+</script>

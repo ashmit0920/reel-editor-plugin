@@ -24,6 +24,12 @@ font or sound that is not listed here.
 |---|---|---|---|
 | `samples/sample-clip.mp4` (32 s, 1280x720) | NASA, "Back to School Message from Megan McArthur" (jsc2022m000201), NASA Image and Video Library | NASA media usage guidelines (generally not subject to US copyright) | Credited in `samples/README.md`; no endorsement implied. **Replace with our own clip and a signed release before sale**: the guidelines restrict the NASA insignia and identifiable people in commercial use. |
 
+## Effects
+
+| Files | Source | Licence |
+|---|---|---|
+| `effects/*` (60 effects, their previews and the board) | Written for Reel Studio: HTML, CSS and GSAP timelines; previews made by `scripts/build-effects.mjs` on a plain drawn background, with no footage, pictures or logos | Our own; they use only the fonts below |
+
 ## Fonts
 
 | Family | Used by | Licence | Source |

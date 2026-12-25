@@ -1,0 +1,22 @@
+{
+  "name": "Name line",
+  "group": "youtube",
+  "order": 3,
+  "role": "callout",
+  "about": "Your name and what you do, on two sliding bars.",
+  "seconds": 3,
+  "text": {
+    "help": "name | what you do",
+    "example": "Sam Rivera | films small shops",
+    "max_words": 9,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "w": 400,
+    "h": 170,
+    "max_w": 700
+  }
+}

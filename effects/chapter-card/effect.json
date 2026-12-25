@@ -1,0 +1,22 @@
+{
+  "name": "Chapter",
+  "group": "youtube",
+  "order": 1,
+  "role": "title",
+  "about": "A chapter number, a thin line and the chapter's name.",
+  "seconds": 2.4,
+  "text": {
+    "help": "number | chapter name",
+    "example": "02 | the setup",
+    "max_words": 6,
+    "parts": [
+      2,
+      2
+    ]
+  },
+  "size": {
+    "pad_w": 0,
+    "pad_h": 80
+  },
+  "bare": true
+}

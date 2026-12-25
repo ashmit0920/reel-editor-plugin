@@ -1,0 +1,11 @@
+<style>
+  .no { font-size: 38px; }
+  .ln { width: 200px; height: 5px; background: var(--fx-pop); }
+  .t { max-width: 740px; }
+</style>
+<div class="col bare"><div class="no b">{{1}}</div><div class="ln"></div><div class="t d">{{2}}</div></div>
+<script>
+  tl.fromTo(q(".no"), { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0);
+  tl.fromTo(q(".ln"), { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, 0.15);
+  tl.fromTo(q(".t"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0.4);
+</script>

@@ -1,0 +1,8 @@
+<style>
+  .f { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: #FFF6E8; }
+</style>
+<div class="f"></div>
+<script>
+  tl.fromTo(q(".f"), { opacity: 0 }, { opacity: 0.85, duration: D * 0.4, ease: "power2.in" }, 0);
+  tl.fromTo(q(".f"), { opacity: 0.85 }, { opacity: 0, duration: D * 0.58, ease: "power2.out", immediateRender: false }, D * 0.4);
+</script>

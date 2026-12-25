@@ -1,0 +1,8 @@
+{
+  "name": "Progress line",
+  "group": "youtube",
+  "order": 2,
+  "role": "overlay",
+  "about": "A thin line along the top fills as the reel plays, from start to finish.",
+  "seconds": null
+}

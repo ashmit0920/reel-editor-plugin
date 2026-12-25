@@ -1,0 +1,8 @@
+{
+  "name": "Focus",
+  "group": "coaches",
+  "order": 11,
+  "role": "overlay",
+  "about": "The edges of the picture dim, so people lean in for an important line.",
+  "seconds": 3
+}

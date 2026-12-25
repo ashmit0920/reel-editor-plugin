@@ -1,0 +1,18 @@
+{
+  "name": "Big quote",
+  "group": "coaches",
+  "order": 3,
+  "role": "title",
+  "about": "Oversized quote marks open, then the line appears between them.",
+  "seconds": 3,
+  "text": {
+    "help": "a short quote",
+    "example": "you can't edit a blank page",
+    "max_words": 10
+  },
+  "size": {
+    "pad_w": 90,
+    "pad_h": 140,
+    "font": 62
+  }
+}
