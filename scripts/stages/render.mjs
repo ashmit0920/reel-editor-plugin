@@ -17,32 +17,52 @@ export function renderWorkers(setting = loadConfig("engine").render?.workers, ma
 }
 
 /**
- * The engine mixes voice, music and effects; bring the mix to the delivery level and peak ceiling
- * with a linear gain where possible. Only the audio is re-encoded; the picture is copied as is.
+ * The engine mixes voice, music and effects; bring the mix to the delivery level and peak ceiling:
+ * one gain for the whole reel, with a limiter for the few peaks that would go over. Each try
+ * starts from the engine's own mix and is measured after encoding, because the limiter and the
+ * encoder both move the result a little. Only the audio is re-encoded; the picture is copied.
  */
 export async function finishAudio(file, { I, TP, duration }) {
   const m = await measureLoudness(file, { I, TP });
-  if (!m) return null;
+  if (!m || !Number.isFinite(Number(m.input_i))) return null;
   const inI = Number(m.input_i);
   const inTP = Number(m.input_tp);
   if (Math.abs(inI - I) <= 0.5 && inTP <= TP) return { changed: false, lufs: inI, true_peak: inTP };
-  const tmp = file.replace(/\.mp4$/, ".audio.mp4");
+  const mix = file.replace(/\.mp4$/, ".mix.mp4");
   const trim = duration ? `,atrim=end_sample=${Math.round(duration * 48000)}` : "";
-  const pass = async (af) => {
-    await ffmpeg(["-i", file, "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy", "-af", af, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", tmp]);
-    renameSync(tmp, file);
-    return measureLoudness(file, { I, TP });
-  };
-  // Encoding to AAC adds inter-sample peaks (up to about 1 dB on dense music), so aim under the ceiling.
-  const ceiling = round(TP - 1, 2);
-  let after = await pass(`loudnorm=I=${I}:TP=${ceiling}:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,aresample=48000${trim}`);
-  let passes = 1;
-  if (after && Number(after.input_tp) > TP + 0.4) {
-    // Still hot after encoding: turn everything down by the excess (a fraction of a dB of loudness).
-    after = await pass(`volume=${round(TP - 0.2 - Number(after.input_tp), 2)}dB`);
-    passes = 2;
+  renameSync(file, mix);
+  let best = null;
+  let passes = 0;
+  try {
+    let gain = I - inI;
+    // Encoding to AAC adds peaks between samples (up to about 1 dB on dense music), so aim lower.
+    let ceiling = TP - 1;
+    while (passes < 5) {
+      passes++;
+      const tmp = file.replace(/\.mp4$/, `.try${passes}.mp4`);
+      // The limiter works at four times the rate, so it sees the peaks between samples too.
+      const af = `volume=${round(gain, 2)}dB,aresample=192000,alimiter=level_in=1:level_out=1:limit=${round(10 ** (Math.max(-20, ceiling) / 20), 4)}:attack=3:release=80:level=false,aresample=48000${trim}`;
+      await ffmpeg(["-i", mix, "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy", "-af", af, "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", tmp]);
+      const after = await measureLoudness(tmp, { I, TP });
+      const lufs = Number(after?.input_i);
+      const peak = Number(after?.input_tp);
+      // Never over the peak ceiling matters most, then how close the level is.
+      const miss = Math.max(0, peak - TP - 0.2) * 10 + Math.abs(lufs - I);
+      if (!best || miss < best.miss) {
+        if (best) rmSync(best.tmp, { force: true });
+        best = { tmp, miss, lufs, peak };
+      } else rmSync(tmp, { force: true });
+      if (miss <= 0.4) break;
+      gain = Math.min(gain + (I - lufs), I - inI + 20);
+      if (peak > TP) ceiling -= peak - TP + 0.2;
+    }
+    renameSync(best.tmp, file);
+    rmSync(mix, { force: true });
+  } catch (e) {
+    if (!existsSync(file)) renameSync(mix, file);
+    throw e;
   }
-  return { changed: true, passes, lufs: Number(after?.input_i), true_peak: Number(after?.input_tp) };
+  return { changed: true, passes, lufs: best.lufs, true_peak: best.peak };
 }
 
 export async function render(projectDir, { quality = "final" } = {}) {
