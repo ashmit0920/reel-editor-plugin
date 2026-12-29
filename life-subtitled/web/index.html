@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your camera roll, but it's a movie</title>
+<meta name="claude:search" content="Clickable phone demo of an app that turns a set of photos into one short film scene with yellow subtitles. You pick a mood, watch eight beach photos play as a movie, edit or swap the lines, change the look, save the finished images, then choose a price and join a waitlist. White camera roll that fades to a black cinema.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Pick a few photos. Get one short film scene, written and subtitled.">
+<meta property="og:title" content="Your camera roll, but it's a movie">
+<meta property="og:description" content="Pick a few photos. Get one short film scene, written and subtitled.">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/inter-display-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+
+<main>
+<section id="home" class="screen dark">
+  <div class="hero">
+    <picture class="before"><source media="(min-aspect-ratio: 1/1)" srcset="photos/hero-wide-before.jpg"><img src="photos/hero-tall-before.jpg" alt=""></picture>
+    <picture class="after"><source media="(min-aspect-ratio: 1/1)" srcset="photos/hero-wide.jpg"><img src="photos/hero-tall.jpg" alt="Two friends sharing a red lifeguard chair on a sunny beach"></picture>
+  </div>
+  <p class="name" data-name></p>
+  <div class="hero-text">
+    <h1 class="sub"><span>Your camera roll,</span> <span>but it’s a movie.</span></h1>
+    <a class="btn yellow" href="#pick">Make mine</a>
+  </div>
+</section>
+
+<section id="pick" class="screen light" hidden>
+  <header><a class="back" href="#home">Back</a></header>
+  <h2>Eight photos from one beach day.</h2>
+  <p>Nice day. Nobody’s going to watch it, though.</p>
+  <div class="roll" id="roll"></div>
+  <div class="dock"><a class="btn black" href="#tone">Use these photos</a>
+  <a class="btn outline" href="#price" id="own">Use my own photos</a>
+  <p class="small">This is a demo. The photos are samples and the lines were written in advance.</p></div>
+</section>
+
+<section id="tone" class="screen light" hidden>
+  <header><a class="back" href="#pick">Back</a></header>
+  <h2>Same photo. Which movie is it?</h2>
+  <div class="tones" id="tones"></div>
+</section>
+
+<section id="writing" class="screen dark" hidden aria-live="polite">
+  <p class="sub" id="status"></p>
+</section>
+
+<section id="play" class="screen dark" hidden>
+  <div class="stage" id="stage"></div>
+  <button class="tap" id="next" aria-label="Next shot"></button>
+  <div class="ticks" id="ticks" aria-hidden="true"></div>
+  <a class="skip" href="#movie">Skip to editing</a>
+</section>
+
+<section id="movie" class="screen dark" hidden>
+  <header><a class="back" href="#tone">Back</a><h2 id="title"></h2><a class="btn yellow slim" href="#save">Save</a></header>
+  <div class="strip" id="strip" tabindex="-1"></div>
+  <div class="thumbs" id="thumbs"></div>
+  <p class="hint" id="hint">Tap a subtitle to change it.</p>
+  <div class="tools">
+    <button class="btn line" id="another">Another line</button>
+    <button class="btn line" id="replay">Play it</button>
+  </div>
+  <fieldset class="pickers"><legend>Mood</legend><div id="moods"></div></fieldset>
+  <fieldset class="pickers"><legend>Look</legend><div id="looks"></div></fieldset>
+</section>
+
+<section id="save" class="screen dark" hidden>
+  <header><a class="back" href="#movie">Back</a></header>
+  <h2>Your movie, ready to post.</h2>
+  <button class="btn yellow" id="saveall" disabled>Getting images ready…</button>
+  <p class="small" id="savehint">Or press and hold any image to save it.</p>
+  <div class="proof" id="proof"></div>
+  <button class="btn line" id="reel">Save it as a Reel instead</button>
+  <p class="small" id="reelmsg" role="status"></p>
+  <fieldset class="ask" id="post"><legend>Honestly, would you post this?</legend>
+    <div><button data-v="yes">Yes</button><button data-v="edits">With a few changes</button><button data-v="no">No</button></div></fieldset>
+  <div class="next"><h2>Now picture it with your photos.</h2><a class="btn white" href="#price" data-from="save">Make one from my photos</a></div>
+</section>
+
+<section id="price" class="screen sea" hidden>
+  <header><a class="back" href="#save" id="priceBack">Back</a></header>
+  <h2>Your first movie is free. Which ticket would you buy after that?</h2>
+  <p>Nothing is for sale yet, and you won’t be charged. We’re working out what’s fair.</p>
+  <div class="tickets" id="tickets" role="radiogroup" aria-label="Price options"></div>
+  <a class="btn yellow" id="toJoin" href="#join" aria-disabled="true">Pick one to continue</a>
+</section>
+
+<section id="join" class="screen sea" hidden>
+  <header><a class="back" href="#price">Back</a></header>
+  <h2>Want one made from your photos?</h2>
+  <p>We’re making the first few by hand. Leave your email and we’ll write if we can make yours. You choose which photos to send, and only then.</p>
+  <form id="form" novalidate>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+    <p class="err" id="err" role="alert"></p>
+    <fieldset class="ask"><legend>What would you use it for first? (optional)</legend><div id="uses"></div></fieldset>
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn yellow" id="send">Put me on the list</button>
+    <p class="small">We’ll only email you about this. Reply “stop” and we’ll delete your address.</p>
+  </form>
+</section>
+
+<section id="done" class="screen sea" hidden>
+  <h2 id="doneTitle"></h2>
+  <p id="doneText"></p>
+  <button class="btn yellow" id="share">Send it to whoever’s in your movie</button>
+  <p class="small" id="sharemsg" role="status"></p>
+  <a class="plain" href="#movie">Back to the movie</a>
+</section>
+</main>
+
+<script src="config.js"></script>
+<script src="stories.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
