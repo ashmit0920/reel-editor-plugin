@@ -1,0 +1,87 @@
+{
+ "title": "Until Four",
+ "context": "Two friends’ last beach day before one of them moves abroad",
+ "tone": "Wistful, one funny beat",
+ "frames": [
+  {
+   "photo": "aerial-view-of-two-women-sitting-on-sandy-beach",
+   "cx": 0.62,
+   "role": "Opening: sets a rule and withholds what “it” is",
+   "lines": [
+    "We agreed not to talk about it until four."
+   ],
+   "seconds": 3.0
+  },
+  {
+   "photo": "young-woman-in-bikini-laughs-with-friends",
+   "cx": 0.46,
+   "role": "Dialogue: she dodges the question",
+   "lines": [
+    "– What time is it?",
+    "– Don’t."
+   ],
+   "seconds": 2.8
+  },
+  {
+   "photo": "aerial-view-of-sandy-beach-with-two-women-laying-on-blankets",
+   "cx": 0.36,
+   "role": "Small detail: tenderness without saying so",
+   "lines": [
+    "You fell asleep at one.",
+    "I didn’t wake you."
+   ],
+   "seconds": 3.2
+  },
+  {
+   "photo": "two-women-sitting-on-red-metal-lifeguard-chair-at-beach",
+   "cx": 0.42,
+   "role": "Funny beat that gives the secret away",
+   "lines": [
+    "– We’re not allowed up here.",
+    "– What’ll they do, send us home?"
+   ],
+   "seconds": 3.4
+  },
+  {
+   "photo": "watching-the-water",
+   "cx": 0.62,
+   "role": "Turn: the deadline passes in silence",
+   "lines": [
+    "At ten past four,",
+    "neither of us said anything."
+   ],
+   "seconds": 3.4
+  },
+  {
+   "photo": "women-on-the-beach-at-sunset",
+   "cx": 0.44,
+   "role": "Stalling: nobody wants to leave",
+   "lines": [
+    "– Okay. Last swim.",
+    "– You said that three swims ago."
+   ],
+   "seconds": 3.0
+  },
+  {
+   "photo": "young-woman-looks-at-phone-while-sitting-on-beach-blanket",
+   "cx": 0.66,
+   "role": "Near-ending: four o’clock comes back, and we learn what “it” was",
+   "lines": [
+    "– It’s four o’clock here.",
+    "– It’s already tomorrow here."
+   ],
+   "seconds": 3.8
+  },
+  {
+   "photo": "lifeguard-stand-on-foggy-beach",
+   "cx": 0.52,
+   "role": "Closing: the same kind of chair, empty, off-season",
+   "lines": [
+    "– Is our chair still there?",
+    "– I’m saving your side."
+   ],
+   "seconds": 4.2
+  }
+ ],
+ "source": "https://burst.shopifycdn.com/photos/{photo}.jpg?width=2400&format=pjpg&exif=0&iptc=0"
+}
