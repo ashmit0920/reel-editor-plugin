@@ -10,7 +10,8 @@ const FUNNEL = [
   ['Opened the page', 'screen', 'home'], ['Tapped “Make mine”', 'screen', 'pick'], ['Picked a mood', 'mood', '*'],
   ['Watched to the end', 'finished_watching', '*'], ['Changed or swapped a line', '*_line', '*'], ['Saved the images', 'saved_images', '*'],
   ['Wanted a Reel', 'wants_reel', '*'], ['Would post: yes', 'would_post', 'yes'], ['Would post: with changes', 'would_post', 'edits'],
-  ['Would post: no', 'would_post', 'no'], ['Wanted their own photos', 'own_photos', '*'], ['Picked a price', 'price', '*'],
+  ['Would post: no', 'would_post', 'no'], ['Wanted their own photos', 'own_photos', '*'], ['Chose their photos', 'chose_photos', '*'],
+  ['Asked for a movie', 'ai_start', '*'], ['Got a movie', 'ai_done', '*'], ['Writing failed', 'ai_failed', '*'], ['Picked a price', 'price', '*'],
   ['Picked “wouldn’t pay”', 'price', 'none'], ['Joined the list', 'joined', '*'], ['Shared the link', 'share', '*'],
 ];
 

@@ -34,7 +34,24 @@
   <div class="roll" id="roll"></div>
   <div class="dock"><a class="btn black" href="#tone">Use these photos</a>
   <a class="btn outline" href="#price" id="own">Use my own photos</a>
-  <p class="small">This is a demo. The photos are samples and the lines were written in advance.</p></div>
+  <p class="small" id="picknote">This is a demo. The photos are samples and the lines were written in advance.</p></div>
+</section>
+
+<section id="mine" class="screen light" hidden>
+  <header><a class="back" href="#pick">Back</a></header>
+  <h2>Pick your photos.</h2>
+  <p id="minehint">Four to twelve, in the order it happened. Include one with nobody in it.</p>
+  <input type="file" id="files" accept="image/*" multiple hidden>
+  <div class="roll" id="myroll" hidden></div>
+  <div class="arrange" id="arrange" hidden><button type="button" data-d="-1">Earlier</button><button type="button" data-d="1">Later</button><button type="button" data-d="0">Remove</button></div>
+  <button class="btn outline" id="add" type="button">Choose photos</button>
+  <p class="small" id="mineerr" role="alert"></p>
+  <label class="field" for="note">What was going on? (optional)
+    <textarea id="note" rows="3" maxlength="300" placeholder="Last beach day before Sam moves to Lisbon"></textarea></label>
+  <fieldset class="ask"><legend>What kind of movie?</legend><div id="minemoods"></div></fieldset>
+  <label class="check"><input type="checkbox" id="agree"><span>I’m 18 or over, and the people in these photos are fine with this.</span></label>
+  <p class="small">Small copies of these photos and your note go to Google’s Gemini, which writes the lines. We don’t keep them. Google may hold them for a limited time to check for misuse. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Google’s terms</a></p>
+  <button class="btn black" id="write" type="button">Write my movie</button>
 </section>
 
 <section id="tone" class="screen light" hidden>
@@ -43,8 +60,10 @@
   <div class="tones" id="tones"></div>
 </section>
 
-<section id="writing" class="screen dark" hidden aria-live="polite">
-  <p class="sub" id="status"></p>
+<section id="writing" class="screen dark" hidden>
+  <img id="looking" alt="" hidden>
+  <p class="sub" id="status" aria-live="polite"></p>
+  <div class="retry" id="retry" hidden><button class="btn yellow" id="again" type="button">Try again</button><a class="plain" href="#mine">Back to my photos</a></div>
 </section>
 
 <section id="play" class="screen dark" hidden>
@@ -55,7 +74,7 @@
 </section>
 
 <section id="movie" class="screen dark" hidden>
-  <header><a class="back" href="#tone">Back</a><h2 id="title"></h2><a class="btn yellow slim" href="#save">Save</a></header>
+  <header><a class="back" href="#tone" id="movieBack">Back</a><h2 id="title"></h2><a class="btn yellow slim" href="#save">Save</a></header>
   <div class="strip" id="strip" tabindex="-1"></div>
   <div class="thumbs" id="thumbs"></div>
   <p class="hint" id="hint">Tap a subtitle to change it.</p>
@@ -63,8 +82,9 @@
     <button class="btn line" id="another">Another line</button>
     <button class="btn line" id="replay">Play it</button>
   </div>
-  <fieldset class="pickers"><legend>Mood</legend><div id="moods"></div></fieldset>
+  <fieldset class="pickers" id="moodrow"><legend>Mood</legend><div id="moods"></div></fieldset>
   <fieldset class="pickers"><legend>Look</legend><div id="looks"></div></fieldset>
+  <a class="btn line" id="rewrite" href="#mine" hidden>Write a different movie</a>
 </section>
 
 <section id="save" class="screen dark" hidden>
@@ -77,7 +97,7 @@
   <p class="small" id="reelmsg" role="status"></p>
   <fieldset class="ask" id="post"><legend>Honestly, would you post this?</legend>
     <div><button data-v="yes">Yes</button><button data-v="edits">With a few changes</button><button data-v="no">No</button></div></fieldset>
-  <div class="next"><h2>Now picture it with your photos.</h2><a class="btn white" href="#price" data-from="save">Make one from my photos</a></div>
+  <div class="next"><h2 id="nextTitle">Now picture it with your photos.</h2><a class="btn white" href="#price" data-from="save">Make one from my photos</a></div>
 </section>
 
 <section id="price" class="screen sea" hidden>
@@ -90,8 +110,8 @@
 
 <section id="join" class="screen sea" hidden>
   <header><a class="back" href="#price">Back</a></header>
-  <h2>Want one made from your photos?</h2>
-  <p>We’re making the first few by hand. Leave your email and we’ll write if we can make yours. You choose which photos to send, and only then.</p>
+  <h2 id="joinTitle">Want one made from your photos?</h2>
+  <p id="joinText">We’re making the first few by hand. Leave your email and we’ll write if we can make yours. You choose which photos to send, and only then.</p>
   <form id="form" novalidate>
     <label for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
